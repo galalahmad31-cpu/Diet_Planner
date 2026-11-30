@@ -284,7 +284,6 @@
     }
 
     if (role === "admin") {
-      clearGoogleSignupIntent();
       window.location.replace("app.html");
       return true;
     }
@@ -301,24 +300,18 @@
       return false;
     }
 
-    if (accountType !== "pending") {
-      // Existing accounts always follow the account type already stored in profiles.
-      // A type selected before Google sign-in must never overwrite an existing account.
-      clearGoogleSignupIntent();
-    }
-
     if (accountType === "pending") {
-      const requestedType = getGoogleSignupIntent();
-      if (requestedType) {
+      // The OAuth redirect carries the selected type; no browser storage dependency.
+      const requestedType = new URLSearchParams(window.location.search).get("oauth_account_type");
+      if (["professional", "patient"].includes(requestedType)) {
         const { error } = await supabaseClient.rpc("complete_account_type_selection", {
           p_account_type: requestedType
         });
         if (error) {
-          console.error("Google signup account type could not be saved:", error);
+          console.error("OAuth account type could not be saved:", error);
           showAccountTypeSelection();
           return false;
         }
-        clearGoogleSignupIntent();
         clearAccessCache();
         accountType = requestedType;
       } else {
@@ -818,7 +811,8 @@
 
     panel.hidden = false;
 
-    const requestedAccountType = new URLSearchParams(window.location.search).get("account_type");
+    const params = new URLSearchParams(window.location.search);
+    const requestedAccountType = params.get("account_type") || params.get("oauth_account_type");
     if (["patient", "professional"].includes(requestedAccountType)) {
       const preferred = panel.querySelector(`input[name="onboardingAccountType"][value="${requestedAccountType}"]`);
       if (preferred) preferred.checked = true;
@@ -871,7 +865,6 @@
         p_account_type: accountType
       });
       if (error) throw error;
-      clearGoogleSignupIntent();
       clearAccessCache();
       const user = await getCurrentUser();
       await checkUserAccess({ user });
@@ -884,60 +877,26 @@
     }
   }
 
-  const GOOGLE_SIGNUP_INTENT_KEY = "dp_google_signup_account_type";
-
-  function getGoogleSignupIntent() {
-    try {
-      const value = window.sessionStorage.getItem(GOOGLE_SIGNUP_INTENT_KEY);
-      return ["professional", "patient"].includes(value) ? value : null;
-    } catch (error) {
-      console.warn("Google signup intent is unavailable:", error);
-      return null;
-    }
-  }
-
-  function clearGoogleSignupIntent() {
-    try {
-      window.sessionStorage.removeItem(GOOGLE_SIGNUP_INTENT_KEY);
-    } catch (error) {
-      console.warn("Google signup intent could not be cleared:", error);
-    }
-  }
-
-  async function startGoogleOAuth(button, accountType = null) {
-    if (accountType && !["professional", "patient"].includes(accountType)) {
+  async function startGoogleOAuth(button, accountType) {
+    if (!["professional", "patient"].includes(accountType)) {
       showAuthMessage("اختر نوع الحساب أولًا.");
       return;
     }
-
-    try {
-      if (accountType) {
-        window.sessionStorage.setItem(GOOGLE_SIGNUP_INTENT_KEY, accountType);
-      } else {
-        clearGoogleSignupIntent();
-      }
-    } catch (error) {
-      console.warn("Google signup intent could not be stored:", error);
-    }
-
     if (button) {
       button.disabled = true;
       button.innerHTML = '<i class="fa-brands fa-google" aria-hidden="true"></i><span>جاري فتح Google...</span>';
     }
-
     try {
       const redirectTo = new URL(window.location.href);
       redirectTo.hash = "";
       redirectTo.search = "";
-
+      redirectTo.searchParams.set("oauth_account_type", accountType);
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: redirectTo.toString() }
       });
-
       if (error) throw error;
     } catch (error) {
-      if (accountType) clearGoogleSignupIntent();
       showAuthMessage(error?.message || "تعذر المتابعة باستخدام Google.");
       if (button) {
         button.disabled = false;
