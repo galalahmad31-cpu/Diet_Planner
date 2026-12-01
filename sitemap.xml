@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nutrition-3.vercel.app/</loc></url>
-  <url><loc>https://nutrition-3.vercel.app/about.html</loc></url>
-  <url><loc>https://nutrition-3.vercel.app/jobs.html</loc></url>
-  <url><loc>https://nutrition-3.vercel.app/books.html</loc></url>
+  <url><loc>https://diet-planner-eg.vercel.app/</loc></url>
+  <url><loc>https://diet-planner-eg.vercel.app/about.html</loc></url>
+  <url><loc>https://diet-planner-eg.vercel.app/article.html</loc></url>
+  <url><loc>https://diet-planner-eg.vercel.app/books.html</loc></url>
+  <url><loc>https://diet-planner-eg.vercel.app/jobs.html</loc></url>
 </urlset>
