@@ -3,5 +3,7 @@ Allow: /
 Disallow: /login.html
 Disallow: /app.html
 Disallow: /admin.html
+Disallow: /patient-portal.html
+Disallow: /api/
 
 Sitemap: https://diet-planner-eg.vercel.app/sitemap.xml
