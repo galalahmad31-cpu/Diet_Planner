@@ -1,6 +1,10 @@
 /* Diet Planner — one role-aware navigation system: desktop sidebar, tablet rail, mobile drawer. */
-body.dp-has-app-header{margin:0!important;margin-inline-start:286px!important}
-body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-start:92px!important}
+:root{--dp-sidebar-expanded-space:286px;--dp-sidebar-collapsed-space:92px}
+body.dp-has-app-header{
+  width:100%;max-width:100%;margin:0!important;padding-inline-start:var(--dp-sidebar-expanded-space)!important;
+  box-sizing:border-box!important;
+}
+body.dp-has-app-header.dp-header-sidebar-collapsed{padding-inline-start:var(--dp-sidebar-collapsed-space)!important}
 .dp-app-header,.dp-app-header *,.dp-app-header *::before,.dp-app-header *::after{box-sizing:border-box}
 .dp-app-header{
   --header-bg:#087765;
@@ -80,27 +84,17 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-start:92px!impo
 
 /* Tablet: compact icon rail by default; the same toggle expands it. */
 @media(min-width:641px) and (max-width:900px){
-  body.dp-has-app-header{margin-inline-start:92px!important}
-  body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-start:92px!important}
+  body.dp-has-app-header{padding-inline-start:var(--dp-sidebar-collapsed-space)!important}
   .dp-app-header{width:76px;padding:16px 9px}
-  .dp-app-header.is-collapsed .dp-app-header__brand-row{justify-content:center;margin-bottom:18px}
-  .dp-app-header.is-collapsed .dp-app-header__brand{justify-content:center;width:100%}
-  .dp-app-header.is-collapsed .dp-app-header__brand-copy,
-  .dp-app-header.is-collapsed .dp-app-header__account-link:not(.dp-app-header__logout){display:none!important}
-  .dp-app-header.is-collapsed .dp-app-header__account{flex:0 0 auto;justify-content:center}
-  .dp-app-header.is-collapsed .dp-app-header__link{justify-content:center;gap:0;padding:10px 4px}
-  .dp-app-header.is-collapsed .dp-app-header__link span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  .dp-app-header.is-collapsed .dp-app-header__link i{flex-basis:auto;font-size:16px}
-  .dp-app-header.is-collapsed .dp-app-header__notification-nav-link{padding-inline:4px}
-  .dp-app-header.is-collapsed .dp-app-header__notification-badge{top:1px;inset-inline-start:1px;transform:none}
-  .dp-app-header.is-collapsed{width:76px}
   .dp-app-header:not(.is-collapsed){width:260px}
-  body.dp-has-app-header:not(.dp-header-sidebar-collapsed){margin-inline-start:276px!important}
+  body.dp-has-app-header:not(.dp-header-sidebar-collapsed){padding-inline-start:276px!important}
 }
 
 /* Mobile: slim sticky top bar; the existing single nav becomes an off-canvas drawer. */
 @media(max-width:640px){
-  body.dp-has-app-header,body.dp-has-app-header.dp-header-sidebar-collapsed{margin:0!important}
+  body.dp-has-app-header,body.dp-has-app-header.dp-header-sidebar-collapsed{
+    width:100%;max-width:100%;margin:0!important;padding:0!important;box-sizing:border-box!important;
+  }
   body.dp-header-drawer-open{overflow:hidden}
   .dp-app-header,.dp-app-header.is-collapsed{
     position:sticky;top:0;right:auto;left:auto;z-index:10000;
@@ -152,4 +146,4 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-start:92px!impo
 .dp-app-header,.dp-app-header :is(a,button,[role="button"]){-webkit-tap-highlight-color:transparent}
 .dp-app-header :is(a,button,[role="button"]):focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.dp-app-header__link,.dp-app-header__nav,.dp-app-header__backdrop{transition:none}}
-@media print{.dp-app-header{display:none!important}body.dp-has-app-header{margin:0!important}}
+@media print{.dp-app-header{display:none!important}body.dp-has-app-header{margin:0!important;padding:0!important}}
