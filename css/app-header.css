@@ -30,7 +30,7 @@ body.dp-has-app-header{margin:0!important}
 .dp-app-header__account [hidden],.dp-app-header__context[hidden],.dp-app-header__notification-badge[hidden]{display:none!important}
 .dp-app-header__account-link:disabled{opacity:.65;cursor:wait}
 .dp-app-header__nav{position:relative;cursor:default;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;min-width:0}
-.dp-app-header.is-collapsed .dp-app-header__track > .dp-app-header__link:nth-child(n+7):not([data-header-key="contact"]){display:none!important}
+.dp-app-header.is-collapsed .dp-app-header__track > .dp-app-header__link:nth-child(n+7):not(.is-active):not([data-header-key="contact"]){display:none!important}
 .dp-app-header.is-collapsed .dp-app-header__page-title,
 .dp-app-header.is-collapsed .dp-app-header__context{display:none!important}
 .dp-app-header.is-collapsed{padding-bottom:11px}
@@ -82,23 +82,28 @@ body.dp-has-app-header{margin:0!important}
 .dp-app-header__context{display:flex;align-items:center;flex-wrap:wrap;gap:9px;width:100%;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16)}
 .dp-app-header__context :is(button,a,[role="button"]){max-width:100%;min-height:36px}
 .dp-app-header__context .hidden{display:none!important}
+@media(max-width:900px){
+  .dp-app-header__track{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dp-app-header__link{min-height:42px;font-size:10px}
+}
 @media(max-width:640px){
-  /* Preserve six tabs per row on every viewport; only spacing and type scale down. */
-  .dp-app-header__track{grid-template-columns:repeat(6,minmax(0,1fr))}
   .dp-app-header{width:calc(100% - 16px);max-width:1600px;margin:8px auto 12px;padding:11px 10px 9px;border-radius:18px}
-  .dp-app-header__brand-row{gap:7px;margin-bottom:9px}
-  .dp-app-header__logo{width:38px;height:38px;flex-basis:38px;border-radius:12px;font-size:17px}
+  .dp-app-header__brand-row{grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-bottom:9px}
   .dp-app-header__brand{gap:8px}
-  .dp-app-header__collapse-toggle{width:30px;min-width:30px;min-height:30px}
+  .dp-app-header__logo{width:38px;height:38px;flex-basis:38px;border-radius:12px;font-size:17px}
+  .dp-app-header__collapse-toggle{width:32px;min-width:32px;min-height:32px}
   .dp-app-header__collapse-toggle i{font-size:10px}
   .dp-app-header__brand-copy strong{font-size:16px}
   .dp-app-header__brand-copy small{font-size:9px}
-  .dp-app-header__account{gap:5px}
-  .dp-app-header__account-link,.dp-app-header__theme{min-height:32px;padding:6px 8px;font-size:9px}
+  .dp-app-header__account{grid-column:1/-1;justify-content:flex-start;gap:6px}
+  .dp-app-header__account-link,.dp-app-header__theme{min-height:32px;padding:6px 9px;font-size:10px}
   .dp-app-header__theme{width:32px;padding:0}
-  .dp-app-header__track{gap:4px}
-  .dp-app-header__link{min-height:39px;padding:5px 2px;gap:3px;font-size:8px;line-height:1.2;border-radius:8px;overflow-wrap:anywhere}
-  .dp-app-header__link i{font-size:9px}
+  .dp-app-header__nav{gap:6px}
+  .dp-app-header__track{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .dp-app-header__link{min-height:42px;padding:7px 8px;gap:7px;font-size:11px;line-height:1.35;border-radius:9px;overflow-wrap:anywhere}
+  .dp-app-header__link i{font-size:11px}
+  .dp-app-header.is-collapsed .dp-app-header__track > .dp-app-header__link:nth-child(n+5):not(.is-active):not([data-header-key="contact"]){display:none!important}
+  .dp-app-header.is-collapsed{padding-bottom:10px}
 }
 @media(prefers-reduced-motion:reduce){.dp-app-header__link{transition:none}}
 @media print{.dp-app-header{display:none!important}}
