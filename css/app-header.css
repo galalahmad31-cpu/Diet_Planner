@@ -1,6 +1,6 @@
 /* Diet Planner — one role-aware navigation system: desktop sidebar, tablet rail, mobile drawer. */
-body.dp-has-app-header{margin:0!important;margin-inline-end:286px!important}
-body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!important}
+body.dp-has-app-header{margin:0!important;margin-inline-start:286px!important}
+body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-start:92px!important}
 .dp-app-header,.dp-app-header *,.dp-app-header *::before,.dp-app-header *::after{box-sizing:border-box}
 .dp-app-header{
   --header-bg:#087765;
@@ -80,8 +80,8 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!import
 
 /* Tablet: compact icon rail by default; the same toggle expands it. */
 @media(min-width:641px) and (max-width:900px){
-  body.dp-has-app-header{margin-inline-end:92px!important}
-  body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!important}
+  body.dp-has-app-header{margin-inline-start:92px!important}
+  body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-start:92px!important}
   .dp-app-header{width:76px;padding:16px 9px}
   .dp-app-header.is-collapsed .dp-app-header__brand-row{justify-content:center;margin-bottom:18px}
   .dp-app-header.is-collapsed .dp-app-header__brand{justify-content:center;width:100%}
@@ -95,7 +95,7 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!import
   .dp-app-header.is-collapsed .dp-app-header__notification-badge{top:1px;inset-inline-start:1px;transform:none}
   .dp-app-header.is-collapsed{width:76px}
   .dp-app-header:not(.is-collapsed){width:260px}
-  body.dp-has-app-header:not(.dp-header-sidebar-collapsed){margin-inline-end:276px!important}
+  body.dp-has-app-header:not(.dp-header-sidebar-collapsed){margin-inline-start:276px!important}
 }
 
 /* Mobile: slim sticky top bar; the existing single nav becomes an off-canvas drawer. */
