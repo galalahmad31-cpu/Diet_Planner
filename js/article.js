@@ -25,7 +25,7 @@ function syncTextDirection(root){
   });
 }
 
-async function load(){let query=supabase.from('articles').select('id,created_by,title,author_name,content,visibility,published_at,created_at,updated_at').order('updated_at',{ascending:false});if(!isAdmin)query=query.eq('visibility','public');const{data,error}=await query;if(error)throw error;articles=data||[];render()}
+async function load(){let query=supabase.from('articles').select('id,created_by,title,author_name,visibility,published_at,created_at,updated_at').order('updated_at',{ascending:false});if(!isAdmin)query=query.eq('visibility','public');const{data,error}=await query;if(error)throw error;articles=data||[];render()}
 let selectedArticleId=null;
 function render(){
  const q=$('search').value.trim().toLowerCase();
@@ -121,7 +121,7 @@ function openArticle(id,updateHistory=true){
 async function openArticleFromLocation(id){
  if(!id)return false;
  let article=articles.find(x=>x.id===id);
- if(!article){
+ if(!article||typeof article.content!=='string'){
   const {data,error}=await supabase
    .from('articles')
    .select('id,created_by,title,author_name,content,visibility,published_at,created_at,updated_at')
@@ -132,8 +132,8 @@ async function openArticleFromLocation(id){
    toast('المقال غير متاح أو لم يعد منشورًا.','error');
    return false;
   }
-  article=data;
-  articles.unshift(article);
+  if(article)Object.assign(article,data);
+  else{article=data;articles.unshift(article);}
   render();
  }
  if(!isAdmin&&article.visibility!=='public'){
@@ -156,7 +156,7 @@ function closeArticle(updateHistory=true){
  resetArticleSeo();
 }
 
-function openEditor(a=null){if(!isAdmin)return;editingId=a?.id||null;$('modalTitle').textContent=a?'تعديل المقال':'إضافة مقال';$('title').value=a?.title||'';$('author').value=a?.author_name||profile?.full_name||'';$('editor').innerHTML=safe(a?.content||'');syncTextDirection($('editor'));$('public').checked=a?.visibility==='public';$('pubDate').textContent=a?.published_at?date(a.published_at):'سيُحدد عند النشر';$('updDate').textContent=a?.updated_at?date(a.updated_at):'عند الحفظ';state();$('editModal').classList.remove('hidden');document.body.classList.add('overflow-hidden')}
+async function openEditor(a=null){if(!isAdmin)return;if(a&&typeof a.content!=='string'){try{const{data,error}=await supabase.from('articles').select('id,created_by,title,author_name,content,visibility,published_at,created_at,updated_at').eq('id',a.id).maybeSingle();if(error)throw error;if(!data)return toast('المقال غير متاح للتعديل.','error');Object.assign(a,data)}catch(error){console.error('Article editor load failed:',error);return toast('تعذر تحميل محتوى المقال للتعديل.','error')}}editingId=a?.id||null;$('modalTitle').textContent=a?'تعديل المقال':'إضافة مقال';$('title').value=a?.title||'';$('author').value=a?.author_name||profile?.full_name||'';$('editor').innerHTML=safe(a?.content||'');syncTextDirection($('editor'));$('public').checked=a?.visibility==='public';$('pubDate').textContent=a?.published_at?date(a.published_at):'سيُحدد عند النشر';$('updDate').textContent=a?.updated_at?date(a.updated_at):'عند الحفظ';state();$('editModal').classList.remove('hidden');document.body.classList.add('overflow-hidden')}
 function closeEditor(){$('editModal').classList.add('hidden');document.body.classList.remove('overflow-hidden');editingId=null}
 function state(){$('toggleText').textContent=$('public').checked?'عام':'خاص';$('state').textContent=$('public').checked?'عام — متاح للمستخدمين':'خاص — ظاهر لك فقط'}
 async function save(){if(!isAdmin||!user)return toast('هذه العملية متاحة للإدارة فقط.','error');syncTextDirection($('editor'));const title=$('title').value.trim(),author=$('author').value.trim(),content=safe($('editor').innerHTML).trim(),visibility=$('public').checked?'public':'private';if(!title)return toast('اكتب اسم المقال أولًا.','error');if(!author)return toast('اكتب اسم المؤلف.','error');if(!content||content==='<br>')return toast('اكتب محتوى المقال أولًا.','error');$('save').disabled=true;try{if(editingId){const old=articles.find(a=>a.id===editingId),p={title,author_name:author,content,visibility};if(visibility==='public'&&!old?.published_at)p.published_at=new Date().toISOString();const{error}=await supabase.from('articles').update(p).eq('id',editingId);if(error)throw error;toast('تم تعديل المقال.')}else{const p={created_by:user.id,title,author_name:author,content,visibility};if(visibility==='public')p.published_at=new Date().toISOString();const{error}=await supabase.from('articles').insert(p);if(error)throw error;toast('تم إنشاء المقال.')}closeEditor();await load()}catch(e){console.error(e);toast(e.message||'حدث خطأ أثناء الحفظ.','error')}finally{$('save').disabled=false}}
@@ -248,7 +248,10 @@ $('grid').onclick=e=>{
  const link=e.target.closest('[data-open-article]');
  if(!link)return;
  e.preventDefault();
- openArticle(link.dataset.openArticle,true);
+ openArticleFromLocation(link.dataset.openArticle).catch(error=>{
+  console.error('Article open failed:',error);
+  toast('تعذر تحميل المقال. تحقق من الاتصال ثم حاول مرة أخرى.','error');
+ });
 };
 $('backToArticles').onclick=()=>closeArticle(true);
 window.addEventListener('popstate',async()=>{
