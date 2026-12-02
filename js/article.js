@@ -25,7 +25,7 @@ function syncTextDirection(root){
   });
 }
 
-async function load(){let query=supabase.from('articles').select('id,created_by,title,author_name,visibility,published_at,created_at,updated_at').order('updated_at',{ascending:false});if(!isAdmin)query=query.eq('visibility','public');const{data,error}=await query;if(error)throw error;articles=data||[];render()}
+async function load(){let query=supabase.from('articles').select('id,created_by,title,author_name,visibility,published_at,created_at,updated_at').order('updated_at',{ascending:false});if(!isAdmin)query=query.eq('visibility','public').not('published_at','is',null).lte('published_at',new Date().toISOString());const{data,error}=await query;if(error)throw error;articles=data||[];render()}
 let selectedArticleId=null;
 function render(){
  const q=$('search').value.trim().toLowerCase();

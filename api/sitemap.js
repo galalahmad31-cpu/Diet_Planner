@@ -37,6 +37,8 @@ module.exports = async function handler(req, res) {
     const articlesUrl = new URL(SUPABASE_URL + '/rest/v1/articles');
     articlesUrl.searchParams.set('select', 'id,updated_at');
     articlesUrl.searchParams.set('visibility', 'eq.public');
+    articlesUrl.searchParams.set('published_at', 'not.is.null');
+    articlesUrl.searchParams.set('and', '(published_at.lte.' + now.toISOString() + ')');
     articlesUrl.searchParams.set('order', 'updated_at.desc');
 
     const jobsUrl = new URL(SUPABASE_URL + '/rest/v1/job_posts');

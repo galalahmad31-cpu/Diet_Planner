@@ -4,7 +4,7 @@ const BASE_URL = 'https://diet-planner-eg.vercel.app';
 const ARTICLE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const ALLOWED_TAGS = new Set(['A','B','BLOCKQUOTE','BR','DIV','EM','H1','H2','H3','H4','H5','H6','I','LI','OL','P','SPAN','STRONG','SUB','SUP','TABLE','TBODY','TD','TFOOT','TH','THEAD','TR','U','UL']);
-const DROP_CONTENT_TAGS = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','SVG','MATH','TEMPLATE','NOSCRIPT','VIDEO','AUDIO']);
+const DROP_CONTENT_TAGS = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','SVG','MATH','TEMPLATE','NOSCRIPT','VIDEO','AUDIO','SOURCE','IMG','LINK','META','BASE']);
 const VOID_TAGS = new Set(['BR']);
 
 function escapeHtml(value) {
@@ -79,12 +79,18 @@ function notFound(res) {
 
 module.exports = async function handler(req,res) {
   const id=String(req.query?.id||'');
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    return res.status(405).send('Method Not Allowed');
+  }
   if(!ARTICLE_ID.test(id))return notFound(res);
   try {
     const endpoint=new URL(SUPABASE_URL+'/rest/v1/articles');
     endpoint.searchParams.set('select','id,title,author_name,content,visibility,published_at,created_at,updated_at');
     endpoint.searchParams.set('id','eq.'+id);
     endpoint.searchParams.set('visibility','eq.public');
+    endpoint.searchParams.set('published_at','not.is.null');
+    endpoint.searchParams.set('and','(published_at.lte.'+new Date().toISOString()+')');
     endpoint.searchParams.set('limit','1');
     const response=await fetch(endpoint.toString(),{headers:{apikey:SUPABASE_KEY,Accept:'application/json'}});
     if(!response.ok)throw new Error('Article lookup failed: '+response.status);
