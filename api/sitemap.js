@@ -7,6 +7,24 @@ function escapeXml(value) {
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'
   })[char]);
 }
+async function fetchAllRows(url, headers) {
+  const rows = [];
+  let offset = 0;
+  const pageSize = 1000;
+  while (true) {
+    const pageUrl = new URL(url.toString());
+    pageUrl.searchParams.set('limit', String(pageSize));
+    pageUrl.searchParams.set('offset', String(offset));
+    const response = await fetch(pageUrl.toString(), { headers });
+    if (!response.ok) throw new Error('Sitemap data query failed: ' + response.status);
+    const page = await response.json();
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+    offset += page.length;
+    if (rows.length >= 50000) throw new Error('Sitemap exceeds the 50,000 URL limit');
+  }
+}
+
 function sitemapUrl(loc, lastmod) {
   return '<url><loc>' + escapeXml(loc) + '</loc>' +
     (lastmod ? '<lastmod>' + escapeXml(lastmod) + '</lastmod>' : '') + '</url>';
@@ -29,13 +47,10 @@ module.exports = async function handler(req, res) {
     jobsUrl.searchParams.set('order', 'published_at.desc');
 
     const headers = { apikey: SUPABASE_KEY, Accept: 'application/json' };
-    const [articlesResponse, jobsResponse] = await Promise.all([
-      fetch(articlesUrl.toString(), { headers }),
-      fetch(jobsUrl.toString(), { headers })
+    const [articles, jobs] = await Promise.all([
+      fetchAllRows(articlesUrl, headers),
+      fetchAllRows(jobsUrl, headers)
     ]);
-    if (!articlesResponse.ok) throw new Error('Article sitemap query failed: ' + articlesResponse.status);
-    if (!jobsResponse.ok) throw new Error('Job sitemap query failed: ' + jobsResponse.status);
-    const [articles, jobs] = await Promise.all([articlesResponse.json(), jobsResponse.json()]);
 
     const pages = [
       { loc: BASE_URL + '/' },
