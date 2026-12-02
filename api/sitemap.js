@@ -2,6 +2,16 @@ const SUPABASE_URL = 'https://zwxnmnfoknfbzvptnpmv.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_A6u5kWAdL60bYpz1wRyv6w_J2p896iY';
 const BASE_URL = 'https://diet-planner-eg.vercel.app';
 
+function escapeXml(value) {
+  return String(value ?? '').replace(/[<>&"']/g, (char) => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'
+  })[char]);
+}
+function sitemapUrl(loc, lastmod) {
+  return '<url><loc>' + escapeXml(loc) + '</loc>' +
+    (lastmod ? '<lastmod>' + escapeXml(lastmod) + '</lastmod>' : '') + '</url>';
+}
+
 module.exports = async function handler(req, res) {
   try {
     const now = new Date();
@@ -27,23 +37,33 @@ module.exports = async function handler(req, res) {
     if (!jobsResponse.ok) throw new Error('Job sitemap query failed: ' + jobsResponse.status);
     const [articles, jobs] = await Promise.all([articlesResponse.json(), jobsResponse.json()]);
 
-    const urls = [
-      BASE_URL + '/',
-      BASE_URL + '/about.html',
-      BASE_URL + '/article.html',
-      BASE_URL + '/jobs.html',
-      ...articles.map((article) => BASE_URL + '/article.html?id=' + encodeURIComponent(article.id)),
-      ...jobs.map((job) => BASE_URL + '/jobs/' + encodeURIComponent(job.id))
+    const pages = [
+      { loc: BASE_URL + '/' },
+      { loc: BASE_URL + '/about.html' },
+      { loc: BASE_URL + '/article.html' },
+      { loc: BASE_URL + '/books.html' },
+      { loc: BASE_URL + '/jobs.html' }
     ];
+    const articlePages = articles.map(article => ({
+      loc: BASE_URL + '/articles/' + encodeURIComponent(article.id),
+      lastmod: article.updated_at || undefined
+    }));
+    const jobPages = jobs.map(job => ({
+      loc: BASE_URL + '/jobs/' + encodeURIComponent(job.id),
+      lastmod: job.updated_at || job.published_at || undefined
+    }));
+    const unique = new Map();
+    [...pages, ...articlePages, ...jobPages].forEach(page => unique.set(page.loc, page));
+    const urls = Array.from(unique.values()).map(page => sitemapUrl(page.loc, page.lastmod)).join('');
     const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-      urls.map((url) => '<url><loc>' + url.replace(/&/g, '&amp;') + '</loc></url>').join('') +
-      '</urlset>';
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>';
+
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-    res.status(200).send(xml);
+    return res.status(200).send(xml);
   } catch (error) {
-    console.error(error);
-    res.status(500).send('Unable to generate sitemap');
+    console.error('Sitemap generation failed:', error);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(500).send('Unable to generate sitemap');
   }
 };
