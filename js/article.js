@@ -34,7 +34,7 @@ function render(){
  $('empty').classList.toggle('hidden',visible.length>0);
  $('articleCount').textContent=visible.length+' مقال';
  visible.forEach(a=>{
-  const pub=a.visibility==='public',detailUrl='article.html?id='+encodeURIComponent(a.id);
+  const pub=a.visibility==='public',detailUrl='/articles/'+encodeURIComponent(a.id);
   const el=document.createElement('article');
   el.className='article-list-item'+(selectedArticleId===a.id?' is-selected':'');
   el.innerHTML=`<a href="${detailUrl}" data-open-article="${esc(a.id)}" class="article-list-link">
@@ -68,7 +68,7 @@ function resetArticleSeo(){
  const schema=$('articleJsonLd');if(schema)schema.remove();
 }
 function updateArticleSeo(a){
- const url=location.origin+'/article.html?id='+encodeURIComponent(a.id);
+ const url=location.origin+'/articles/'+encodeURIComponent(a.id);
  const descriptionNode=document.createElement('div');descriptionNode.innerHTML=safe(a.content||'');
  const description=(descriptionNode.textContent||'').replace(/\s+/g,' ').trim().slice(0,155)||a.title;
  document.title=(a.title||'مقال علمي')+' | مقالات التغذية العلاجية - Diet Planner';
@@ -85,6 +85,8 @@ function updateArticleSeo(a){
  document.head.appendChild(schema);
 }
 function articleIdFromLocation(){
+ const pathMatch=location.pathname.match(/^\/articles\/([0-9a-f-]{36})\/?$/i);
+ if(pathMatch)return pathMatch[1];
  const queryId=new URLSearchParams(location.search).get('id');
  if(queryId&&/^[0-9a-f-]{36}$/i.test(queryId))return queryId;
  const legacy=location.hash.match(/^#article-([0-9a-f-]{36})$/i);
@@ -108,11 +110,9 @@ function openArticle(id,updateHistory=true){
  $('articleWorkspace').classList.add('is-reading');
  updateArticleSeo(a);
  if(updateHistory){
-  const url=new URL(location.href);url.searchParams.set('id',a.id);url.hash='';
-  history.pushState({articleId:a.id},'',url);
- }else if(location.hash.startsWith('#article-')){
-  const url=new URL(location.href);url.searchParams.set('id',a.id);url.hash='';
-  history.replaceState({articleId:a.id},'',url);
+  history.pushState({articleId:a.id},'','/articles/'+encodeURIComponent(a.id));
+ }else if(new URLSearchParams(location.search).has('id')||location.hash.startsWith('#article-')){
+  history.replaceState({articleId:a.id},'','/articles/'+encodeURIComponent(a.id));
  }
  return true;
 }
@@ -150,9 +150,8 @@ function closeArticle(updateHistory=true){
  $('articleReaderPane').classList.remove('has-article');
  $('articleWorkspace').classList.remove('is-reading');
  document.querySelectorAll('.article-list-item').forEach(el=>el.classList.remove('is-selected'));
- if(updateHistory&&(new URLSearchParams(location.search).has('id')||location.hash.startsWith('#article-'))){
-  const url=new URL(location.href);url.searchParams.delete('id');url.hash='';
-  history.pushState({},'',url);
+ if(updateHistory&&(/^\/articles\/[0-9a-f-]{36}\/?$/i.test(location.pathname)||new URLSearchParams(location.search).has('id')||location.hash.startsWith('#article-'))){
+  history.pushState({},'','/article.html');
  }
  resetArticleSeo();
 }

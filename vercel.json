@@ -3,6 +3,10 @@
   "outputDirectory": ".",
   "rewrites": [
     {
+      "source": "/articles/:id",
+      "destination": "/api/article?id=:id"
+    },
+    {
       "source": "/jobs/:id",
       "destination": "/api/job?id=:id"
     },
