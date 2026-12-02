@@ -41,6 +41,11 @@ module.exports = async function handler(req, res) {
     articlesUrl.searchParams.set('and', '(published_at.lte.' + now.toISOString() + ')');
     articlesUrl.searchParams.set('order', 'updated_at.desc');
 
+    const booksUrl = new URL(SUPABASE_URL + '/rest/v1/books');
+    booksUrl.searchParams.set('select', 'id,updated_at');
+    booksUrl.searchParams.set('status', 'eq.published');
+    booksUrl.searchParams.set('order', 'updated_at.desc');
+
     const jobsUrl = new URL(SUPABASE_URL + '/rest/v1/job_posts');
     jobsUrl.searchParams.set('select', 'id,updated_at,published_at');
     jobsUrl.searchParams.set('status', 'eq.published');
@@ -49,9 +54,10 @@ module.exports = async function handler(req, res) {
     jobsUrl.searchParams.set('order', 'published_at.desc');
 
     const headers = { apikey: SUPABASE_KEY, Accept: 'application/json' };
-    const [articles, jobs] = await Promise.all([
+    const [articles, jobs, books] = await Promise.all([
       fetchAllRows(articlesUrl, headers),
-      fetchAllRows(jobsUrl, headers)
+      fetchAllRows(jobsUrl, headers),
+      fetchAllRows(booksUrl, headers)
     ]);
 
     const pages = [
@@ -65,12 +71,16 @@ module.exports = async function handler(req, res) {
       loc: BASE_URL + '/articles/' + encodeURIComponent(article.id),
       lastmod: article.updated_at || undefined
     }));
+    const bookPages = books.map(book => ({
+      loc: BASE_URL + '/books/' + encodeURIComponent(book.id),
+      lastmod: book.updated_at || undefined
+    }));
     const jobPages = jobs.map(job => ({
       loc: BASE_URL + '/jobs/' + encodeURIComponent(job.id),
       lastmod: job.updated_at || job.published_at || undefined
     }));
     const unique = new Map();
-    [...pages, ...articlePages, ...jobPages].forEach(page => unique.set(page.loc, page));
+    [...pages, ...articlePages, ...jobPages, ...bookPages].forEach(page => unique.set(page.loc, page));
     const urls = Array.from(unique.values()).map(page => sitemapUrl(page.loc, page.lastmod)).join('');
     const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>';
