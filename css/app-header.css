@@ -4,7 +4,7 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!import
 .dp-app-header,.dp-app-header *,.dp-app-header *::before,.dp-app-header *::after{box-sizing:border-box}
 .dp-app-header{
   --header-bg:#087765;
-  position:fixed;inset:0 auto 0 0;right:0;left:auto;z-index:1000;
+  position:fixed;inset:0 auto 0 0;right:0;left:auto;z-index:10000;
   display:flex;flex-direction:column;align-items:stretch;
   width:270px;height:100vh;height:100dvh;min-width:0;margin:0;padding:20px 14px 16px;
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
@@ -82,19 +82,19 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!import
   body.dp-has-app-header{margin-inline-end:92px!important}
   body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!important}
   .dp-app-header{width:76px;padding:16px 9px}
-  .dp-app-header .dp-app-header__brand-row{justify-content:center;margin-bottom:18px}
-  .dp-app-header .dp-app-header__brand{justify-content:center;width:100%}
-  .dp-app-header .dp-app-header__brand-copy,
-  .dp-app-header .dp-app-header__account-link:not(.dp-app-header__logout){display:none!important}
-  .dp-app-header .dp-app-header__account{flex:0 0 auto;justify-content:center}
-  .dp-app-header .dp-app-header__link{justify-content:center;gap:0;padding:10px 4px}
-  .dp-app-header .dp-app-header__link span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  .dp-app-header .dp-app-header__link i{flex-basis:auto;font-size:16px}
-  .dp-app-header .dp-app-header__notification-nav-link{padding-inline:4px}
-  .dp-app-header .dp-app-header__notification-badge{top:1px;inset-inline-start:1px;transform:none}
+  .dp-app-header.is-collapsed .dp-app-header__brand-row{justify-content:center;margin-bottom:18px}
+  .dp-app-header.is-collapsed .dp-app-header__brand{justify-content:center;width:100%}
+  .dp-app-header.is-collapsed .dp-app-header__brand-copy,
+  .dp-app-header.is-collapsed .dp-app-header__account-link:not(.dp-app-header__logout){display:none!important}
+  .dp-app-header.is-collapsed .dp-app-header__account{flex:0 0 auto;justify-content:center}
+  .dp-app-header.is-collapsed .dp-app-header__link{justify-content:center;gap:0;padding:10px 4px}
+  .dp-app-header.is-collapsed .dp-app-header__link span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .dp-app-header.is-collapsed .dp-app-header__link i{flex-basis:auto;font-size:16px}
+  .dp-app-header.is-collapsed .dp-app-header__notification-nav-link{padding-inline:4px}
+  .dp-app-header.is-collapsed .dp-app-header__notification-badge{top:1px;inset-inline-start:1px;transform:none}
   .dp-app-header.is-collapsed{width:76px}
   .dp-app-header:not(.is-collapsed){width:260px}
-  body.dp-has-app-header:has(.dp-app-header:not(.is-collapsed)){margin-inline-end:276px!important}
+  body.dp-has-app-header:not(.dp-header-sidebar-collapsed){margin-inline-end:276px!important}
 }
 
 /* Mobile: slim sticky top bar; the existing single nav becomes an off-canvas drawer. */
@@ -102,7 +102,7 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{margin-inline-end:92px!import
   body.dp-has-app-header,body.dp-has-app-header.dp-header-sidebar-collapsed{margin:0!important}
   body.dp-header-drawer-open{overflow:hidden}
   .dp-app-header,.dp-app-header.is-collapsed{
-    position:sticky;top:0;right:auto;left:auto;z-index:1000;
+    position:sticky;top:0;right:auto;left:auto;z-index:10000;
     display:block;width:100%;height:auto;min-height:62px;margin:0;padding:9px 13px;
     overflow:visible;border:0;border-radius:0;
     background:linear-gradient(105deg,#174D43 0%,#087F6B 68%,#066B5B 100%);
