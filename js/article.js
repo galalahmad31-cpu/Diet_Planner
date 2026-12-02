@@ -118,7 +118,7 @@ function openArticle(id,updateHistory=true){
 }
 
 // Resolve direct article URLs even when the article is not in the first list response.
-async function openArticleFromLocation(id){
+async function openArticleFromLocation(id,updateHistory=false){
  if(!id)return false;
  let article=articles.find(x=>x.id===id);
  if(!article||typeof article.content!=='string'){
@@ -140,7 +140,7 @@ async function openArticleFromLocation(id){
   toast('هذا المقال غير متاح للعرض العام.','error');
   return false;
  }
- return openArticle(id,false);
+ return openArticle(id,updateHistory);
 }
 
 function closeArticle(updateHistory=true){
@@ -248,7 +248,7 @@ $('grid').onclick=e=>{
  const link=e.target.closest('[data-open-article]');
  if(!link)return;
  e.preventDefault();
- openArticleFromLocation(link.dataset.openArticle).catch(error=>{
+ openArticleFromLocation(link.dataset.openArticle,true).catch(error=>{
   console.error('Article open failed:',error);
   toast('تعذر تحميل المقال. تحقق من الاتصال ثم حاول مرة أخرى.','error');
  });
