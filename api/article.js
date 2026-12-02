@@ -5,7 +5,7 @@ const ARTICLE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 const ALLOWED_TAGS = new Set(['A','B','BLOCKQUOTE','BR','DIV','EM','H1','H2','H3','H4','H5','H6','I','LI','OL','P','SPAN','STRONG','SUB','SUP','TABLE','TBODY','TD','TFOOT','TH','THEAD','TR','U','UL']);
 const DROP_CONTENT_TAGS = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','SVG','MATH','TEMPLATE','NOSCRIPT','VIDEO','AUDIO','SOURCE','IMG','LINK','META','BASE']);
-const VOID_TAGS = new Set(['BR']);
+const VOID_TAGS = new Set(['BR','IMG','INPUT','LINK','META','BASE','SOURCE','HR']);
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
