@@ -197,6 +197,9 @@
       </div>
       <button class="dp-app-header__backdrop" type="button" tabindex="-1" aria-label="إغلاق قائمة التنقل"></button>
       <nav class="dp-app-header__nav" id="dp-app-header-nav" aria-label="التنقل الرئيسي">
+        <button class="dp-app-header__drawer-close" type="button" aria-label="إغلاق قائمة التنقل">
+          <span>إغلاق القائمة</span><i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
         <div class="dp-app-header__track" id="dp-app-header-track"></div>
       </nav>
       <div class="dp-app-header__page-title"></div>
@@ -210,16 +213,38 @@
         ? !header.classList.contains("is-drawer-open")
         : header.classList.contains("is-collapsed");
       setCollapsed(header, !currentlyClosed);
-      if (isMobileHeader() && !currentlyClosed) navigationToggle.focus();
+      if (isMobileHeader()) {
+        if (currentlyClosed) header.querySelector(".dp-app-header__track .dp-app-header__link")?.focus();
+        else navigationToggle.focus();
+      }
+    });
+    header.querySelector(".dp-app-header__drawer-close").addEventListener("click", () => {
+      setCollapsed(header, true);
+      navigationToggle.focus();
     });
     header.querySelector(".dp-app-header__backdrop").addEventListener("click", () => {
       setCollapsed(header, true);
       navigationToggle.focus();
     });
     header.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || !isMobileHeader() || !header.classList.contains("is-drawer-open")) return;
-      setCollapsed(header, true);
-      navigationToggle.focus();
+      if (!isMobileHeader() || !header.classList.contains("is-drawer-open")) return;
+      if (event.key === "Escape") {
+        setCollapsed(header, true);
+        navigationToggle.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = [...header.querySelectorAll(".dp-app-header__nav a[href], .dp-app-header__nav button:not([disabled])")];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
     setCollapsed(header, getSavedCollapsedState(), false);
     const syncHeaderBreakpoint = () => setCollapsed(header, getSavedCollapsedState(), false);
