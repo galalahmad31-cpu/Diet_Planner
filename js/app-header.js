@@ -66,9 +66,17 @@
   let renderRevision = 0;
   const HEADER_STATE_KEY = "dp-app-header-card-state";
 
+  const MOBILE_HEADER_STATE_KEY = "dp-app-header-mobile-state";
+  const isMobileHeader = () => window.matchMedia?.("(max-width: 640px)")?.matches === true;
+
   function getSavedCollapsedState() {
-    try { return localStorage.getItem(HEADER_STATE_KEY) === "collapsed"; }
-    catch { return false; }
+    try {
+      const key = isMobileHeader() ? MOBILE_HEADER_STATE_KEY : HEADER_STATE_KEY;
+      const saved = localStorage.getItem(key);
+      return saved === null ? isMobileHeader() : saved === "collapsed";
+    } catch {
+      return isMobileHeader();
+    }
   }
 
   if (new URLSearchParams(location.search).get("embed") === "1" ||
@@ -111,8 +119,12 @@
       toggle.title = actionLabel;
     }
     if (persist) {
-      try { localStorage.setItem(HEADER_STATE_KEY, collapsed ? "collapsed" : "expanded"); }
-      catch (error) { console.warn("Could not save header display preference:", error); }
+      try {
+        const key = isMobileHeader() ? MOBILE_HEADER_STATE_KEY : HEADER_STATE_KEY;
+        localStorage.setItem(key, collapsed ? "collapsed" : "expanded");
+      } catch (error) {
+        console.warn("Could not save header display preference:", error);
+      }
     }
   }
 
@@ -188,6 +200,10 @@
       setCollapsed(header, !header.classList.contains("is-collapsed"));
     });
     setCollapsed(header, getSavedCollapsedState(), false);
+    const headerBreakpoint = window.matchMedia?.("(max-width: 640px)");
+    headerBreakpoint?.addEventListener?.("change", () => {
+      setCollapsed(header, getSavedCollapsedState(), false);
+    });
     track.addEventListener("click", async event => {
       const link = event.target.closest(".dp-app-header__link");
       if (!link) return;
