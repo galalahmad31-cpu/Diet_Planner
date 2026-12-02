@@ -66,7 +66,7 @@
   let renderRevision = 0;
   const HEADER_STATE_KEY = "dp-app-header-card-state";
 
-  const isMobileHeader = () => window.matchMedia?.("(max-width: 900px)")?.matches === true;
+  const isMobileHeader = () => window.matchMedia?.("(max-width: 1100px)")?.matches === true;
 
   function getSavedCollapsedState() {
     if (isMobileHeader()) return true;
@@ -246,7 +246,7 @@
     });
     setCollapsed(header, getSavedCollapsedState(), false);
     const syncHeaderBreakpoint = () => setCollapsed(header, getSavedCollapsedState(), false);
-    window.matchMedia?.("(max-width: 900px)")?.addEventListener?.("change", syncHeaderBreakpoint);
+    window.matchMedia?.("(max-width: 1100px)")?.addEventListener?.("change", syncHeaderBreakpoint);
     track.addEventListener("click", async event => {
       const link = event.target.closest(".dp-app-header__link");
       if (!link) return;
