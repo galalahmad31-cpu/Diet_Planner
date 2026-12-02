@@ -245,13 +245,7 @@ $('editor').addEventListener('focusin',e=>{
 $('grid').onclick=e=>{
  const action=e.target.closest('[data-a]');
  if(action){e.preventDefault();e.stopPropagation();const a=articles.find(x=>x.id===action.dataset.id);if(!a)return;if(action.dataset.a==='edit'&&isAdmin)openEditor(a);if(action.dataset.a==='delete'&&isAdmin)del(a.id);return;}
- const link=e.target.closest('[data-open-article]');
- if(!link)return;
- e.preventDefault();
- openArticleFromLocation(link.dataset.openArticle,true).catch(error=>{
-  console.error('Article open failed:',error);
-  toast('تعذر تحميل المقال. تحقق من الاتصال ثم حاول مرة أخرى.','error');
- });
+ // Follow the anchor normally: both click and refresh use /api/article for identical markup.
 };
 $('backToArticles').onclick=()=>closeArticle(true);
 window.addEventListener('popstate',async()=>{
