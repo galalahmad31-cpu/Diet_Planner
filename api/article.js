@@ -2,34 +2,10 @@ const SUPABASE_URL = 'https://zwxnmnfoknfbzvptnpmv.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_A6u5kWAdL60bYpz1wRyv6w_J2p896iY';
 const BASE_URL = 'https://diet-planner-eg.vercel.app';
 const ARTICLE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const ALLOWED_TAGS = new Set(['A','B','BLOCKQUOTE','BR','DIV','EM','H1','H2','H3','H4','H5','H6','I','LI','OL','P','SPAN','STRONG','SUB','SUP','TABLE','TBODY','TD','TFOOT','TH','THEAD','TR','U','UL']);
-const DROP_CONTENT_TAGS = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','SVG','MATH','TEMPLATE','NOSCRIPT','VIDEO','AUDIO','SOURCE','IMG','LINK','META','BASE']);
-const VOID_TAGS = new Set(['BR','IMG','INPUT','LINK','META','BASE','SOURCE','HR']);
+const {ALLOWED_TAGS,DROP_CONTENT_TAGS,VOID_TAGS,safeUrl,safeStyle}=require('../js/article-sanitizer-policy');
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-}
-function safeUrl(value) {
-  const url = String(value || '').trim();
-  return /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i.test(url) ? url : '';
-}
-function safeStyle(value) {
-  const rules = {
-    color:/^(#[0-9a-f]{3,8}|[a-z]{1,20}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/i,
-    'background-color':/^(#[0-9a-f]{3,8}|[a-z]{1,20}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/i,
-    'font-size':/^\d{1,3}(?:\.\d{1,2})?(?:px|pt|em|rem|%)$/i,
-    'text-align':/^(left|right|center|justify|start|end)$/i,
-    direction:/^(ltr|rtl)$/i,
-    'font-weight':/^(normal|bold|[1-9]00)$/i,
-    'font-style':/^(normal|italic|oblique)$/i,
-    'text-decoration':/^(none|underline|line-through|overline)$/i
-  };
-  return String(value || '').split(';').map(rule => {
-    const i=rule.indexOf(':'); if(i<1)return '';
-    const key=rule.slice(0,i).trim().toLowerCase(), val=rule.slice(i+1).trim();
-    return rules[key]?.test(val) ? key+':'+val : '';
-  }).filter(Boolean).join(';');
 }
 
 /* Server-side allow-list sanitizer matching the public article editor policy. */
