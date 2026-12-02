@@ -113,9 +113,13 @@
   function setCollapsed(header, collapsed, persist = true) {
     const mobile = isMobileHeader();
     if (mobile) {
+      header.classList.toggle("is-collapsed", false);
       header.classList.toggle("is-drawer-open", !collapsed);
+      document.body?.classList.remove("dp-header-sidebar-collapsed");
       document.body?.classList.toggle("dp-header-drawer-open", !collapsed);
     } else {
+      header.classList.remove("is-drawer-open");
+      document.body?.classList.remove("dp-header-drawer-open");
       header.classList.toggle("is-collapsed", collapsed);
       document.body?.classList.toggle("dp-header-sidebar-collapsed", collapsed);
     }
@@ -220,10 +224,9 @@
       navigationToggle.focus();
     });
     setCollapsed(header, getSavedCollapsedState(), false);
-    const headerBreakpoint = window.matchMedia?.("(max-width: 900px)");
-    headerBreakpoint?.addEventListener?.("change", () => {
-      setCollapsed(header, getSavedCollapsedState(), false);
-    });
+    const syncHeaderBreakpoint = () => setCollapsed(header, getSavedCollapsedState(), false);
+    window.matchMedia?.("(max-width: 640px)")?.addEventListener?.("change", syncHeaderBreakpoint);
+    window.matchMedia?.("(max-width: 900px)")?.addEventListener?.("change", syncHeaderBreakpoint);
     track.addEventListener("click", async event => {
       const link = event.target.closest(".dp-app-header__link");
       if (!link) return;
