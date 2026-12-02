@@ -57,9 +57,10 @@
    context.drawImage(bitmap, 0, 0, width, height);
    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
    if (!blob) throw new Error("تعذر ضغط صورة الغلاف.");
-   const contentType = blob.type || "image/jpeg";
-   const extension = contentType === "image/webp" ? "webp" : contentType === "image/png" ? "png" : "jpg";
-   return { blob, extension, contentType };
+   if (blob.type !== "image/webp") {
+    throw new Error("المتصفح لم ينتج صورة WebP. حدّث المتصفح أو جرّب Chrome قبل رفع الغلاف؛ لم يتم رفع صيغة بديلة.");
+   }
+   return { blob, extension: "webp", contentType: "image/webp" };
   };
   try {
    const [thumbnail, detail] = await Promise.all([make(320, 420, 0.74), make(720, 960, 0.82)]);
