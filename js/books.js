@@ -4,7 +4,7 @@
   const sb = access?.supabaseClient;
   const $ = (id) => document.getElementById(id);
   const PAGE_SIZE = 20;
-  const state = { books: [], settings: null, user: null, activeBook: null, offset: 0, hasMore: false, loading: false, searchTimer: null };
+  const state = { books: [], settings: null, user: null, activeBook: null, offset: 0, hasMore: false, loading: false, searchTimer: null, detailId: null };
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[ch]));
   const money = value => Number(value || 0).toLocaleString("ar-EG",{maximumFractionDigits:2}) + " جنيه";
   const coverUrl = path => path ? sb.storage.from("book-covers").getPublicUrl(path).data.publicUrl : "";
@@ -25,27 +25,41 @@
         '<span class="book-price-tag">' + (book.is_free ? "مجاني" : esc(money(book.price))) + '</span></div>' +
         '<div class="book-card-copy"><span class="book-category">' + esc(book.category || "مرجع علمي") + '</span><h3>' + esc(book.title) + '</h3>' +
         (book.author ? '<span class="book-author">' + esc(book.author) + '</span>' : '<span class="book-author">Diet Planner</span>') +
-        '<button class="book-card-action" type="button" data-book-view="' + esc(book.id) + '">عرض التفاصيل <i class="fa-solid fa-arrow-left"></i></button></div></article>';
+        '<a class="book-card-action" href="/books/' + encodeURIComponent(book.id) + '">عرض التفاصيل <i class="fa-solid fa-arrow-left"></i></a></div></article>';
     }).join("");
   }
-  function closeModal() { $("bookModalBackdrop").hidden = true; $("bookModalBody").replaceChildren(); state.activeBook = null; }
-  function loginPrompt() { location.href = "login.html?next=books.html"; }
+  function loginPrompt() {
+    const next = location.pathname + location.search;
+    location.href = "login.html?next=" + encodeURIComponent(next);
+  }
   function renderBookDetails(book) {
     state.activeBook = book;
+    const root = $("bookDetailPage");
+    if (!root) return;
     const image = coverUrl(book.cover_path);
-    $("bookModalTitle").textContent = book.title;
     const features = Array.isArray(book.features) ? book.features.filter(Boolean) : [];
-    $("bookModalBody").innerHTML =
-      '<div class="book-detail-layout">' +
-      (image ? '<img class="book-detail-cover" src="' + esc(image) + '" alt="غلاف ' + esc(book.title) + '">' : '<div class="book-detail-cover book-cover-placeholder"><i class="fa-solid fa-book-open"></i></div>') +
-      '<div class="book-detail-copy"><h3>' + esc(book.title) + '</h3><div class="book-detail-meta">' + esc(book.author || "Diet Planner") + (book.category ? " · " + esc(book.category) : "") + '</div>' +
-      '<p class="book-detail-description">' + esc(book.description || "لا يوجد وصف إضافي لهذا الكتاب.") + '</p>' +
-      (features.length ? '<ul class="book-detail-features">' + features.map(item => '<li><i class="fa-solid fa-check"></i><span>' + esc(item) + '</span></li>').join("") + '</ul>' : '') +
-      '<div class="book-detail-price">' + (book.is_free ? "مجاني" : esc(money(book.price))) + '<small>' + (book.is_free ? "بدون رسوم" : "دفع مرة واحدة") + '</small></div>' +
-      '<div id="bookAccessArea"></div></div></div>';
-    $("bookModalBackdrop").hidden = false;
+    const price = book.is_free ? "مجاني" : money(book.price);
+    document.title = book.title + " | مكتبة الكتب العلمية - Diet Planner";
+    const description = String(book.description || "تفاصيل هذا المرجع العلمي من مكتبة Diet Planner.").slice(0, 155);
+    const meta = document.querySelector('meta[name="description"]'); if (meta) meta.content = description;
+    const canonical = document.querySelector('link[rel="canonical"]'); if (canonical) canonical.href = location.origin + location.pathname;
+    const ogTitle = document.querySelector('meta[property="og:title"]'); if (ogTitle) ogTitle.content = book.title;
+    const ogDescription = document.querySelector('meta[property="og:description"]'); if (ogDescription) ogDescription.content = description;
+    const ogUrl = document.querySelector('meta[property="og:url"]'); if (ogUrl) ogUrl.content = location.origin + location.pathname;
+    const ogImage = document.querySelector('meta[property="og:image"]'); if (ogImage && image) ogImage.content = image;
+    root.innerHTML =
+      '<nav class="book-detail-breadcrumb" aria-label="مسار التنقل"><a href="/books.html"><i class="fa-solid fa-arrow-right"></i> مكتبة الكتب</a><span>/</span><span>' + esc(book.title) + '</span></nav>' +
+      '<article class="book-detail-page-card"><div class="book-detail-page-cover-wrap">' +
+      (image ? '<img class="book-detail-page-cover" src="' + esc(image) + '" alt="غلاف ' + esc(book.title) + '">' : '<div class="book-detail-page-cover book-cover-placeholder"><i class="fa-solid fa-book-open"></i></div>') +
+      '<span class="book-price-tag">' + esc(price) + '</span></div><div class="book-detail-page-content">' +
+      '<span class="book-detail-page-kicker">' + esc(book.category || "مرجع علمي") + '</span><h1>' + esc(book.title) + '</h1>' +
+      '<div class="book-detail-page-meta">' + (book.author ? '<span><i class="fa-solid fa-user-pen"></i> ' + esc(book.author) + '</span>' : '') + '<span><i class="fa-solid fa-tag"></i> ' + esc(book.category || "مرجع علمي") + '</span></div>' +
+      '<section class="book-detail-description-section"><h2>نبذة عن الكتاب</h2><p class="book-detail-description">' + esc(book.description || "لا يوجد وصف إضافي لهذا الكتاب.") + '</p></section>' +
+      (features.length ? '<section class="book-detail-features-section"><h2>ماذا ستجد داخل الكتاب؟</h2><ul class="book-detail-features">' + features.map(item => '<li><i class="fa-solid fa-check"></i><span>' + esc(item) + '</span></li>').join("") + '</ul></section>' : '') +
+      '<section class="book-detail-access-section"><div class="book-detail-price">' + esc(price) + '<small>' + (book.is_free ? "بدون رسوم" : "دفع مرة واحدة") + '</small></div><div id="bookAccessArea"></div></section></div></article>' +
+      '<footer class="books-footer">Diet Planner <span>•</span> مكتبة الكتب العلمية</footer>';
     if (!state.user) {
-      $("bookAccessArea").innerHTML = '<button class="book-primary-action" type="button" data-book-login><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول للحصول على الكتاب</button><p class="book-secondary-note">يمكنك تصفح المكتبة والتفاصيل دون تسجيل، ويلزم تسجيل الدخول للحصول على الكتاب.</p>';
+      $("bookAccessArea").innerHTML = '<button class="book-primary-action" type="button" data-book-login><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول للحصول على الكتاب</button><p class="book-secondary-note">يمكنك تصفح تفاصيل الكتاب دون تسجيل، ويلزم تسجيل الدخول للحصول عليه.</p>';
       return;
     }
     if (book.is_free) {
@@ -123,11 +137,6 @@
       alert(error.message || "تعذر فتح رابط الكتاب.");
     } finally { button.disabled = false; }
   }
-  async function openBook(bookId) {
-    const book = state.books.find(item => item.id === bookId);
-    if (!book) return;
-    renderBookDetails(book);
-  }
   async function loadCatalog(reset = true) {
     if (!sb || state.loading) return;
     if (reset) {
@@ -174,43 +183,69 @@
     }
   }
   async function initialize() {
-    if (!sb) { showCatalogError("تعذر الاتصال بالمكتبة حاليًا."); return; }
+    if (!sb) {
+      const root = $("bookDetailPage");
+      if (root) root.textContent = "تعذر الاتصال بالمكتبة حاليًا.";
+      else showCatalogError("تعذر الاتصال بالمكتبة حاليًا.");
+      return;
+    }
+    const match = location.pathname.match(/^\\/books\\/([0-9a-f-]{36})\\/?$/i);
+    state.detailId = match ? match[1] : null;
     try {
-      const [settingsResult, user, categoriesResult] = await Promise.all([
-        sb.from("book_store_settings").select("payment_method,payment_details,payment_instructions").eq("id",true).maybeSingle(),
-        access?.getCurrentUser?.() || Promise.resolve(null),
-        sb.rpc("get_published_book_categories")
+      const [settingsResult, user] = await Promise.all([
+        sb.from("book_store_settings").select("payment_method,payment_details,payment_instructions").eq("id", true).maybeSingle(),
+        access?.getCurrentUser?.() || Promise.resolve(null)
       ]);
       if (settingsResult.error) {
-        console.warn("Book store settings unavailable; catalog remains available:", settingsResult.error);
+        console.warn("Book store settings unavailable:", settingsResult.error);
         state.settings = {};
       } else state.settings = settingsResult.data || {};
-      if (categoriesResult.error) throw categoriesResult.error;
       state.user = user;
+      if (state.detailId) {
+        const root = $("bookDetailPage");
+        if (!root) return;
+        root.innerHTML = '<div class="books-state"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات الكتاب...</div>';
+        const { data, error } = await sb.from("books")
+          .select("id,title,author,category,description,features,price,is_free,cover_path,cover_thumb_path")
+          .eq("id", state.detailId).eq("status", "published").maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          document.title = "الكتاب غير متاح | Diet Planner";
+          root.innerHTML = '<section class="book-not-found"><i class="fa-solid fa-book-open"></i><h1>هذا الكتاب غير متاح</h1><p>قد يكون الكتاب غير منشور أو تم نقله من المكتبة.</p><a href="/books.html">العودة إلى مكتبة الكتب</a></section>';
+          return;
+        }
+        renderBookDetails(data);
+        return;
+      }
+      const categoriesResult = await sb.rpc("get_published_book_categories");
+      if (categoriesResult.error) throw categoriesResult.error;
       const categories = (categoriesResult.data || []).map(row => row.category).filter(Boolean);
       $("booksCategory").innerHTML = '<option value="">كل التصنيفات</option>' + categories.map(category => '<option value="' + esc(category) + '">' + esc(category) + '</option>').join("");
       await loadCatalog(true);
     } catch (error) {
-      console.error("Public books catalog failed:",error);
-      showCatalogError("تعذر تحميل الكتب حاليًا. حاول تحديث الصفحة.");
+      console.error("Public books page failed:", error);
+      const root = $("bookDetailPage");
+      if (root) root.innerHTML = '<section class="book-not-found"><i class="fa-solid fa-triangle-exclamation"></i><h1>تعذر تحميل الكتاب</h1><p>حاول تحديث الصفحة بعد قليل.</p><a href="/books.html">العودة إلى مكتبة الكتب</a></section>';
+      else showCatalogError("تعذر تحميل الكتب حاليًا. حاول تحديث الصفحة.");
     }
   }
-  $("booksSearch").addEventListener("input", () => {
-    clearTimeout(state.searchTimer);
-    state.searchTimer = setTimeout(() => loadCatalog(true), 250);
-  });
-  $("booksCategory").addEventListener("change", () => loadCatalog(true));
-  $("booksLoadMore").addEventListener("click", () => loadCatalog(false));
-  $("booksGrid").addEventListener("click",event=>{const button=event.target.closest("[data-book-view]");if(button)openBook(button.dataset.bookView)});
-  $("bookModalClose").addEventListener("click",closeModal);
-  $("bookModalBackdrop").addEventListener("click",event=>{if(event.target===$("bookModalBackdrop"))closeModal()});
-  $("bookModalBody").addEventListener("click",event=>{
-    const target=event.target.closest("button");
-    if(!target)return;
-    if(target.hasAttribute("data-book-login"))loginPrompt();
-    else if(target.hasAttribute("data-book-free") && state.activeBook)deliverBook(state.activeBook,target);
-    else if(target.hasAttribute("data-book-delivery") && state.activeBook)deliverBook(state.activeBook,target);
-    else if(target.hasAttribute("data-book-submit") && state.activeBook)submitPayment(state.activeBook,target);
-  });
+  if ($("booksSearch")) {
+    $("booksSearch").addEventListener("input", () => {
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => loadCatalog(true), 250);
+    });
+    $("booksCategory").addEventListener("change", () => loadCatalog(true));
+    $("booksLoadMore").addEventListener("click", () => loadCatalog(false));
+  }
+  if ($("bookDetailPage")) {
+    $("bookDetailPage").addEventListener("click", event => {
+      const target = event.target.closest("button");
+      if (!target) return;
+      if (target.hasAttribute("data-book-login")) loginPrompt();
+      else if (target.hasAttribute("data-book-free") && state.activeBook) deliverBook(state.activeBook, target);
+      else if (target.hasAttribute("data-book-delivery") && state.activeBook) deliverBook(state.activeBook, target);
+      else if (target.hasAttribute("data-book-submit") && state.activeBook) submitPayment(state.activeBook, target);
+    });
+  }
   initialize();
 })();
