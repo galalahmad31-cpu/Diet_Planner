@@ -6,7 +6,7 @@ body{margin:0;font-family:var(--dp-font);background:var(--dp-bg);color:var(--dp-
 @keyframes article-spin{to{transform:rotate(360deg)}}
 .glass{background:var(--dp-surface);border:1px solid var(--dp-border);box-shadow:0 8px 24px var(--dp-shadow);backdrop-filter:blur(12px)}
 .modal{background:rgba(7,20,17,.68);backdrop-filter:blur(8px)}
-#articleWorkspace{min-height:460px}
+#articleWorkspace{min-height:0}
 #articleListPane{min-width:0;color:var(--dp-text)}
 .article-modal{padding:clamp(10px,3vw,32px)!important}
 .article-modal>div{align-items:flex-start!important;padding:2vh 0}
@@ -39,7 +39,7 @@ body{margin:0;font-family:var(--dp-font);background:var(--dp-bg);color:var(--dp-
 .articles-header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .articles-add-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:#fff;color:var(--dp-primary-dark);font:800 10px var(--dp-font);white-space:nowrap}
 .articles-add-btn.hidden{display:none!important}
-@media(max-width:640px){.article-list-item{border-radius:12px}.article-list-copy strong{font-size:12px}
+@media(max-width:640px){
  #toolbar{gap:5px}
  #toolbar .toolbar-group{border-inline-end:0;margin:0;padding:0}
  #editor{min-height:320px}
