@@ -189,7 +189,7 @@
       else showCatalogError("تعذر الاتصال بالمكتبة حاليًا.");
       return;
     }
-    const match = location.pathname.match(/^\\/books\\/([0-9a-f-]{36})\\/?$/i);
+    const match = location.pathname.match(/^\/books\/([0-9a-f-]{36})\/?$/i);
     state.detailId = match ? match[1] : null;
     try {
       const [settingsResult, user] = await Promise.all([
