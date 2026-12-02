@@ -73,7 +73,7 @@
     try {
       return localStorage.getItem(HEADER_STATE_KEY) === "collapsed";
     } catch {
-      return isTabletHeader();
+      return false;
     }
   }
 
