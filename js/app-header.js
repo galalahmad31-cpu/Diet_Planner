@@ -66,14 +66,13 @@
   let renderRevision = 0;
   const HEADER_STATE_KEY = "dp-app-header-card-state";
 
-  const MOBILE_HEADER_STATE_KEY = "dp-app-header-mobile-state";
   const isMobileHeader = () => window.matchMedia?.("(max-width: 640px)")?.matches === true;
   const isTabletHeader = () => window.matchMedia?.("(max-width: 900px)")?.matches === true;
 
   function getSavedCollapsedState() {
+    if (isMobileHeader()) return true;
     try {
-      const key = isMobileHeader() ? MOBILE_HEADER_STATE_KEY : HEADER_STATE_KEY;
-      const saved = localStorage.getItem(key);
+      const saved = localStorage.getItem(HEADER_STATE_KEY);
       return saved === null ? isTabletHeader() : saved === "collapsed";
     } catch {
       return isTabletHeader();
@@ -136,10 +135,9 @@
         ? "fa-solid " + (collapsed ? "fa-bars" : "fa-xmark")
         : "fa-solid fa-angles-" + (collapsed ? "left" : "right");
     }
-    if (persist) {
+    if (persist && !mobile) {
       try {
-        const key = mobile ? MOBILE_HEADER_STATE_KEY : HEADER_STATE_KEY;
-        localStorage.setItem(key, collapsed ? "collapsed" : "expanded");
+        localStorage.setItem(HEADER_STATE_KEY, collapsed ? "collapsed" : "expanded");
       } catch (error) {
         console.warn("Could not save header display preference:", error);
       }
