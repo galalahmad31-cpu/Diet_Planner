@@ -21,7 +21,7 @@ async function fetchAllRows(url, headers) {
     rows.push(...page);
     if (page.length < pageSize) return rows;
     offset += page.length;
-    if (rows.length >= 50000) throw new Error('Sitemap exceeds the 50,000 URL limit');
+    if (rows.length > 50000) throw new Error('Sitemap exceeds the 50,000 URL limit');
   }
 }
 
