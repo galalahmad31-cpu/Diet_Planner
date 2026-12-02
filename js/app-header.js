@@ -68,14 +68,15 @@
 
   const MOBILE_HEADER_STATE_KEY = "dp-app-header-mobile-state";
   const isMobileHeader = () => window.matchMedia?.("(max-width: 640px)")?.matches === true;
+  const isTabletHeader = () => window.matchMedia?.("(max-width: 900px)")?.matches === true;
 
   function getSavedCollapsedState() {
     try {
       const key = isMobileHeader() ? MOBILE_HEADER_STATE_KEY : HEADER_STATE_KEY;
       const saved = localStorage.getItem(key);
-      return saved === null ? isMobileHeader() : saved === "collapsed";
+      return saved === null ? isTabletHeader() : saved === "collapsed";
     } catch {
-      return isMobileHeader();
+      return isTabletHeader();
     }
   }
 
@@ -110,17 +111,30 @@
   }
 
   function setCollapsed(header, collapsed, persist = true) {
-    header.classList.toggle("is-collapsed", collapsed);
+    const mobile = isMobileHeader();
+    if (mobile) {
+      header.classList.toggle("is-drawer-open", !collapsed);
+      document.body?.classList.toggle("dp-header-drawer-open", !collapsed);
+    } else {
+      header.classList.toggle("is-collapsed", collapsed);
+      document.body?.classList.toggle("dp-header-sidebar-collapsed", collapsed);
+    }
     const toggle = header.querySelector(".dp-app-header__collapse-toggle");
     if (toggle) {
-      const actionLabel = collapsed ? "عرض باقي التبويبات" : "طي القائمة";
+      const actionLabel = mobile
+        ? (collapsed ? "فتح القائمة" : "إغلاق القائمة")
+        : (collapsed ? "توسيع القائمة الجانبية" : "طي القائمة الجانبية");
       toggle.setAttribute("aria-expanded", String(!collapsed));
       toggle.setAttribute("aria-label", actionLabel);
       toggle.title = actionLabel;
+      const icon = toggle.querySelector("i");
+      if (icon) icon.className = mobile
+        ? "fa-solid " + (collapsed ? "fa-bars" : "fa-xmark")
+        : "fa-solid fa-angles-" + (collapsed ? "left" : "right");
     }
     if (persist) {
       try {
-        const key = isMobileHeader() ? MOBILE_HEADER_STATE_KEY : HEADER_STATE_KEY;
+        const key = mobile ? MOBILE_HEADER_STATE_KEY : HEADER_STATE_KEY;
         localStorage.setItem(key, collapsed ? "collapsed" : "expanded");
       } catch (error) {
         console.warn("Could not save header display preference:", error);
@@ -171,7 +185,7 @@
             <strong>Diet Planner</strong>
           </div>
         </div>
-        <button class="dp-app-header__collapse-toggle" type="button" aria-expanded="true" aria-controls="dp-app-header-track" aria-label="طي القائمة" title="طي القائمة"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        <button class="dp-app-header__collapse-toggle" type="button" aria-expanded="true" aria-controls="dp-app-header-nav" aria-label="طي القائمة الجانبية" title="طي القائمة الجانبية"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
         <div class="dp-app-header__account">
           <a class="dp-app-header__account-link dp-app-header__login" href="${base}login.html">تسجيل الدخول</a>
           <a class="dp-app-header__account-link dp-app-header__register" href="${base}login.html#register">إنشاء حساب</a>
@@ -179,6 +193,7 @@
           <button type="button" class="dp-app-header__theme" aria-label="تغيير المظهر" title="تغيير المظهر"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
         </div>
       </div>
+      <button class="dp-app-header__backdrop" type="button" tabindex="-1" aria-label="إغلاق قائمة التنقل"></button>
       <nav class="dp-app-header__nav" id="dp-app-header-nav" aria-label="التنقل الرئيسي">
         <div class="dp-app-header__track" id="dp-app-header-track"></div>
       </nav>
@@ -187,20 +202,25 @@
     const track = header.querySelector(".dp-app-header__track");
     const items = role === "patient" ? patientPages : role === "professional" ? (isAdmin ? [...professionalPages, adminPage] : professionalPages) : publicPages;
     items.forEach(item => track.append(makeLink(item, role)));
-    header.addEventListener("click", event => {
-      if (event.target.closest("a, button, input, select, textarea, [role=button], .dp-app-header__link, .dp-app-header__brand-copy")) return;
-      setCollapsed(header, !header.classList.contains("is-collapsed"));
+    const navigationToggle = header.querySelector(".dp-app-header__collapse-toggle");
+    navigationToggle.addEventListener("click", () => {
+      const currentlyClosed = isMobileHeader()
+        ? !header.classList.contains("is-drawer-open")
+        : header.classList.contains("is-collapsed");
+      setCollapsed(header, !currentlyClosed);
+      if (isMobileHeader() && !currentlyClosed) navigationToggle.focus();
     });
-    header.querySelector(".dp-app-header__collapse-toggle").addEventListener("click", () => {
-      setCollapsed(header, !header.classList.contains("is-collapsed"));
+    header.querySelector(".dp-app-header__backdrop").addEventListener("click", () => {
+      setCollapsed(header, true);
+      navigationToggle.focus();
     });
     header.addEventListener("keydown", event => {
-      if (event.target !== header || (event.key !== "Enter" && event.key !== " ")) return;
-      event.preventDefault();
-      setCollapsed(header, !header.classList.contains("is-collapsed"));
+      if (event.key !== "Escape" || !isMobileHeader() || !header.classList.contains("is-drawer-open")) return;
+      setCollapsed(header, true);
+      navigationToggle.focus();
     });
     setCollapsed(header, getSavedCollapsedState(), false);
-    const headerBreakpoint = window.matchMedia?.("(max-width: 640px)");
+    const headerBreakpoint = window.matchMedia?.("(max-width: 900px)");
     headerBreakpoint?.addEventListener?.("change", () => {
       setCollapsed(header, getSavedCollapsedState(), false);
     });
@@ -208,6 +228,7 @@
       const link = event.target.closest(".dp-app-header__link");
       if (!link) return;
       const href = link.dataset.headerHref;
+      if (isMobileHeader()) setCollapsed(header, true);
       if (href.includes("#") && path === "patient-portal.html") {
         const section = href.split("#")[1];
         const navigate = window.DietPlannerPatientPortal?.navigateToSection;
