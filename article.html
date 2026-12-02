@@ -44,7 +44,7 @@
                 <div data-dp-app-header data-dp-header-variant="public" data-page-title="المقالات"></div><div data-dp-page-actions><div class="articles-header-actions">
                                 <button id="addBtn" type="button" class="articles-add-btn hidden"><i class="fa-solid fa-plus" aria-hidden="true"></i> إضافة مقال</button>
                             </div></div>
-<section id="articleWorkspace" class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:items-start">
+<section id="articleWorkspace" class="mt-6 grid grid-cols-1 gap-4">
                     <aside id="articleListPane" class="glass min-w-0 rounded-3xl p-3 sm:p-4">
                         <div class="mb-3 flex items-center justify-between gap-2 px-1">
                             <h2 class="font-extrabold text-slate-800">قائمة المقالات</h2>
@@ -64,25 +64,7 @@
                             <p class="mt-2 text-sm text-slate-500">جرّب كلمة بحث أخرى أو أضف أول مقال.</p>
                         </div>
                     </aside>
-                    <section id="articleReaderPane" class="glass min-w-0 rounded-3xl p-4 sm:p-6 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-                        <div id="readerPlaceholder" class="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/70 p-6 text-center">
-                            <i class="fa-solid fa-book-open text-4xl text-emerald-600"></i>
-                            <h2 class="mt-4 text-lg font-extrabold text-slate-700">اختر مقالًا للقراءة</h2>
-                            <p class="mt-2 max-w-sm text-sm leading-7 text-slate-500">اضغط على عنوان أي مقال من القائمة، وسيظهر محتواه هنا دون مغادرة الصفحة.</p>
-                        </div>
-                        <div id="readerContent" hidden>
-                            <div class="mb-4 flex items-center justify-between gap-3">
-                                <button id="backToArticles" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 lg:hidden"><i class="fa-solid fa-arrow-right"></i> قائمة المقالات</button>
-                                <span id="readerCategory" class="text-xs font-bold text-emerald-700"><i class="fa-solid fa-book-open ml-1"></i> مقالات التغذية العلاجية</span>
-                                
-                            </div>
-                            <h2 id="readerTitle" class="text-2xl font-extrabold leading-relaxed text-slate-800 sm:text-3xl"></h2>
-                            <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-b border-slate-200 pb-4 text-xs text-slate-500">
-                                <span id="readerAuthor"></span><time id="readerDate"></time>
-                            </div>
-                            <div id="readerBody" class="article-reader-content pt-5"></div>
-                        </div>
-                    </section>
+          </section>
                 </section>
                 <footer class="py-8 text-center text-xs text-slate-400">Diet Planner • Clinical Nutrition
                 </footer>

@@ -7,53 +7,7 @@ body{margin:0;font-family:var(--dp-font);background:var(--dp-bg);color:var(--dp-
 .glass{background:var(--dp-surface);border:1px solid var(--dp-border);box-shadow:0 8px 24px var(--dp-shadow);backdrop-filter:blur(12px)}
 .modal{background:rgba(7,20,17,.68);backdrop-filter:blur(8px)}
 #articleWorkspace{min-height:460px}
-#articleListPane,#articleReaderPane{min-width:0;color:var(--dp-text)}
-#articleListPane>div:first-child h2{color:var(--dp-text)}
-#articleCount{background:var(--dp-surface-3);color:var(--dp-primary)}
-.article-search-box{background:var(--dp-surface-2);border-color:var(--dp-border)}
-#search{background:var(--dp-input);border-color:var(--dp-input-border);color:var(--dp-text)}
-#search::placeholder{color:var(--dp-muted);opacity:1}
-#search:focus{border-color:var(--dp-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-primary) 16%,transparent)}
-#grid{align-items:stretch}
-.article-list-item{display:flex;align-items:center;gap:8px;min-width:0;padding:6px;border:1px solid var(--dp-border);border-radius:14px;background:var(--dp-surface);transition:border-color .18s,background-color .18s,box-shadow .18s}
-.article-list-item:hover{border-color:var(--dp-primary);background:var(--dp-surface-2)}
-.article-list-item.is-selected{border-color:var(--dp-primary);background:var(--dp-surface-3);box-shadow:inset 0 0 0 1px var(--dp-primary)}
-.article-list-link{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:7px 5px;color:var(--dp-text);text-decoration:none}
-.article-list-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:var(--dp-surface-3);color:var(--dp-primary)}
-.article-list-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
-.article-list-copy strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--dp-text);font-size:13px;font-weight:800;line-height:1.7}
-.article-list-copy small{overflow:hidden;color:var(--dp-muted);font-size:10px;white-space:nowrap;text-overflow:ellipsis}
-.article-list-chevron{margin-inline-start:auto;color:var(--dp-muted);font-size:11px}
-.article-list-actions{display:flex;align-items:center;gap:4px;padding-inline-end:5px}
-.article-list-actions button{width:28px;height:28px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);color:var(--dp-text-2);font-size:11px}
-.article-list-actions button[data-a=delete]{color:var(--dp-danger)}
-.article-list-status{padding:4px 7px;border-radius:999px;font-size:9px;font-weight:800;white-space:nowrap}
-.article-list-status.is-public{background:color-mix(in srgb,var(--dp-success) 15%,var(--dp-surface));color:var(--dp-success)}
-.article-list-status.is-private{background:var(--dp-surface-3);color:var(--dp-text-2)}
-#empty{background:var(--dp-surface-2);color:var(--dp-text);border:1px dashed var(--dp-border)}
-#empty h3{color:var(--dp-text)}
-#empty p{color:var(--dp-muted)}
-#articleReaderPane #readerPlaceholder{background:var(--dp-surface-2);border-color:var(--dp-border);color:var(--dp-text)}
-/* Respect the HTML hidden state for both reader views at every viewport size. */
-#articleReaderPane [hidden]{display:none!important}
-#articleReaderPane #readerPlaceholder h2{color:var(--dp-text)}
-#articleReaderPane #readerPlaceholder p{color:var(--dp-muted)}
-#readerCategory{color:var(--dp-primary)}
-#readerTitle{color:var(--dp-text)}
-#readerContent>div.border-b{border-color:var(--dp-border)}
-#readerContent>div.border-b :is(span,time){color:var(--dp-muted)}
-#readerBody{overflow-wrap:anywhere;color:var(--dp-text-2);font-size:15px;line-height:2.1}
-#readerBody>p{margin:0 0 1.2em}
-#readerBody :is(h1,h2,h3,h4){margin:1.4em 0 .55em;color:var(--dp-text);font-weight:800;line-height:1.75}
-#readerBody h2{padding-right:12px;border-right:4px solid var(--dp-primary);border-radius:5px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--dp-primary) 10%,var(--dp-surface)))}
-#readerBody :is(ul,ol){margin:1em 0;padding-inline-start:1.5em}
-#readerBody table{display:block;width:100%;margin:1.2em 0;overflow-x:auto;border-collapse:collapse}
-#readerBody :is(td,th){min-width:75px;padding:8px;border:1px solid var(--dp-border);text-align:start}
-#readerBody th{background:var(--dp-surface-3);color:var(--dp-text)}
-#readerBody blockquote{margin:1.3em 0;padding:15px 18px;border-inline-start:4px solid var(--dp-primary);border-radius:12px;background:var(--dp-surface-2);color:var(--dp-text-2)}
-#readerBody a{color:var(--dp-primary);text-decoration:underline}
-#readerBody img{max-width:100%;height:auto;border-radius:12px}
-#backToArticles{border-color:var(--dp-border);background:var(--dp-surface);color:var(--dp-text-2)}
+#articleListPane{min-width:0;color:var(--dp-text)}
 .article-modal{padding:clamp(10px,3vw,32px)!important}
 .article-modal>div{align-items:flex-start!important;padding:2vh 0}
 #editModal>div>div{overflow:hidden;border:1px solid var(--dp-border);border-radius:var(--dp-radius-lg);background:var(--dp-surface);color:var(--dp-text);box-shadow:0 24px 70px var(--dp-shadow)}
@@ -85,19 +39,7 @@ body{margin:0;font-family:var(--dp-font);background:var(--dp-bg);color:var(--dp-
 .articles-header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .articles-add-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:#fff;color:var(--dp-primary-dark);font:800 10px var(--dp-font);white-space:nowrap}
 .articles-add-btn.hidden{display:none!important}
-@media(max-width:1199px){
- #articleReaderPane{display:none!important}
- #articleReaderPane.has-article{display:block!important}
- #articleReaderPane #readerPlaceholder{display:none!important}
- #articleWorkspace.is-reading #articleListPane{display:none!important}
- #articleWorkspace.is-reading #articleReaderPane{display:block!important}
- #articleWorkspace:not(.is-reading) #articleListPane{display:block!important}
-}
-@media(min-width:1200px){#articleReaderPane{display:block}}
-@media(max-width:640px){
- .article-list-item{border-radius:12px}
- .article-list-copy strong{font-size:12px}
- #readerBody{font-size:14px}
+@media(max-width:640px){.article-list-item{border-radius:12px}.article-list-copy strong{font-size:12px}
  #toolbar{gap:5px}
  #toolbar .toolbar-group{border-inline-end:0;margin:0;padding:0}
  #editor{min-height:320px}

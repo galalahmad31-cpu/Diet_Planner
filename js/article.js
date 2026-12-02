@@ -26,7 +26,6 @@ function syncTextDirection(root){
 }
 
 async function load(){let query=supabase.from('articles').select('id,created_by,title,author_name,visibility,published_at,created_at,updated_at').order('updated_at',{ascending:false});if(!isAdmin)query=query.eq('visibility','public').not('published_at','is',null).lte('published_at',new Date().toISOString());const{data,error}=await query;if(error)throw error;articles=data||[];render()}
-let selectedArticleId=null;
 function render(){
  const q=$('search').value.trim().toLowerCase();
  const visible=articles.filter(a=>!q||[a.title,a.author_name].some(x=>String(x||'').toLowerCase().includes(q)));
@@ -36,8 +35,8 @@ function render(){
  visible.forEach(a=>{
   const pub=a.visibility==='public',detailUrl='/articles/'+encodeURIComponent(a.id);
   const el=document.createElement('article');
-  el.className='article-list-item'+(selectedArticleId===a.id?' is-selected':'');
-  el.innerHTML=`<a href="${detailUrl}" data-open-article="${esc(a.id)}" class="article-list-link">
+  el.className='article-list-item';
+  el.innerHTML=`<a href="${detailUrl}" class="article-list-link">
     <span class="article-list-icon"><i class="fa-solid fa-book-open"></i></span>
     <span class="article-list-copy"><strong>${esc(a.title)}</strong><small>${esc(a.author_name)} · ${date(a.published_at||a.updated_at)}</small></span>
     <i class="fa-solid fa-chevron-left article-list-chevron"></i>
@@ -45,117 +44,7 @@ function render(){
    ${isAdmin?`<div class="article-list-actions"><span class="article-list-status ${pub?'is-public':'is-private'}">${pub?'منشور':'خاص'}</span><button data-a="edit" data-id="${esc(a.id)}" title="تعديل المقال" aria-label="تعديل المقال"><i class="fa-solid fa-pen"></i></button><button data-a="delete" data-id="${esc(a.id)}" title="حذف المقال" aria-label="حذف المقال"><i class="fa-solid fa-trash"></i></button></div>`:''}`;
   $('grid').appendChild(el);
  });
- if(selectedArticleId&&!visible.some(a=>a.id===selectedArticleId))closeArticle(true);
 }
-function setMeta(name,content,property=false){
- let el=document.head.querySelector(property?'meta[property="'+name+'"]':'meta[name="'+name+'"]');
- if(!el){el=document.createElement('meta');el.setAttribute(property?'property':'name',name);document.head.appendChild(el)}
- el.content=content;
-}
-function setCanonical(url){
- let el=document.querySelector('link[rel="canonical"]');
- if(!el){el=document.createElement('link');el.rel='canonical';document.head.appendChild(el)}
- el.href=url;
-}
-function resetArticleSeo(){
- document.title='مقالات التغذية العلاجية | Diet Planner';
- setMeta('description','مقالات علمية في التغذية العلاجية والتغذية الإكلينيكية، مراجعات مبنية على الأدلة وإرشادات عملية لأخصائيي التغذية.');
- setMeta('og:type','website',true);
- setMeta('og:title','مقالات التغذية العلاجية | Diet Planner',true);
- setMeta('og:description','مكتبة مفتوحة من المقالات العلمية في التغذية العلاجية والتغذية الإكلينيكية.',true);
- setMeta('og:url',location.origin+'/article.html',true);
- setCanonical(location.origin+'/article.html');
- const schema=$('articleJsonLd');if(schema)schema.remove();
-}
-function updateArticleSeo(a){
- const url=location.origin+'/articles/'+encodeURIComponent(a.id);
- const descriptionNode=document.createElement('div');descriptionNode.innerHTML=safe(a.content||'');
- const description=(descriptionNode.textContent||'').replace(/\s+/g,' ').trim().slice(0,155)||a.title;
- document.title=(a.title||'مقال علمي')+' | مقالات التغذية العلاجية - Diet Planner';
- setMeta('description',description);
- setMeta('robots',a.visibility==='public'?'index,follow,max-image-preview:large':'noindex,nofollow');
- setMeta('og:type','article',true);
- setMeta('og:title',document.title,true);
- setMeta('og:description',description,true);
- setMeta('og:url',url,true);
- setCanonical(url);
- const old=$('articleJsonLd');if(old)old.remove();
- const schema=document.createElement('script');schema.id='articleJsonLd';schema.type='application/ld+json';
- schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Article','headline':a.title,'author':{'@type':'Person','name':a.author_name||'Diet Planner'},'datePublished':a.published_at||a.created_at||a.updated_at,'dateModified':a.updated_at||a.published_at||a.created_at,'mainEntityOfPage':url,'publisher':{'@type':'Organization','name':'Diet Planner'},'articleBody':$('readerBody').textContent.slice(0,5000)});
- document.head.appendChild(schema);
-}
-function articleIdFromLocation(){
- const pathMatch=location.pathname.match(/^\/articles\/([0-9a-f-]{36})\/?$/i);
- if(pathMatch)return pathMatch[1];
- const queryId=new URLSearchParams(location.search).get('id');
- if(queryId&&/^[0-9a-f-]{36}$/i.test(queryId))return queryId;
- const legacy=location.hash.match(/^#article-([0-9a-f-]{36})$/i);
- return legacy?legacy[1]:null;
-}
-function openArticle(id,updateHistory=true){
- const a=articles.find(x=>x.id===id&& (isAdmin||x.visibility==='public'));
- if(!a)return false;
- selectedArticleId=a.id;
- $('readerPlaceholder').hidden=true;
- $('readerContent').hidden=false;
- $('readerTitle').textContent=a.title||'';
- $('readerAuthor').textContent='بقلم: '+(a.author_name||'');
- const published=a.published_at||a.created_at||a.updated_at;
- $('readerDate').textContent=published?'تاريخ النشر: '+new Intl.DateTimeFormat('ar-EG',{dateStyle:'long'}).format(new Date(published)):'';
- $('readerDate').dateTime=published||'';
- $('readerBody').innerHTML=safe(a.content||'');
- syncTextDirection($('readerBody'));
- document.querySelectorAll('.article-list-item').forEach(el=>el.classList.toggle('is-selected',el.querySelector('[data-open-article]')?.dataset.openArticle===a.id));
- $('articleReaderPane').classList.add('has-article');
- $('articleWorkspace').classList.add('is-reading');
- updateArticleSeo(a);
- if(updateHistory){
-  history.pushState({articleId:a.id},'','/articles/'+encodeURIComponent(a.id));
- }else if(new URLSearchParams(location.search).has('id')||location.hash.startsWith('#article-')){
-  history.replaceState({articleId:a.id},'','/articles/'+encodeURIComponent(a.id));
- }
- return true;
-}
-
-// Resolve direct article URLs even when the article is not in the first list response.
-async function openArticleFromLocation(id,updateHistory=false){
- if(!id)return false;
- let article=articles.find(x=>x.id===id);
- if(!article||typeof article.content!=='string'){
-  const {data,error}=await supabase
-   .from('articles')
-   .select('id,created_by,title,author_name,content,visibility,published_at,created_at,updated_at')
-   .eq('id',id)
-   .maybeSingle();
-  if(error)throw error;
-  if(!data||( !isAdmin && data.visibility!=='public')){
-   toast('المقال غير متاح أو لم يعد منشورًا.','error');
-   return false;
-  }
-  if(article)Object.assign(article,data);
-  else{article=data;articles.unshift(article);}
-  render();
- }
- if(!isAdmin&&article.visibility!=='public'){
-  toast('هذا المقال غير متاح للعرض العام.','error');
-  return false;
- }
- return openArticle(id,updateHistory);
-}
-
-function closeArticle(updateHistory=true){
- selectedArticleId=null;
- $('readerContent').hidden=true;
- $('readerPlaceholder').hidden=false;
- $('articleReaderPane').classList.remove('has-article');
- $('articleWorkspace').classList.remove('is-reading');
- document.querySelectorAll('.article-list-item').forEach(el=>el.classList.remove('is-selected'));
- if(updateHistory&&(/^\/articles\/[0-9a-f-]{36}\/?$/i.test(location.pathname)||new URLSearchParams(location.search).has('id')||location.hash.startsWith('#article-'))){
-  history.pushState({},'','/article.html');
- }
- resetArticleSeo();
-}
-
 async function openEditor(a=null){if(!isAdmin)return;if(a&&typeof a.content!=='string'){try{const{data,error}=await supabase.from('articles').select('id,created_by,title,author_name,content,visibility,published_at,created_at,updated_at').eq('id',a.id).maybeSingle();if(error)throw error;if(!data)return toast('المقال غير متاح للتعديل.','error');Object.assign(a,data)}catch(error){console.error('Article editor load failed:',error);return toast('تعذر تحميل محتوى المقال للتعديل.','error')}}editingId=a?.id||null;$('modalTitle').textContent=a?'تعديل المقال':'إضافة مقال';$('title').value=a?.title||'';$('author').value=a?.author_name||profile?.full_name||'';$('editor').innerHTML=safe(a?.content||'');syncTextDirection($('editor'));$('public').checked=a?.visibility==='public';$('pubDate').textContent=a?.published_at?date(a.published_at):'سيُحدد عند النشر';$('updDate').textContent=a?.updated_at?date(a.updated_at):'عند الحفظ';state();$('editModal').classList.remove('hidden');document.body.classList.add('overflow-hidden')}
 function closeEditor(){$('editModal').classList.add('hidden');document.body.classList.remove('overflow-hidden');editingId=null}
 function state(){$('toggleText').textContent=$('public').checked?'عام':'خاص';$('state').textContent=$('public').checked?'عام — متاح للمستخدمين':'خاص — ظاهر لك فقط'}
@@ -247,12 +136,6 @@ $('grid').onclick=e=>{
  if(action){e.preventDefault();e.stopPropagation();const a=articles.find(x=>x.id===action.dataset.id);if(!a)return;if(action.dataset.a==='edit'&&isAdmin)openEditor(a);if(action.dataset.a==='delete'&&isAdmin)del(a.id);return;}
  // Follow the anchor normally: both click and refresh use /api/article for identical markup.
 };
-$('backToArticles').onclick=()=>closeArticle(true);
-window.addEventListener('popstate',async()=>{
- const id=articleIdFromLocation();
- try{if(id)await openArticleFromLocation(id);else closeArticle(false);}
- catch(error){console.error('Article route resolution failed:',error);toast('تعذر تحميل المقال. تحقق من الاتصال ثم حاول مرة أخرى.','error');}
-});
 $('editModal').onclick=e=>{if(e.target===$('editModal'))closeEditor()};document.onkeydown=e=>{if(e.key==='Escape')closeEditor()};
 (async()=>{try{
   if(!supabase){throw new Error('تعذر تهيئة الاتصال الآمن بالتطبيق')}
@@ -264,11 +147,7 @@ $('editModal').onclick=e=>{if(e.target===$('editModal'))closeEditor()};document.
   $('addBtn').classList.toggle('hidden',!isAdmin);
   await load();
   $('loading').style.display='none';
-  const initialId=articleIdFromLocation();
-  if(initialId){
-   try{await openArticleFromLocation(initialId);}
-   catch(routeError){console.error('Initial article route failed:',routeError);toast('تعذر تحميل المقال. تحقق من الاتصال ثم حاول مرة أخرى.','error');}
-  }else resetArticleSeo();
+  // Article details are rendered only by the canonical /articles/:id server route.
 }catch(e){
   console.error(e);
   $('loading').innerHTML='<div class="rounded-2xl bg-white p-6 text-center"><div class="text-red-600 font-bold">تعذر تحميل المقالات</div><div class="mt-2 text-xs text-slate-400">'+esc(e.message)+'</div></div>';
