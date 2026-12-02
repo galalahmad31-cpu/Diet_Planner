@@ -82,16 +82,8 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{padding-inline-start:var(--dp
 .dp-app-header.is-collapsed .dp-app-header__page-title,
 .dp-app-header.is-collapsed .dp-app-header__context{display:none!important}
 
-/* Tablet: compact icon rail by default; the same toggle expands it. */
-@media(min-width:641px) and (max-width:900px){
-  body.dp-has-app-header{padding-inline-start:var(--dp-sidebar-collapsed-space)!important}
-  .dp-app-header{width:76px;padding:16px 9px}
-  .dp-app-header:not(.is-collapsed){width:260px}
-  body.dp-has-app-header:not(.dp-header-sidebar-collapsed){padding-inline-start:276px!important}
-}
-
-/* Mobile: slim sticky top bar; the existing single nav becomes an off-canvas drawer. */
-@media(max-width:640px){
+/* Compact screens: one sticky top bar; navigation opens as an off-canvas drawer. */
+@media(max-width:900px){
   body.dp-has-app-header,body.dp-has-app-header.dp-header-sidebar-collapsed{
     width:100%;max-width:100%;margin:0!important;padding:0!important;box-sizing:border-box!important;
   }
