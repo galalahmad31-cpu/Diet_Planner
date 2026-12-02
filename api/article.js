@@ -135,7 +135,7 @@ module.exports = async function handler(req,res) {
       '<link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/article.css">',
       '',
       '<script src="/js/theme.js" defer></script>',
-      '</head><body><main class="article-page">',
+      '</head><body><main class="article-detail-page">',
       '<header class="article-detail-header"><a class="article-detail-brand" href="/"><span class="article-detail-mark">DP</span><strong>Diet Planner</strong></a><a class="article-detail-back" href="/article.html">← جميع المقالات</a></header>',
       '<article class="article-detail-card"><div class="article-detail-kicker">مقالات التغذية العلاجية</div>',
       '<h1 class="article-detail-title">'+escapeHtml(title)+'</h1>',
