@@ -83,7 +83,7 @@ body.dp-has-app-header.dp-header-sidebar-collapsed{padding-inline-start:var(--dp
 .dp-app-header.is-collapsed .dp-app-header__context{display:none!important}
 
 /* Compact screens: one sticky top bar; navigation opens as an off-canvas drawer. */
-@media(max-width:900px){
+@media(max-width:1100px){
   body.dp-has-app-header,body.dp-has-app-header.dp-header-sidebar-collapsed{
     width:100%;max-width:100%;margin:0!important;padding:0!important;box-sizing:border-box!important;
   }
