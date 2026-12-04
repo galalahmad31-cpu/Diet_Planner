@@ -270,9 +270,28 @@
   async function checkUserAccess(session) {
     if (!session?.user) return false;
 
-    const requestedNext = new URLSearchParams(window.location.search).get("next") || "";
-    if (requestedNext === "books.html") {
-      window.location.replace("books.html");
+    const rawNext = new URLSearchParams(window.location.search).get("next") || "";
+    let requestedNext = "";
+    if (rawNext) {
+      try {
+        const destination = new URL(rawNext, window.location.origin);
+        if (destination.origin === window.location.origin) {
+          requestedNext = destination.pathname + destination.search + destination.hash;
+        }
+      } catch (_) {
+        requestedNext = "";
+      }
+    }
+
+    // Book pages are public; preserve the requested book after authentication
+    // without allowing an external redirect or bypassing book-level access checks.
+    if (requestedNext === "/books.html" || requestedNext === "/books.html/") {
+      window.location.replace("/books.html");
+      return true;
+    }
+    const requestedBook = requestedNext.match(/^\/books\/([0-9a-f-]{36})\/?$/i);
+    if (requestedBook) {
+      window.location.replace("/books/" + requestedBook[1]);
       return true;
     }
 
@@ -289,7 +308,7 @@
     }
 
 
-    if (requestedNext === "patient-portal.html" || requestedNext.startsWith("patient-portal.html?invite=")) {
+    if (requestedNext === "/patient-portal.html" || /^\/patient-portal\.html\?invite=[^&]+/.test(requestedNext)) {
       window.location.replace(requestedNext);
       return true;
     }
@@ -887,10 +906,11 @@
       button.innerHTML = '<i class="fa-brands fa-google" aria-hidden="true"></i><span>جاري فتح Google...</span>';
     }
     try {
-      const redirectTo = new URL(window.location.href);
-      redirectTo.hash = "";
-      redirectTo.search = "";
+      const currentParams = new URLSearchParams(window.location.search);
+      const requestedNext = currentParams.get("next");
+      const redirectTo = new URL("/login.html", window.location.origin);
       redirectTo.searchParams.set("oauth_account_type", accountType);
+      if (requestedNext) redirectTo.searchParams.set("next", requestedNext);
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: redirectTo.toString() }
