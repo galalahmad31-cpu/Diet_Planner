@@ -283,17 +283,9 @@
       }
     }
 
-    // Book pages are public; preserve the requested book after authentication
-    // without allowing an external redirect or bypassing book-level access checks.
-    if (requestedNext === "/books.html" || requestedNext === "/books.html/") {
-      window.location.replace("/books.html");
-      return true;
-    }
+    // Only accept a UUID-based internal book route as a post-auth destination.
     const requestedBook = requestedNext.match(/^\/books\/([0-9a-f-]{36})\/?$/i);
-    if (requestedBook) {
-      window.location.replace("/books/" + requestedBook[1]);
-      return true;
-    }
+    const requestedBookCatalog = requestedNext === "/books.html" || requestedNext === "/books.html/";
 
     const userId = session.user.id;
     const role = await getUserRole(userId);
@@ -303,6 +295,10 @@
     }
 
     if (role === "admin") {
+      if (requestedBookCatalog || requestedBook) {
+        window.location.replace(requestedBook ? "/books/" + requestedBook[1] : "/books.html");
+        return true;
+      }
       window.location.replace("app.html");
       return true;
     }
@@ -337,6 +333,13 @@
         showAccountTypeSelection();
         return false;
       }
+    }
+
+    // Complete pending Google account-type onboarding before returning to a book.
+    // Book delivery/payment authorization remains enforced by the book page and database.
+    if (requestedBookCatalog || requestedBook) {
+      window.location.replace(requestedBook ? "/books/" + requestedBook[1] : "/books.html");
+      return true;
     }
 
     if (accountType === "patient") {
