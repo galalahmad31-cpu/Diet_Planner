@@ -189,8 +189,20 @@
       else showCatalogError("تعذر الاتصال بالمكتبة حاليًا.");
       return;
     }
-    const match = location.pathname.match(/^\/books\/([0-9a-f-]{36})\/?$/i);
-    state.detailId = match ? match[1] : null;
+    const pathMatch = location.pathname.match(/^\/books\/([0-9a-f-]{36})\/?$/i);
+    const queryId = new URLSearchParams(location.search).get("id");
+    const validQueryId = queryId && /^[0-9a-f-]{36}$/i.test(queryId) ? queryId : null;
+    state.detailId = pathMatch ? pathMatch[1] : validQueryId;
+
+    // Vercel rewrites /books/:id to /book.html?id=:id without changing
+    // the browser URL. Also support direct /book.html?id=:id visits.
+    const detailRoot = $("bookDetailPage");
+    if (detailRoot && !state.detailId) {
+      document.title = "الكتاب غير متاح | Diet Planner";
+      detailRoot.innerHTML = '<section class="book-not-found"><i class="fa-solid fa-book-open"></i><h1>رابط الكتاب غير صالح</h1><p>ارجع إلى المكتبة واختر الكتاب مرة أخرى.</p><a href="/books.html">العودة إلى مكتبة الكتب</a></section>';
+      return;
+    }
+
     try {
       const [settingsResult, user] = await Promise.all([
         sb.from("book_store_settings").select("payment_method,payment_details,payment_instructions").eq("id", true).maybeSingle(),

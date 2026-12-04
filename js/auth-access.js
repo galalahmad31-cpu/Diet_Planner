@@ -270,11 +270,22 @@
   async function checkUserAccess(session) {
     if (!session?.user) return false;
 
-    const requestedNext = new URLSearchParams(window.location.search).get("next") || "";
-    if (requestedNext === "books.html") {
-      window.location.replace("books.html");
-      return true;
+    const rawNext = new URLSearchParams(window.location.search).get("next") || "";
+    let requestedNext = "";
+    if (rawNext) {
+      try {
+        const destination = new URL(rawNext, window.location.origin);
+        if (destination.origin === window.location.origin) {
+          requestedNext = destination.pathname + destination.search + destination.hash;
+        }
+      } catch (_) {
+        requestedNext = "";
+      }
     }
+
+    // Only accept a UUID-based internal book route as a post-auth destination.
+    const requestedBook = requestedNext.match(/^\/books\/([0-9a-f-]{36})\/?$/i);
+    const requestedBookCatalog = requestedNext === "/books.html" || requestedNext === "/books.html/";
 
     const userId = session.user.id;
     const role = await getUserRole(userId);
@@ -284,12 +295,16 @@
     }
 
     if (role === "admin") {
+      if (requestedBookCatalog || requestedBook) {
+        window.location.replace(requestedBook ? "/books/" + requestedBook[1] : "/books.html");
+        return true;
+      }
       window.location.replace("app.html");
       return true;
     }
 
 
-    if (requestedNext === "patient-portal.html" || requestedNext.startsWith("patient-portal.html?invite=")) {
+    if (requestedNext === "/patient-portal.html" || /^\/patient-portal\.html\?invite=[^&]+/.test(requestedNext)) {
       window.location.replace(requestedNext);
       return true;
     }
@@ -318,6 +333,13 @@
         showAccountTypeSelection();
         return false;
       }
+    }
+
+    // Complete pending Google account-type onboarding before returning to a book.
+    // Book delivery/payment authorization remains enforced by the book page and database.
+    if (requestedBookCatalog || requestedBook) {
+      window.location.replace(requestedBook ? "/books/" + requestedBook[1] : "/books.html");
+      return true;
     }
 
     if (accountType === "patient") {
@@ -887,10 +909,11 @@
       button.innerHTML = '<i class="fa-brands fa-google" aria-hidden="true"></i><span>جاري فتح Google...</span>';
     }
     try {
-      const redirectTo = new URL(window.location.href);
-      redirectTo.hash = "";
-      redirectTo.search = "";
+      const currentParams = new URLSearchParams(window.location.search);
+      const requestedNext = currentParams.get("next");
+      const redirectTo = new URL("/login.html", window.location.origin);
       redirectTo.searchParams.set("oauth_account_type", accountType);
+      if (requestedNext) redirectTo.searchParams.set("next", requestedNext);
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: redirectTo.toString() }
