@@ -1,4 +1,4 @@
-const CACHE_NAME = "diet-planner-shell-v1";
+const CACHE_NAME = "diet-planner-pwa-shell-v1";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.svg", "/icons/icon-192.png", "/icons/icon-512.svg", "/icons/icon-maskable.svg"];
 
@@ -10,7 +10,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key.startsWith("diet-planner-") && key !== CACHE_NAME).map((key) => caches.delete(key))
+      keys.filter((key) => key.startsWith("diet-planner-pwa-") && key !== CACHE_NAME).map((key) => caches.delete(key))
     )).then(() => self.clients.claim())
   );
 });
