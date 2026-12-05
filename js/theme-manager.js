@@ -78,6 +78,43 @@
     });
   };
 
+  // PWA bootstrap: one manifest, one root-scoped service worker, no page-level duplicates.
+  const initializePWA = () => {
+    const ensureLink = (rel, href, extra = {}) => {
+      let node = document.head.querySelector('link[rel="' + rel + '"]');
+      if (!node) {
+        node = document.createElement("link");
+        node.rel = rel;
+        document.head.appendChild(node);
+      }
+      node.href = href;
+      Object.entries(extra).forEach(([key, value]) => node.setAttribute(key, value));
+    };
+
+    ensureLink("manifest", "/manifest.webmanifest");
+    ensureLink("apple-touch-icon", "/icons/icon-192.svg", { sizes: "192x192" });
+    const appleCapable = document.querySelector('meta[name="apple-mobile-web-app-capable"]') || document.createElement("meta");
+    appleCapable.name = "apple-mobile-web-app-capable";
+    appleCapable.content = "yes";
+    if (!appleCapable.parentNode) document.head.appendChild(appleCapable);
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]') || document.createElement("meta");
+    appleTitle.name = "apple-mobile-web-app-title";
+    appleTitle.content = "Diet Planner";
+    if (!appleTitle.parentNode) document.head.appendChild(appleTitle);
+    const statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]') || document.createElement("meta");
+    statusBar.name = "apple-mobile-web-app-status-bar-style";
+    statusBar.content = "default";
+    if (!statusBar.parentNode) document.head.appendChild(statusBar);
+
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).catch((error) => {
+          console.error("[Diet Planner PWA] Service worker registration failed:", error);
+        });
+      }, { once: true });
+    }
+  };
+
   apply(stored());
   const media = window.matchMedia?.("(prefers-color-scheme: dark)");
   media?.addEventListener?.("change", (event) => {
