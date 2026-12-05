@@ -29,8 +29,11 @@
     }).join("");
   }
   function loginPrompt() {
-    const next = location.pathname + location.search;
-    location.href = "login.html?next=" + encodeURIComponent(next);
+    const next = location.pathname + location.search + location.hash;
+    const destination = new URL("/login.html", window.location.origin);
+    destination.searchParams.set("next", next);
+    destination.hash = "register";
+    window.location.assign(destination.toString());
   }
   function renderBookDetails(book) {
     state.activeBook = book;
