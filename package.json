@@ -16,6 +16,6 @@
     "audit:deps": "npm audit --audit-level=high"
   },
   "devDependencies": {
-    "tailwindcss": "3.4.17"
+    "tailwindcss": "4.3.5"
   }
 }
