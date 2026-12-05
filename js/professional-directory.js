@@ -48,7 +48,7 @@ function renderGovernorates(){
 async function loadOffers(profiles){
  const ids=profiles.map(p=>p.user_id);
  if(!ids.length)return;
- const {data,error}=await db.from("professional_directory_offers").select("professional_id,service_name,description,price,original_price,duration_label,currency,sort_order").in("professional_id",ids).eq("is_active",true).order("sort_order").order("created_at");
+ const {data,error}=await db.from("professional_directory_offers").select("professional_id,service_name,description,price,original_price,duration_label,sort_order").in("professional_id",ids).eq("is_active",true).order("sort_order").order("created_at");
  if(error){console.error("[Professional Directory] Offers load failed:",error);return;}
  for(const id of ids)state.offers.set(id,[]);
  for(const offer of data||[])state.offers.get(offer.professional_id)?.push(offer);
