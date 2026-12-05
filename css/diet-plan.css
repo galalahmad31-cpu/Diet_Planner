@@ -840,16 +840,15 @@ body .day-details-content .day-meal-actions button{display:inline-flex;align-ite
 body .day-details-content .day-meal-actions .meal-add-food-btn{border-color:var(--dp-primary);background:var(--dp-primary);color:#fff}
 body .day-details-content .day-meal-actions .meal-delete-btn{width:30px;padding:0;color:var(--dp-danger)}
 body .day-details-content .dpb-table-wrap--compact{overflow:visible;border:0;border-radius:0;background:transparent}
-body .day-details-content .dpb-table--compact{width:100%;min-width:0;table-layout:fixed;font-size:10px}
-body .day-details-content .dpb-table--compact th{padding:6px 5px;font-size:9px}
-body .day-details-content .dpb-table--compact td{padding:6px 5px;font-size:10px}
-body .day-details-content .dpb-table--compact th:nth-child(1),body .day-details-content .dpb-table--compact td.dpb-food{width:25%}
-body .day-details-content .dpb-table--compact th:nth-child(2),body .day-details-content .dpb-table--compact td.dpb-grams{width:15%}
-body .day-details-content .dpb-table--compact th:nth-child(3),body .day-details-content .dpb-table--compact td.dpb-household{width:23%}
-body .day-details-content .dpb-table--compact th:nth-child(4),body .day-details-content .dpb-table--compact td.dpb-notes{width:25%}
-body .day-details-content .dpb-table--compact th:nth-child(5),body .day-details-content .dpb-table--compact td.dpb-actions{width:12%}
-body .day-details-content .dpb-table--compact input{min-height:29px;padding:5px 6px;font-size:10px}
-body .day-details-content .dpb-table--compact .dpb-actions button{padding:5px 7px;font-size:9px}
+body .day-details-content .dpb-table--compact{display:block;width:100%;min-width:0;table-layout:fixed;font-size:10px}
+body .day-details-content .dpb-table--compact thead{display:none}
+body .day-details-content .dpb-table--compact tbody{display:grid;gap:6px}
+body .day-details-content .dpb-table--compact tr{display:grid;grid-template-columns:minmax(0,2fr) minmax(58px,.7fr) minmax(0,1.15fr) minmax(0,1.35fr) auto;align-items:center;gap:7px;padding:8px;border:1px solid var(--dp-border);border-radius:9px;background:var(--dp-surface-2)}
+body .day-details-content .dpb-table--compact td{display:flex;align-items:center;justify-content:center;gap:5px;width:auto!important;min-width:0;padding:2px;border:0;background:transparent!important;text-align:center;font-size:10px}
+body .day-details-content .dpb-table--compact td.dpb-food{display:block;text-align:start;font-weight:800}
+body .day-details-content .dpb-table--compact td.dpb-grams input{width:58px;min-width:42px;min-height:29px;padding:5px 4px;text-align:center}
+body .day-details-content .dpb-table--compact td.dpb-notes input{min-width:0;min-height:29px}
+body .day-details-content .dpb-table--compact td.dpb-actions button{padding:6px 8px;font-size:9px}
 @media(max-width:760px){
  body .day-details-modal{padding:7px}body .day-details-dialog{width:min(100%,760px);max-height:94dvh;border-radius:14px}
  body .day-details-header{padding:8px 11px}body .day-details-content{padding:8px}
@@ -891,17 +890,14 @@ body .day-details-content .dpb-table--compact .dpb-actions button{padding:5px 7p
  body .day-details-content .day-meal-toolbar{align-items:stretch}
  body .day-details-content .day-meal-toolbar .meal-title-input{width:38%;font-size:9px}
  body .day-details-content .day-meal-actions button{min-height:28px;padding:4px 7px;font-size:8px}
- body .day-details-content .dpb-table--compact,body .day-details-content .dpb-table--compact tbody{display:block;width:100%}
- body .day-details-content .dpb-table--compact thead{display:none}
- body .day-details-content .dpb-table--compact tbody{display:grid;gap:6px}
- body .day-details-content .dpb-table--compact tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px;border:1px solid var(--dp-border);border-radius:9px;background:var(--dp-surface-2)}
- body .day-details-content .dpb-table--compact td{display:flex;align-items:center;justify-content:space-between;gap:5px;width:auto!important;min-width:0;padding:2px 1px;border:0;background:transparent!important;text-align:start}
- body .day-details-content .dpb-table--compact td::before{flex:0 0 auto;color:var(--dp-muted);font-size:8px;font-weight:800}
- body .day-details-content .dpb-table--compact td:nth-child(2)::before{content:"الكمية"}body .day-details-content .dpb-table--compact td:nth-child(3)::before{content:"المقياس"}body .day-details-content .dpb-table--compact td:nth-child(4)::before{content:"ملاحظة"}
- body .day-details-content .dpb-table--compact td.dpb-food{grid-column:1/-1;display:block;padding-bottom:5px;border-bottom:1px solid var(--dp-border);font-size:10px}
- body .day-details-content .dpb-table--compact td.dpb-grams input{width:52px;min-width:42px;min-height:27px;padding:4px 3px}
- body .day-details-content .dpb-table--compact td.dpb-notes{grid-column:1/-1}
- body .day-details-content .dpb-table--compact td.dpb-actions{grid-column:1/-1;justify-content:flex-end}
+ body .day-details-content .dpb-table--compact tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px}
+  body .day-details-content .dpb-table--compact td{justify-content:center;min-width:0;padding:2px;text-align:center}
+  body .day-details-content .dpb-table--compact td.dpb-food{grid-column:1/-1;display:block;padding:2px 1px 6px;border-bottom:1px solid var(--dp-border);text-align:start;font-size:10px}
+  body .day-details-content .dpb-table--compact td.dpb-grams{grid-column:1;justify-content:flex-start}
+  body .day-details-content .dpb-table--compact td.dpb-household{grid-column:2;justify-content:flex-end;color:var(--dp-primary);font-weight:800}
+  body .day-details-content .dpb-table--compact td.dpb-notes{grid-column:1;justify-content:stretch}
+  body .day-details-content .dpb-table--compact td.dpb-notes input{width:100%}
+  body .day-details-content .dpb-table--compact td.dpb-actions{grid-column:2;justify-content:flex-end}
 }
 @media(max-width:360px){body .day-details-content .day-meal-heading{grid-template-columns:25px minmax(0,1fr) auto 21px 9px;gap:4px}body .day-details-content .day-meal-meta{font-size:7px}body .day-details-content .day-meal-toolbar{flex-wrap:wrap}body .day-details-content .day-meal-toolbar .meal-title-input{width:100%}body .day-details-content .dpn-ring{width:37px}}
 @media print{body .day-details-modal{display:none!important}}
