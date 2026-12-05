@@ -36,7 +36,7 @@ async function getSession(){
   return true;
 }
 const CACHE_TTL=5*60*1000;
-const cacheKey=(type)=>`diet-library:${type}:${user?.id||'guest'}`;
+const cacheKey=(type)=>`diet-library:v2:${type}:${user?.id||'guest'}`;
 function readCache(type){
   try{
     const raw=localStorage.getItem(cacheKey(type));
