@@ -14,7 +14,7 @@ function renderTable(rows,{editable=true,caption='أصناف الوجبة',compa
    (editable?'<td class="dpb-actions no-print"><button type="button" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف الصنف" title="حذف الصنف">حذف</button></td>':'')+
   '</tr>';
  }).join('');
- return '<div class="dpb-table-wrap'+(compact?' dpb-table-wrap--compact':'')+'"><table class="dpb-table'+(compact?' dpb-table--compact':'')+'"><caption class="dpb-caption">'+esc(caption)+'</caption><thead><tr><th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable?'<th class="no-print">إجراء</th>':'')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+(editable?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
+ return '<div class="dpb-table-wrap'+(compact?' dpb-table-wrap--compact':'')+'"><table class="dpb-table'+(compact?' dpb-table--compact':'')+'"><caption class="dpb-caption">'+esc(caption)+'</caption><thead><tr><th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable?'<th class="no-print">إجراء</th>':'')+'</tr></thead><tbody>'+(body||'<tr class="dpb-empty-row"><td colspan="'+(editable?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
 }
 function bind(root,handlers){
  if(!root)return;
@@ -73,7 +73,7 @@ function calculateTotals(meals,foods,{foodIdKey='food_id',gramsKey='quantity_g',
  return Object.keys(outputKeys).length?Object.fromEntries(Object.entries(totals).map(([key,value])=>[outputKeys[key]||key,value])):totals;
 }
 function renderMealCard({titleInputHtml='',actionsHtml='',rows=[],caption='أصناف الوجبة',editable=true}={}){
- return '<article class="meal-card"><header class="meal-card-header"><div class="meal-title-wrap">'+titleInputHtml+'</div><div class="meal-card-actions no-print">'+actionsHtml+'</div></header>'+renderTable(rows,{editable,caption})+'</article>';
+ return '<article class="meal-card"><header class="meal-card-header"><div class="meal-title-wrap">'+titleInputHtml+'</div><div class="meal-card-actions no-print">'+actionsHtml+'</div></header>'+renderTable(rows,{editable,caption,compact:true})+'</article>';
 }
 
 
