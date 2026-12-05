@@ -48,6 +48,7 @@
     ["notifications.html", "الإشعارات", "fa-bell"],
     
     ["profile.html", "الصفحة الشخصية", "fa-user"],
+    ["professional-directory.html", "دليل المختصين", "fa-user-doctor"],
     ["professional-directory-manage.html", "الملف المهني", "fa-id-card"],
     ["jobs.html", "الوظائف الطبية", "fa-briefcase"],
     ["about.html", "عن المنصة", "fa-circle-info"],
