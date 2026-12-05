@@ -743,7 +743,17 @@ function renderDayCard(d,di){
      const rows=(m.items||[]).map(it=>{const f=foodById.get(String(it.foodId));return f?{key:it.itemId,name:f.name,nameEn:f.name_en||'',grams:it.grams,household:f.household?scaleHouseholdMeasure(f.household,num(it.grams)):'—',notes:it.notes||'',gramsChange:`onchange="window.dietPlan.updateMealItemGrams('${escapeHtml(d.id)}','${escapeHtml(m.id)}','${escapeHtml(it.itemId)}',this.value)"`,notesChange:`onchange="window.dietPlan.updateMealItemNotes('${escapeHtml(d.id)}','${escapeHtml(m.id)}','${escapeHtml(it.itemId)}',this.value)"`,deleteAction:`onclick="window.dietPlan.deleteFoodItemFromMeal('${escapeHtml(d.id)}','${escapeHtml(m.id)}','${escapeHtml(it.itemId)}')"`}:null;}).filter(Boolean);
      const titleInputHtml=`<span class="meal-order">${String(mi+1).padStart(2,'0')}</span><input value="${escapeHtml(m.name||`وجبة ${mi+1}`)}" onchange="window.dietPlan.updateMealName('${escapeHtml(d.id)}','${escapeHtml(m.id)}',this.value)" aria-label="اسم الوجبة" class="meal-title-input">`;
      const actionsHtml=`<button type="button" onclick="window.dietPlan.moveMeal('${escapeHtml(d.id)}','${escapeHtml(m.id)}',-1)" ${mi===0?'disabled':''} class="meal-order-btn" title="تحريك لأعلى" aria-label="تحريك لأعلى"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" onclick="window.dietPlan.moveMeal('${escapeHtml(d.id)}','${escapeHtml(m.id)}',1)" ${mi===meals.length-1?'disabled':''} class="meal-order-btn" title="تحريك لأسفل" aria-label="تحريك لأسفل"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button><button type="button" onclick="window.dietPlan.openFoodModal('${escapeHtml(d.id)}','${escapeHtml(m.id)}')" class="meal-add-food-btn"><i class="fa-solid fa-plus" aria-hidden="true"></i> إضافة صنف</button><button type="button" onclick="window.dietPlan.deleteMeal('${escapeHtml(d.id)}','${escapeHtml(m.id)}')" class="meal-delete-btn" title="حذف الوجبة" aria-label="حذف الوجبة"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>`;
-     return window.DietPlannerDietBuilder.renderMealCard({titleInputHtml,actionsHtml,rows,caption:'أصناف '+(m.name||'الوجبة')});
+     const table=window.DietPlannerDietBuilder.renderTable(rows,{caption:'أصناف '+(m.name||'الوجبة')});
+     return `<article class="meal-card day-meal-compact">
+      <header class="meal-card-header">
+       <div class="meal-title-wrap">${titleInputHtml}</div>
+       <div class="meal-card-actions no-print">${actionsHtml}</div>
+      </header>
+      <details class="day-meal-items">
+       <summary><span>الأصناف</span><span class="day-meal-item-count">${rows.length} صنف</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+       <div class="day-meal-items-content">${table}</div>
+      </details>
+     </article>`;
     }).join('')}
    </section>
   </div>
