@@ -164,6 +164,25 @@ function openProfile(profileId){
  renderRequestPanel();$("directoryModalClose").focus();
 }
 function closeModal(){$("directoryModal").hidden=true;document.body.classList.remove("directory-modal-open");state.selectedProfileId=null;}
+async function openRequestedProfile(){
+ const params=new URLSearchParams(window.location.search),profileId=params.get("profile");
+ if(!profileId)return;
+ let profile=state.profiles.find(item=>item.user_id===profileId);
+ if(!profile){
+  const {data,error}=await db.from("professional_directory_profiles")
+   .select("user_id,display_name,professional_title,bio,specialties,city,governorate,experience_years,service_modes")
+   .eq("user_id",profileId).eq("listing_status","published").eq("is_verified",true).maybeSingle();
+  if(error){console.error("[Professional Directory] Requested profile load failed:",error);}
+  profile=data||null;
+  if(profile){
+   await loadOffers([profile]);
+   state.profiles.push(profile);
+   renderGovernorates();renderProfiles();
+  }
+ }
+ if(profile){openProfile(profileId);}
+ else{$("directoryStatus").textContent="هذا الملف غير متاح في الدليل حاليًا؛ قد يكون قيد المراجعة أو تم إيقاف ظهوره.";}
+}
 document.addEventListener("DOMContentLoaded",()=>{
  $("directoryMore").addEventListener("click",loadProfiles);
  ["directorySearch","directoryGovernorate","directoryMode"].forEach(id=>$(id).addEventListener(id==="directorySearch"?"input":"change",renderProfiles));
@@ -182,6 +201,6 @@ document.addEventListener("DOMContentLoaded",()=>{
  $("directoryModalClose").addEventListener("click",closeModal);
  $("directoryModal").addEventListener("click",e=>{if(e.target===$("directoryModal"))closeModal();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("directoryModal").hidden)closeModal();});
- void (async()=>{await loadPatientContext();await loadProfiles();})();
+ void (async()=>{await loadPatientContext();await loadProfiles();await openRequestedProfile();})();
 });
 })();
