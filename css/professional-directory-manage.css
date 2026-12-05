@@ -25,10 +25,11 @@
 
 /* Preview is a full-width horizontal panel, never a narrow competing sidebar. */
 .professional-profile-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-.professional-profile-editor{grid-row:2;min-width:0;margin:0;padding:24px;border:1px solid var(--d-line);border-radius:17px;background:var(--d-card)}
+ .professional-profile-editor{grid-row:auto;min-width:0;margin:0;padding:24px;border:1px solid var(--d-line);border-radius:17px;background:var(--d-card)}
 .professional-profile-section-kicker{color:var(--profile-accent);font-size:8px}
 
 /* Form hierarchy */
+.professional-profile-optional{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 9px;border-radius:20px;background:var(--profile-soft);color:var(--profile-accent-dark);font-size:9px;font-weight:800}
 .professional-profile-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
 .professional-profile-section-heading h2{margin:4px 0 3px;color:var(--d-ink);font-size:20px;font-weight:900}
 .professional-profile-section-heading>div>p{margin:0;color:var(--d-muted);font-size:10px;line-height:1.8}
