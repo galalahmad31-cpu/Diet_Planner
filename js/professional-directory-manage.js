@@ -50,6 +50,12 @@ function setEditorLocked(locked){
  $("professionalOffersList").querySelectorAll("input,textarea,button").forEach(el=>el.disabled=locked);
 }
 function updateProfileActions(){
+ const previewLink=$("viewProfessionalDirectoryProfile");
+ if(previewLink){
+  const canPreview=profileExists&&profileStatus==="published";
+  previewLink.hidden=!canPreview;
+  if(canPreview)previewLink.href="professional-directory.html?profile="+encodeURIComponent(user.id);
+ }
  const editable=["draft","rejected"].includes(profileStatus);
  const form=$("professionalProfileForm");
  form.querySelector('button[type="submit"]').hidden=!editable;
