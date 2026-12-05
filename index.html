@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#087F6B">
   <title>Diet Planner | منصة التغذية العلاجية</title>
-  <meta name="description" content="Diet Planner منصة تجمع المرضى ومتخصصي التغذية العلاجية لإدارة الخطط الغذائية والمتابعة الصحية والتواصل في مكان واحد.">
+  <meta name="description" content="Diet Planner منصة متخصصة تجمع أدوات التغذية العلاجية وإدارة الحالات والتخطيط الغذائي والمحتوى العلمي في مساحة واحدة.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Diet Planner | منصة التغذية العلاجية">
-  <meta property="og:description" content="مساحة واحدة للمرضى ومتخصصي التغذية العلاجية.">
+  <meta property="og:description" content="من التقييم الغذائي إلى الرعاية المتكاملة.">
   <meta property="og:url" content="https://diet-planner-eg.vercel.app/">
   <link rel="canonical" href="https://diet-planner-eg.vercel.app/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,109 +20,95 @@
   <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
   <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
   <link rel="stylesheet" href="css/components.css?v=20261120-central-v2">
-  <link rel="stylesheet" href="css/landing.css?v=20261121-home-workflow-v2">
-  <link rel="stylesheet" href="css/home-shell.css?v=20261121-home-shell-v1">
+  <link rel="stylesheet" href="css/landing.css?v=20261205-premium-home-v1">
   <script src="js/theme.js?v=20261121-header-only-v15" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/auth-access.js?v=20261124-register-tab-order-v2" defer></script>
   <script src="js/app-header.js?v=20261202-topbar-drawer-1100-v1" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="css/app-header.css?v=20261202-topbar-drawer-1100-v1">
+  <link rel="stylesheet" href="css/app-header.css?v=20261202-topbar-drawer-1100-v1">
 </head>
 <body class="dp-landing-page">
   <div data-dp-app-header data-dp-header-variant="public" data-page-title="الرئيسية"></div>
 
   <main class="dp-landing-main">
-    <section class="dp-landing-hero dp-home-hero" aria-labelledby="landingTitle">
+    <section class="dp-landing-hero" aria-labelledby="landingTitle">
       <div class="dp-landing-intro">
-        <span class="dp-landing-eyebrow"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> مساحة واحدة للمريض والمختص</span>
-        <h1 id="landingTitle">التغذية العلاجية،<br><span>بشكل أكثر تنظيمًا</span></h1>
-        <p>منصة تجمع المريض ومتخصص التغذية العلاجية؛ لاكتشاف الخدمات، وتنظيم الخطط، ومتابعة التقدم الصحي في مكان واحد.</p>
-        <div class="dp-landing-trust"><span><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> حسابات ومساحات منفصلة</span><span><i class="fa-solid fa-people-arrows-left-right" aria-hidden="true"></i> تواصل ومتابعة منظمة</span></div>
+        <span class="dp-landing-eyebrow"><i class="fa-solid fa-leaf" aria-hidden="true"></i> CLINICAL NUTRITION PLATFORM</span>
+        <h1 id="landingTitle">رعاية غذائية<br><span>أكثر ترابطًا.</span></h1>
+        <p>مساحة تجمع أدوات التغذية العلاجية، وإدارة الحالات، والتخطيط الغذائي، والمعرفة العلمية؛ لتنظيم رحلة الرعاية من التقييم إلى المتابعة.</p>
+        <div class="dp-landing-actions">
+          <a class="dp-landing-primary-action" href="#landingSpaces">اكتشف المنصة <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+          <a class="dp-landing-secondary-action" href="login.html#register">إنشاء حساب</a>
+        </div>
+        <div class="dp-landing-proofline"><span><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> مساحات استخدام منفصلة</span><span><i class="fa-solid fa-book-medical" aria-hidden="true"></i> محتوى متخصص</span></div>
       </div>
-      <div class="dp-landing-orbit" aria-hidden="true">
-        <span class="dp-landing-orbit-ring"></span>
-        <span class="dp-landing-orbit-leaf"><i class="fa-solid fa-leaf"></i></span>
-        <span class="dp-landing-orbit-dot dp-landing-orbit-dot-one"><i class="fa-solid fa-user"></i></span>
-        <span class="dp-landing-orbit-dot dp-landing-orbit-dot-two"><i class="fa-solid fa-user-doctor"></i></span>
-        <span class="dp-landing-orbit-dot dp-landing-orbit-dot-three"><i class="fa-solid fa-heart-pulse"></i></span>
+      <div class="dp-landing-product-visual" aria-label="مسارات العمل داخل Diet Planner">
+        <div class="dp-landing-visual-orbit dp-landing-visual-orbit-one"></div>
+        <div class="dp-landing-visual-orbit dp-landing-visual-orbit-two"></div>
+        <div class="dp-landing-preview">
+          <div class="dp-landing-preview-head"><span class="dp-landing-preview-mark"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span><span><strong>Diet Planner</strong><small>Clinical workspace</small></span><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></div>
+          <div class="dp-landing-preview-label">رحلة الرعاية الغذائية</div>
+          <div class="dp-landing-preview-step"><span class="dp-landing-preview-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span><span><strong>التقييم الغذائي</strong><small>بيانات الحالة والاحتياجات</small></span><i class="fa-solid fa-check" aria-hidden="true"></i></div>
+          <div class="dp-landing-preview-step"><span class="dp-landing-preview-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span><span><strong>التخطيط الغذائي</strong><small>الوجبات والكميات</small></span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></div>
+          <div class="dp-landing-preview-step"><span class="dp-landing-preview-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><span><strong>المتابعة</strong><small>مراجعة الاستجابة والتقدم</small></span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></div>
+          <div class="dp-landing-preview-foot"><span></span><small>منهج عمل مترابط</small></div>
+        </div>
+        <span class="dp-landing-floating-note"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> رعاية تتمحور حول الحالة</span>
       </div>
     </section>
 
-    <section class="dp-landing-roles" aria-label="مساحات الاستخدام">
-      <article class="dp-landing-role-card dp-landing-patient" id="landingPatientCard">
-        <div class="dp-landing-role-top">
-          <span class="dp-landing-role-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
-          <span class="dp-landing-role-kicker">PATIENT SPACE</span>
-        </div>
-        <div class="dp-landing-role-copy">
-          <h2>مساحة المريض</h2>
-          <p>اكتشف المختصين، وتابع خطتك الغذائية وقياساتك، واطّلع على تقدمك الصحي.</p>
-        </div>
-        <a class="dp-landing-role-action" id="landingPatientAction" href="login.html?account_type=patient#register">إنشاء حساب كمريض <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-      </article>
-
-      <article class="dp-landing-role-card dp-landing-professional" id="landingProfessionalCard">
-        <div class="dp-landing-role-top">
-          <span class="dp-landing-role-icon"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i></span>
-          <span class="dp-landing-role-kicker">PROFESSIONAL SPACE</span>
-        </div>
-        <div class="dp-landing-role-copy">
-          <h2>مساحة المختص</h2>
-          <p>أدر ملفات المرضى، وأنشئ الخطط الغذائية، ونظّم خدماتك ومتابعاتك المهنية.</p>
-        </div>
-        <a class="dp-landing-role-action" id="landingProfessionalAction" href="login.html?account_type=professional#register">إنشاء حساب كمختص <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-      </article>
+    <section class="dp-landing-spaces" id="landingSpaces" aria-labelledby="landingSpacesTitle">
+      <div class="dp-landing-section-heading dp-landing-section-heading-inline">
+        <div><span>مساحات مصممة لاحتياجات مختلفة</span><h2 id="landingSpacesTitle">ابدأ من مساحتك</h2></div>
+        <p>تجربة واضحة للمريض والمختص، مع أدوات ومسارات تناسب كل استخدام.</p>
+      </div>
+      <div class="dp-landing-role-grid">
+        <article class="dp-landing-role-card dp-landing-patient" id="landingPatientCard">
+          <div class="dp-landing-role-top"><span class="dp-landing-role-icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span><span class="dp-landing-role-kicker">PATIENT SPACE</span></div>
+          <h3>مساحة المريض</h3>
+          <p>تابع خطتك الغذائية وقياساتك، واكتشف المختصين، وابقَ على اطلاع بتقدمك الصحي.</p>
+          <a class="dp-landing-role-action" id="landingPatientAction" href="login.html?account_type=patient#register">الدخول إلى مساحة المريض <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+        </article>
+        <article class="dp-landing-role-card dp-landing-professional" id="landingProfessionalCard">
+          <div class="dp-landing-role-top"><span class="dp-landing-role-icon"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i></span><span class="dp-landing-role-kicker">PROFESSIONAL SPACE</span></div>
+          <h3>مساحة المختص</h3>
+          <p>نظّم ملفات المرضى، وأنشئ الخطط الغذائية، وأدر المتابعة والخدمات المهنية.</p>
+          <a class="dp-landing-role-action" id="landingProfessionalAction" href="login.html?account_type=professional#register">الدخول إلى مساحة المختص <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+        </article>
+      </div>
+      <p class="dp-landing-account-status" id="landingAccountStatus" role="status" aria-live="polite" hidden></p>
     </section>
 
-<p class="dp-landing-account-status" id="landingAccountStatus" role="status" aria-live="polite" hidden></p>
-
-    <section class="dp-landing-workflow" aria-labelledby="landingWorkflowTitle">
-      <div class="dp-landing-section-heading">
-        <span>منهج عمل متكامل</span>
-        <h2 id="landingWorkflowTitle">من التقييم إلى متابعة النتائج</h2>
-        <p>خطوات مترابطة لتنظيم رحلة التغذية العلاجية.</p>
+    <section class="dp-landing-capabilities" aria-labelledby="landingCapabilitiesTitle">
+      <div class="dp-landing-section-heading"><span>كل ما تحتاجه في مكان واحد</span><h2 id="landingCapabilitiesTitle">منظومة عمل متكاملة</h2><p>أدوات ومحتوى يدعم تنظيم الممارسة اليومية للتغذية العلاجية.</p></div>
+      <div class="dp-landing-capability-grid">
+        <article class="dp-landing-capability"><span class="dp-landing-capability-icon"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span><span class="dp-landing-capability-index">01 / TOOLS</span><h3>أدوات التغذية العلاجية</h3><p>حسابات غذائية وأدوات مساعدة للتقييم والتخطيط.</p><a href="quickcalc.html">استكشف الأدوات <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></article>
+        <article class="dp-landing-capability"><span class="dp-landing-capability-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span class="dp-landing-capability-index">02 / CARE</span><h3>إدارة ومتابعة الحالات</h3><p>مساحة منظمة لملفات المرضى والخطط والمتابعة.</p><a href="login.html?account_type=professional#register">اكتشف مساحة المختص <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></article>
+        <article class="dp-landing-capability"><span class="dp-landing-capability-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span class="dp-landing-capability-index">03 / KNOWLEDGE</span><h3>المعرفة والمراجع العلمية</h3><p>مقالات وكتب وأدلة إرشادية في التغذية العلاجية.</p><a href="books.html">تصفح المكتبة العلمية <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></article>
       </div>
-      <ol class="dp-landing-workflow-grid">
-        <li class="dp-landing-workflow-step">
-          <span class="dp-landing-step-number">01</span>
-          <span class="dp-landing-step-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
-          <h3>التقييم الغذائي</h3>
-          <p>تجميع بيانات الحالة والقياسات وتحديد الاحتياجات الغذائية.</p>
-        </li>
-        <li class="dp-landing-workflow-step">
-          <span class="dp-landing-step-number">02</span>
-          <span class="dp-landing-step-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>
-          <h3>تخطيط الوجبات</h3>
-          <p>إعداد خطة غذائية منظمة بالوجبات والأصناف والكميات.</p>
-        </li>
-        <li class="dp-landing-workflow-step">
-          <span class="dp-landing-step-number">03</span>
-          <span class="dp-landing-step-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
-          <h3>متابعة الاستجابة</h3>
-          <p>تسجيل القياسات ومراجعة تطور الحالة وتحديث الخطة.</p>
-        </li>
-      </ol>
     </section>
 
-    <section class="dp-landing-latest" aria-labelledby="landingLatestTitle">
-      <div class="dp-landing-section-heading dp-landing-latest-heading">
-        <span>المعرفة والتطوير العلمي</span>
-        <h2 id="landingLatestTitle">أحدث المقالات العلمية</h2>
-        <p>محتوى منشور من مكتبة المقالات العلمية في Diet Planner.</p>
+    <section class="dp-landing-knowledge" aria-labelledby="landingKnowledgeTitle">
+      <div class="dp-landing-knowledge-intro"><span class="dp-landing-kicker">EVIDENCE &amp; PRACTICE</span><h2 id="landingKnowledgeTitle">المعرفة العلمية<br>جزء من الممارسة.</h2><p>اكتشف محتوى متخصصًا يساعدك على ربط المعرفة العلمية بالتطبيق العملي.</p><a href="article.html">استكشف مكتبة المقالات <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></div>
+      <div class="dp-landing-knowledge-content">
+        <div class="dp-landing-knowledge-heading"><div><span>LATEST ARTICLES</span><h3>أحدث المقالات العلمية</h3></div><a href="article.html" aria-label="جميع المقالات"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></div>
+        <div class="dp-landing-article-grid" id="landingLatestArticles" aria-live="polite"><p class="dp-landing-articles-state">جاري تحميل أحدث المقالات...</p></div>
+        <a class="dp-landing-library-link" href="books.html"><span class="dp-landing-library-icon"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i></span><span><strong>مكتبة الكتب العلمية</strong><small>تصفح المراجع والأدلة الإرشادية</small></span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
       </div>
-      <div class="dp-landing-article-grid" id="landingLatestArticles" aria-live="polite">
-        <p class="dp-landing-articles-state">جاري تحميل أحدث المقالات...</p>
-      </div>
-      <a class="dp-landing-all-articles" href="article.html">استكشف مكتبة المقالات <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+    </section>
+
+    <section class="dp-landing-directory" aria-label="دليل المختصين">
+      <div><span>PROFESSIONAL DIRECTORY</span><h2>الوصول إلى المختص المناسب يبدأ من هنا.</h2><p>استكشف الملفات المهنية التي وافق أصحابها على نشرها واجتازت مراجعة المنصة.</p></div>
+      <a href="professional-directory.html">استكشف دليل المختصين <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
     </section>
   </main>
 
   <footer class="dp-landing-footer">
-    <strong>Diet Planner</strong>
-    <nav aria-label="روابط قانونية"><a href="privacy.html">سياسة الخصوصية</a></nav>
+    <a class="dp-landing-footer-brand" href="index.html"><span><i class="fa-solid fa-leaf" aria-hidden="true"></i></span><strong>Diet Planner</strong></a>
+    <nav aria-label="روابط المنصة"><a href="article.html">المقالات</a><a href="books.html">مكتبة الكتب</a><a href="professional-directory.html">دليل المختصين</a><a href="about.html">عن المنصة</a><a href="privacy.html">سياسة الخصوصية</a></nav>
     <small>Developed by Dr. Ahmed Galal</small>
   </footer>
 
-  <script src="js/auth-access.js?v=20261124-register-tab-order-v2"></script>
-  <script src="js/landing.js?v=20261121-home-workflow-v2"></script>
+  <script src="js/landing.js?v=20261205-premium-home-v1" defer></script>
 </body>
 </html>
