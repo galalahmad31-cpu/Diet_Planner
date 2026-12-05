@@ -5,44 +5,6 @@ let user=null,profileStatus="draft",profileExists=false,offers=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=id=>$(id).value.trim();
 const setStatus=t=>$("professionalProfileStatus").textContent=t;
-function updateProfilePreview(){
- const text=(id,value,fallback)=>{const node=$(id);if(node)node.textContent=value||fallback;};
- text("professionalPreviewName",val("professionalDisplayName"),"اسم المختص");
- text("professionalPreviewTitle",val("professionalTitle"),"المسمى المهني");
- const governorate=val("professionalGovernorate"),city=val("professionalCity");
- text("professionalPreviewLocation",[governorate,city].filter(Boolean).join(" · "),"المحافظة · المدينة");
- text("professionalPreviewBio",val("professionalBio"),"ستظهر نبذتك المهنية هنا لتساعد المرضى على التعرف عليك.");
- const specialties=val("professionalSpecialties").split(/[،,]/).map(value=>value.trim()).filter(Boolean);
- const specialtyRoot=$("professionalPreviewSpecialties");
- if(specialtyRoot){
-  specialtyRoot.replaceChildren();
-  (specialties.length?specialties:["ستظهر تخصصاتك هنا"]).slice(0,8).forEach(value=>{
-   const chip=document.createElement("span");chip.textContent=value;specialtyRoot.append(chip);
-  });
- }
- const modes=[...document.querySelectorAll("[name=serviceMode]:checked")].map(input=>input.value==="online"?"أونلاين":"حضوري");
- const modesRoot=$("professionalPreviewModes");
- if(modesRoot){
-  modesRoot.replaceChildren();
-  (modes.length?modes:["حدد طريقة تقديم الخدمة"]).forEach(value=>{
-   const chip=document.createElement("span");chip.textContent=value;modesRoot.append(chip);
-  });
- }
- const avatar=$("professionalPreviewAvatar");
- if(avatar){
-  avatar.replaceChildren();
-  const photo=val("professionalPhoto");
-  let safeUrl=null;
-  try{const parsed=new URL(photo);if(parsed.protocol==="https:")safeUrl=parsed.href;}catch(_error){}
-  if(safeUrl){
-   const image=document.createElement("img");image.src=safeUrl;image.alt="";image.referrerPolicy="no-referrer";
-   image.addEventListener("error",()=>{avatar.replaceChildren();const icon=document.createElement("i");icon.className="fa-solid fa-user-doctor";icon.setAttribute("aria-hidden","true");avatar.append(icon);},{once:true});
-   avatar.append(image);
-  }else{
-   const icon=document.createElement("i");icon.className="fa-solid fa-user-doctor";icon.setAttribute("aria-hidden","true");avatar.append(icon);
-  }
- }
-}
 function setEditorLocked(locked){
  const form=$("professionalProfileForm");
  form.querySelectorAll("input,textarea,select").forEach(el=>el.disabled=locked);
@@ -141,16 +103,11 @@ async function load(){
   await loadOffers();
   setEditorLocked(["pending_review","published","suspended"].includes(profileStatus));
   updateProfileActions();
-  updateProfilePreview();
  }else{
   profileExists=false;profileStatus="draft";offers=[];renderOfferRows();setStatus("لم تنشئ ملفًا مهنيًا بعد. الظهور اختياري.");
-  setEditorLocked(false);updateProfileActions();updateProfilePreview();
  }
 }
 document.addEventListener("DOMContentLoaded",()=>{
- ["professionalDisplayName","professionalTitle","professionalSpecialties","professionalBio","professionalGovernorate","professionalCity","professionalPhoto"].forEach(id=>$(id).addEventListener("input",updateProfilePreview));
- document.querySelectorAll("[name=serviceMode]").forEach(input=>input.addEventListener("change",updateProfilePreview));
- updateProfilePreview();
  $("addProfessionalOffer").addEventListener("click",addOffer);
  $("professionalProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(await save())await load();});
  $("saveAndSubmitForReview").addEventListener("click",async()=>{
@@ -177,7 +134,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   const button=$("deleteProfessionalProfile");button.disabled=true;setStatus("جارٍ حذف الملف المهني...");
   try{
    const {error}=await db.rpc("delete_my_professional_directory_profile");if(error)throw error;
-   offers=[];profileExists=false;profileStatus="draft";$("professionalProfileForm").reset();renderOfferRows();updateProfilePreview();
    setEditorLocked(false);updateProfileActions();setStatus("تم حذف الملف المهني وخدماته.");
   }catch(error){
    const messages={profile_must_be_withdrawn_before_delete:"أوقف ظهور الملف أولًا قبل حذفه.",profile_has_connection_history:"لا يمكن حذف الملف لوجود سجل طلبات تواصل مرتبط به. يمكنك إيقاف ظهوره بدلًا من ذلك.",profile_has_patient_relationships:"لا يمكن حذف الملف لوجود علاقات متابعة مع مرضى. يمكنك إيقاف ظهوره بدلًا من ذلك.",profile_not_found:"الملف المهني غير موجود."};
