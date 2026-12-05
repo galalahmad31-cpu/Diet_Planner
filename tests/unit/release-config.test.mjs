@@ -19,6 +19,15 @@ test("npm install is reproducible and the lockfile matches package.json", async 
   assert.deepEqual(lock.packages?.[""]?.devDependencies, pkg.devDependencies);
 });
 
+test("Vercel uses locked installs and clears its unsupported npm cache env key", async () => {
+  const config = JSON.parse(await readFile(join(root, "vercel.json"), "utf8"));
+  assert.match(config.installCommand, /npm ci/);
+  assert.match(config.installCommand, /-u npm_config_cache_dir/);
+  assert.match(config.installCommand, /-u NPM_CONFIG_CACHE_DIR/);
+  assert.match(config.buildCommand, /-u npm_config_cache_dir/);
+  assert.match(config.buildCommand, /-u NPM_CONFIG_CACHE_DIR/);
+});
+
 test("all root HTML pages pin the same Supabase UMD version", async () => {
   const names = (await readdir(root, { withFileTypes: true }))
     .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
