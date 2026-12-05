@@ -41,10 +41,10 @@ jobs:
           rsync -a --exclude='.git' --exclude='node_modules' --exclude='.github' ./ _site/
 
       - name: Setup Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+        uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@56afc609e742026a2e6ff5d1ba7f3f10e0a5c7c4 # v3.0.1
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
@@ -57,4 +57,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@d5a0c1b3b3f2b5a6f7f4f9e8d9e6d0f6a0f4b4c5 # v4
+        uses: actions/deploy-pages@v4
