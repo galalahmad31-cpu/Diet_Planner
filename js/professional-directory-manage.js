@@ -32,8 +32,8 @@ function renderOfferRows(){
  root.innerHTML=offers.map((o,i)=>'<article class="professional-offer-row" data-offer-index="'+i+'">'
  +'<label>اسم الخدمة أو الباقة<input data-offer="service_name" maxlength="100" value="'+esc(o.service_name)+'" placeholder="مثال: متابعة شهرية"></label>'
  +'<label>وصف مختصر<textarea data-offer="description" maxlength="500" rows="2" placeholder="ما الذي تتضمنه الخدمة؟">'+esc(o.description)+'</textarea></label>'
- +'<label>السعر الحالي (جنيه)<input data-offer="price" type="number" min="0" step="0.01" value="'+esc(o.price)+'" required></label>'
- +'<label>السعر قبل العرض (اختياري)<input data-offer="original_price" type="number" min="0" step="0.01" value="'+esc(o.original_price??"")+'"></label>'
+ +'<label>السعر الحالي (اكتب الرقم والعملة)<input data-offer="price" type="text" inputmode="text" maxlength="80" placeholder="مثال: 1200 EGP أو 35 USD" value="'+esc(o.price)+'" required></label>'
+ +'<label>السعر قبل العرض (اختياري)<input data-offer="original_price" type="text" inputmode="text" maxlength="80" placeholder="مثال: 1500 EGP" value="'+esc(o.original_price??"")+'"></label>'
  +'<label>مدة أو نوع الخدمة<input data-offer="duration_label" maxlength="60" value="'+esc(o.duration_label||"للمتابعة")+'" placeholder="جلسة واحدة / شهر / 3 أشهر"></label>'
  +'<label class="offer-active"><input data-offer="is_active" type="checkbox" '+(o.is_active!==false?"checked":"")+'> عرض الخدمة في الدليل</label>'
  +'<button type="button" class="professional-offer-remove" data-remove-offer="'+i+'">حذف هذه الخدمة</button></article>').join("");
@@ -58,13 +58,13 @@ async function loadOffers(){
  renderOfferRows();
 }
 function profilePayload(){
- return {display_name:val("professionalDisplayName"),professional_title:val("professionalTitle"),bio:val("professionalBio"),specialties:val("professionalSpecialties").split(/[،,]/).map(x=>x.trim()).filter(Boolean),governorate:val("professionalGovernorate"),city:val("professionalCity"),experience_years:$("professionalExperience").value?Number($("professionalExperience").value):null,photo_url:val("professionalPhoto")||null,service_modes:[...document.querySelectorAll("[name=serviceMode]:checked")].map(x=>x.value)};
+ return {display_name:val("professionalDisplayName"),professional_title:val("professionalTitle"),bio:val("professionalBio"),specialties:val("professionalSpecialties").split(/[،,]/).map(x=>x.trim()).filter(Boolean),governorate:val("professionalGovernorate"),city:val("professionalCity"),experience_years:$("professionalExperience").value?Number($("professionalExperience").value):null,service_modes:[...document.querySelectorAll("[name=serviceMode]:checked")].map(x=>x.value)};
 }
 function offersPayload(){
  const payload=offers.map((o,i)=>({service_name:String(o.service_name||"").trim(),description:String(o.description||"").trim(),price:String(o.price??"").trim(),original_price:String(o.original_price??"").trim(),duration_label:String(o.duration_label||"").trim(),is_active:o.is_active!==false,sort_order:i}));
  for(const o of payload){
-  if(o.service_name.length<2||!o.price||!Number.isFinite(Number(o.price))||Number(o.price)<0||o.duration_label.length<2){throw new Error("تحقق من اسم الخدمة والسعر والمدة.");}
-  if(o.original_price&&( !Number.isFinite(Number(o.original_price))||Number(o.original_price)<Number(o.price))){throw new Error("السعر قبل العرض يجب أن يكون أكبر من أو يساوي السعر الحالي.");}
+  if(o.service_name.length<2||!o.price||o.price.length>80||o.duration_label.length<2){throw new Error("تحقق من اسم الخدمة والسعر والمدة.");}
+  if(o.original_price&&o.original_price.length>80){throw new Error("السعر قبل العرض يجب ألا يتجاوز 80 حرفًا.");}
  }
  return payload;
 }
@@ -96,7 +96,7 @@ async function load(){
   profileExists=true;
   $("professionalDisplayName").value=data.display_name||"";$("professionalTitle").value=data.professional_title||"";$("professionalBio").value=data.bio||"";
   $("professionalSpecialties").value=(data.specialties||[]).join("، ");$("professionalGovernorate").value=data.governorate||"";$("professionalCity").value=data.city||"";
-  $("professionalExperience").value=data.experience_years??"";$("professionalPhoto").value=data.photo_url||"";
+  $("professionalExperience").value=data.experience_years??"";
   document.querySelectorAll("[name=serviceMode]").forEach(x=>x.checked=(data.service_modes||[]).includes(x.value));
   profileStatus=data.listing_status||"draft";
   setStatus("حالة الملف: "+({draft:"مسودة",pending_review:"قيد المراجعة — لا يمكن التعديل حتى انتهاء المراجعة",published:"منشور ومعتمد — أوقف الظهور أولًا قبل التعديل",rejected:"يحتاج إلى تعديل",suspended:"موقوف — تواصل مع إدارة المنصة"}[profileStatus]||profileStatus)+(data.moderation_note?" — ملاحظة: "+data.moderation_note:""));
