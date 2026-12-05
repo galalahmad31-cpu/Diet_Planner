@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-test("day details keeps every meal in one vertical column at all viewport widths", async () => {
+test("day meals use one shared vertical column across desktop, tablet and mobile", async () => {
   const css = await readFile(join(process.cwd(), "css/diet-plan.css"), "utf8");
-  const rules = [...css.matchAll(/body \.day-details-content \.day-meals-list\{([^}]*)\}/g)].map(match => match[1]);
-  assert.equal(rules.length, 1, "one central day-meals-list rule should control the layout");
+  const selector = ":is(.visit-main-shell .embedded-diet-plan #daysContainer, body .day-details-content) .day-meals-list";
+  const rules = [...css.matchAll(/:is\(\.visit-main-shell \.embedded-diet-plan #daysContainer, body \.day-details-content\) \.day-meals-list\{([^}]*)\}/g)].map(match => match[1]);
+  assert.equal(rules.length, 1, "the shared meal-list selector must be defined once");
   assert.match(rules[0], /display:grid/);
   assert.match(rules[0], /grid-template-columns:minmax\(0,1fr\)/);
-  assert.doesNotMatch(css, /day-details-content \.day-meals-list\{[^}]*repeat\(auto-fit/);
-  assert.doesNotMatch(css, /day-details-content \.day-meals-list\{[^}]*repeat\(auto-fill/);
+  assert.match(rules[0], /grid-auto-flow:row/);
+  assert.doesNotMatch(css, /body \.day-details-content \.day-meals-list\{/);
+  assert.ok(css.includes(selector));
 });
