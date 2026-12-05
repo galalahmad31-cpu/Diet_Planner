@@ -92,7 +92,7 @@
     };
 
     ensureLink("manifest", "/manifest.webmanifest");
-    ensureLink("apple-touch-icon", "/icons/icon-192.svg", { sizes: "192x192" });
+    ensureLink("apple-touch-icon", "/icons/icon-192.png", { sizes: "192x192" });
     const appleCapable = document.querySelector('meta[name="apple-mobile-web-app-capable"]') || document.createElement("meta");
     appleCapable.name = "apple-mobile-web-app-capable";
     appleCapable.content = "yes";
