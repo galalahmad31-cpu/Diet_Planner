@@ -16,7 +16,7 @@ function specialtyField(profile){
 function renderOffers(profileId,compact=false){
  const offers=state.offers.get(profileId)||[];
  if(!offers.length)return '<p class="directory-offers-empty">لم يحدد المختص أسعار الخدمات بعد.</p>';
- return '<div class="directory-offers-list">'+offers.map(o=>'<article class="directory-offer"><div class="directory-offer-copy"><strong>'+esc(o.service_name)+'</strong><span>'+esc(o.duration_label||"للمتابعة")+'</span>'+(o.description?'<p>'+esc(o.description)+'</p>':"")+'</div><div class="directory-offer-price">'+(o.original_price?'<del>'+esc(o.original_price)+'</del>':"")+'<strong>'+Number(o.price).toLocaleString("ar-EG")+' ج.م</strong></div></article>').join("")+'</div>';
+ return '<div class="directory-offers-list">'+offers.map(o=>'<article class="directory-offer"><div class="directory-offer-copy"><strong>'+esc(o.service_name)+'</strong><span>'+esc(o.duration_label||"للمتابعة")+'</span>'+(o.description?'<p>'+esc(o.description)+'</p>':"")+'</div><div class="directory-offer-price">'+(o.original_price?'<del>'+esc(o.original_price)+'</del>':"")+'<strong>'+esc(o.price)+'</strong></div></article>').join("")+'</div>';
 }
 function filteredProfiles(){
  const q=$("directorySearch").value.trim().toLocaleLowerCase(),gov=$("directoryGovernorate").value,mode=$("directoryMode").value;
