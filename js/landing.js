@@ -10,29 +10,6 @@
     articles: document.getElementById("landingLatestArticles")
   };
 
-  function showAccountRoute(accountType, hasActiveSubscription) {
-    if (accountType === "patient") {
-      elements.professionalCard.hidden = true;
-      elements.patientAction.href = "patient-portal.html";
-      elements.patientAction.innerHTML = 'دخول بوابة المريض <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>';
-      return;
-    }
-    if (accountType === "professional") {
-      elements.patientCard.hidden = true;
-      elements.professionalAction.href = hasActiveSubscription ? "app.html" : "profile.html";
-      elements.professionalAction.innerHTML = hasActiveSubscription
-        ? 'دخول لوحة المختص <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>'
-        : 'استكمال الملف والاشتراك <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>';
-      return;
-    }
-    if (accountType === "pending") {
-      elements.patientCard.hidden = true;
-      elements.professionalCard.hidden = true;
-      elements.status.hidden = false;
-      elements.status.textContent = "حسابك يحتاج إلى استكمال تحديد نوع الاستخدام. سجّل الدخول لمتابعة إعداد الحساب.";
-    }
-  }
-
   function formatArticleDate(value) {
     if (!value) return "";
     const date = new Date(value);
@@ -58,7 +35,7 @@
     rows.forEach(article => {
       const link = document.createElement("a");
       link.className = "dp-landing-article-card";
-      link.href = "article.html?id=" + encodeURIComponent(article.id);
+      link.href = "article-view.html?id=" + encodeURIComponent(article.id);
 
       const meta = document.createElement("span");
       meta.className = "dp-landing-article-meta";
@@ -95,7 +72,7 @@
         .eq("visibility", "public")
         .order("published_at", { ascending: false, nullsFirst: false })
         .order("updated_at", { ascending: false })
-        .limit(3);
+        .limit(2);
       if (error) throw error;
       renderLatestArticles(data || []);
     } catch (error) {
@@ -104,8 +81,5 @@
     }
   }
 
-  // Public landing content is rendered only for guests and accounts still awaiting setup.
-  // Authenticated role routing is centralized in the shared application header.
   void loadLatestArticles();
-
 })();
