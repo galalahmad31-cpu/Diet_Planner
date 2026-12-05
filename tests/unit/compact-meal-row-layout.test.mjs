@@ -10,7 +10,7 @@ test("meal item rows stay compact on wide screens and remain readable on phones"
  assert.match(builder,/renderTable\(rows,\{editable,caption,compact:true\}\)/);
  assert.match(builder,/class="dpb-empty-row"/);
  assert.match(styles,/\.dpb-table--compact tr\{display:grid;grid-template-columns:minmax\(0,2fr\) minmax\(82px,\.8fr\) minmax\(0,1\.35fr\) minmax\(110px,1\.2fr\) 46px;grid-template-rows:auto/);
- assert.match(styles,/@media\(max-width:760px\)\{[\s\S]*?\\s*\.dpb-table--compact tr\{grid-template-columns:repeat\(12,minmax\(0,1fr\)\);grid-template-rows:auto auto/);
+ assert.ok(styles.includes("@media(max-width:760px){\n .dpb-table--compact tr{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;"));
  assert.match(styles,/\.dpb-table--compact td\.dpb-food\{grid-column:1;grid-row:1/);
  assert.match(styles,/\.dpb-table--compact td\.dpb-actions\{grid-column:5;grid-row:1/);
  assert.match(styles,/\.dpb-table--compact td\.dpb-grams\{grid-column:2;grid-row:1/);
