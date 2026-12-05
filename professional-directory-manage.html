@@ -1,2 +1,149 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملفي المهني | Diet Planner</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1"><link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2"><link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5"><link rel="stylesheet" href="css/dp-confirm.css?v=20261122-simple-confirm-v1"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="css/professional-directory.css?v=20261121-offers-v1"><link rel="stylesheet" href="css/professional-directory-manage.css?v=20261122-single-editor-v1"><script src="js/theme.js?v=20261121-header-only-v15" defer></script><script src="js/app-header.js?v=20261202-topbar-drawer-1100-v1" defer></script><script src="js/auth-access.js?v=20261121-google-account-type-v1"></script><script src="js/dp-confirm.js?v=20261122-simple-confirm-v1" defer></script><script src="js/professional-directory-manage.js?v=20261122-single-editor-confirm-v1" defer></script><link rel="stylesheet" href="css/app-header.css?v=20261202-topbar-drawer-1100-v1">
-</head><body class="directory-page"><main class="directory-main"><div data-dp-app-header data-page-title="ملفي المهني"></div><section class="directory-hero" id="professionalProfileHero"><div><small>PROFESSIONAL PROFILE</small><h1>ملفك المهني على المنصة</h1><p>الظهور في الدليل اختياري، ولا يصبح ملفك عامًا إلا بعد المراجعة والاعتماد.</p></div></section><section class="directory-editor" id="professionalProfileEditor"><h2>بيانات الملف المهني</h2><p id="professionalProfileStatus" role="status">جاري تحميل الملف...</p><form id="professionalProfileForm"><div class="professional-profile-core-grid"><label>الاسم الظاهر<input id="professionalDisplayName" required maxlength="120"></label><label>المسمى المهني<input id="professionalTitle" required maxlength="160" placeholder="مثال: أخصائي تغذية علاجية"></label><label>التخصصات ومجالات العمل<input id="professionalSpecialties" required placeholder="تغذية علاجية، سمنة، تغذية كلوية"></label><label>سنوات الخبرة<input id="professionalExperience" type="number" min="0" max="70"></label></div><label class="professional-profile-bio">نبذة مهنية<textarea id="professionalBio" maxlength="2000" rows="3"></textarea></label><div class="professional-profile-location-grid"><label>المحافظة<input id="professionalGovernorate" required></label><label>المدينة<input id="professionalCity" required></label><label>رابط صورة شخصية (HTTPS)<input id="professionalPhoto" type="url" placeholder="https://..."></label><fieldset class="professional-profile-service-modes"><legend>طرق تقديم الخدمة</legend><label><input type="checkbox" name="serviceMode" value="online"> أونلاين</label><label><input type="checkbox" name="serviceMode" value="in_person"> حضوري</label></fieldset></div><section class="professional-offers-editor" aria-labelledby="professionalOffersTitle"><div class="professional-offers-heading"><div><h3 id="professionalOffersTitle">الخدمات والأسعار</h3><p>أضف حتى 10 خدمات أو باقات. يمكنك تحديد سعر العرض والسعر الأصلي اختياريًا.</p></div><button type="button" id="addProfessionalOffer" class="directory-offer-add">إضافة خدمة</button></div><div id="professionalOffersList" class="professional-offers-list"></div><p id="professionalOffersStatus" class="professional-offers-status" role="status"></p></section><div class="professional-profile-actions"><button class="directory-request" type="submit">حفظ كمسودة</button><button class="professional-profile-submit" type="button" id="saveAndSubmitForReview">حفظ وإرسال للاعتماد</button><button type="button" id="deleteProfessionalProfile" class="professional-profile-delete" hidden>حذف الملف</button><button type="button" id="withdrawDirectoryProfile" class="directory-request" hidden>إلغاء الإجراء</button></div></form></section></main></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087f69">
+  <title>ملفي المهني | Diet Planner</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
+  <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
+  <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
+  <link rel="stylesheet" href="css/dp-confirm.css?v=20261122-simple-confirm-v1">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/professional-directory.css?v=20261121-offers-v1">
+  <link rel="stylesheet" href="css/professional-directory-manage.css?v=20261205-profile-editor-ux-v2">
+  <script src="js/theme.js?v=20261121-header-only-v15" defer></script>
+  <script src="js/app-header.js?v=20261202-topbar-drawer-1100-v1" defer></script>
+  <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
+  <script src="js/dp-confirm.js?v=20261122-simple-confirm-v1" defer></script>
+  <script src="js/professional-directory-manage.js?v=20261205-profile-editor-ux-v2" defer></script>
+  <link rel="stylesheet" href="css/app-header.css?v=20261202-topbar-drawer-1100-v1">
+</head>
+<body class="directory-page professional-profile-page">
+  <main class="directory-main professional-profile-main">
+    <div data-dp-app-header data-page-title="ملفي المهني"></div>
+
+    <section class="directory-hero professional-profile-hero" aria-labelledby="professionalProfileTitle">
+      <div class="professional-profile-hero-copy">
+        <span class="professional-profile-eyebrow"><i class="fa-solid fa-id-card" aria-hidden="true"></i> PROFESSIONAL DIRECTORY</span>
+        <h1 id="professionalProfileTitle">خلّي المرضى يتعرّفوا عليك</h1>
+        <p>أنشئ ملفًا مهنيًا يعرض تخصصك وخبراتك وخدماتك في دليل المختصين على Diet Planner، ليسهل على المرضى اكتشافك وإرسال طلب تواصل.</p>
+        <div class="professional-profile-hero-points">
+          <span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> ظهور في دليل المختصين</span>
+          <span><i class="fa-regular fa-message" aria-hidden="true"></i> استقبال طلبات التواصل</span>
+          <span><i class="fa-solid fa-sliders" aria-hidden="true"></i> تحكم في ملفك وخدماتك</span>
+        </div>
+      </div>
+      <div class="professional-profile-hero-art" aria-hidden="true">
+        <div class="professional-profile-hero-orbit"><i class="fa-solid fa-user-doctor"></i></div>
+        <span class="professional-profile-art-card professional-profile-art-card-top"><i class="fa-solid fa-shield-check"></i> ملف مهني معتمد</span>
+        <span class="professional-profile-art-card professional-profile-art-card-bottom"><i class="fa-regular fa-comments"></i> طلبات تواصل</span>
+      </div>
+    </section>
+
+    <section class="professional-profile-how" aria-label="كيف يعمل الدليل">
+      <article><span class="professional-profile-step-icon"><i class="fa-regular fa-pen-to-square"></i></span><div><strong>1. أكمل بياناتك</strong><p>أضف تعريفك المهني وتخصصاتك والخدمات التي تقدمها.</p></div></article>
+      <article><span class="professional-profile-step-icon"><i class="fa-solid fa-clipboard-check"></i></span><div><strong>2. أرسل للمراجعة</strong><p>تراجع إدارة المنصة الملف قبل إتاحته للعامة.</p></div></article>
+      <article><span class="professional-profile-step-icon"><i class="fa-solid fa-user-group"></i></span><div><strong>3. اظهر في الدليل</strong><p>بعد الاعتماد، يستطيع المرضى مشاهدة ملفك وإرسال طلب تواصل.</p></div></article>
+    </section>
+
+    <div class="professional-profile-layout">
+      <section class="directory-editor professional-profile-editor" id="professionalProfileEditor" aria-labelledby="professionalProfileFormTitle">
+        <div class="professional-profile-section-heading">
+          <div>
+            <span class="professional-profile-section-kicker">YOUR PROFESSIONAL PRESENCE</span>
+            <h2 id="professionalProfileFormTitle">أنشئ ملفك المهني</h2>
+            <p>املأ البيانات التي تريد أن يتعرف المرضى من خلالها على خبرتك وخدماتك.</p>
+          </div>
+          <span class="professional-profile-optional"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> الظهور اختياري</span>
+        </div>
+
+        <div class="professional-profile-status-panel" aria-live="polite">
+          <span class="professional-profile-status-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>
+          <p id="professionalProfileStatus" role="status">جاري تحميل الملف...</p>
+        </div>
+
+        <form id="professionalProfileForm">
+          <section class="professional-profile-form-section" aria-labelledby="professionalIdentityTitle">
+            <div class="professional-profile-form-section-heading">
+              <span>01</span><div><h3 id="professionalIdentityTitle">بياناتك المهنية</h3><p>المعلومات الأساسية التي ستظهر في بطاقة ملفك.</p></div>
+            </div>
+            <div class="professional-profile-core-grid">
+              <label>الاسم الظاهر للمرضى<input id="professionalDisplayName" required maxlength="120" autocomplete="name" placeholder="الاسم الذي تريد ظهوره"></label>
+              <label>المسمى المهني<input id="professionalTitle" required maxlength="160" placeholder="مثال: أخصائي تغذية علاجية"></label>
+              <label>التخصصات ومجالات العمل<input id="professionalSpecialties" required placeholder="تغذية علاجية، سمنة، تغذية كلوية"><small>افصل بين التخصصات باستخدام الفاصلة.</small></label>
+              <label>سنوات الخبرة<input id="professionalExperience" type="number" min="0" max="70" inputmode="numeric" placeholder="مثال: 5"></label>
+            </div>
+            <label class="professional-profile-bio">نبذة مهنية<textarea id="professionalBio" maxlength="2000" rows="4" placeholder="عرّف المرضى بخبرتك ومجالات اهتمامك وطريقة عملك..."></textarea><small>اكتب نبذة دقيقة ومهنية، وتجنب ذكر بيانات مرضى أو معلومات شخصية عنهم.</small></label>
+          </section>
+
+          <section class="professional-profile-form-section" aria-labelledby="professionalLocationTitle">
+            <div class="professional-profile-form-section-heading">
+              <span>02</span><div><h3 id="professionalLocationTitle">الموقع وطرق تقديم الخدمة</h3><p>ساعد المرضى على معرفة نطاق تقديم خدماتك.</p></div>
+            </div>
+            <div class="professional-profile-location-grid">
+              <label>المحافظة<input id="professionalGovernorate" required placeholder="المحافظة"></label>
+              <label>المدينة<input id="professionalCity" required placeholder="المدينة"></label>
+              <label>رابط صورة شخصية (HTTPS)<input id="professionalPhoto" type="url" placeholder="https://..."><small>اختياري؛ استخدم رابط صورة يمكنك مشاركته علنًا.</small></label>
+              <fieldset class="professional-profile-service-modes">
+                <legend>طرق تقديم الخدمة</legend>
+                <label><input type="checkbox" name="serviceMode" value="online"> أونلاين</label>
+                <label><input type="checkbox" name="serviceMode" value="in_person"> حضوري</label>
+              </fieldset>
+            </div>
+          </section>
+
+          <section class="professional-profile-form-section" aria-labelledby="professionalOffersTitle">
+            <div class="professional-profile-form-section-heading">
+              <span>03</span><div><h3 id="professionalOffersTitle">الخدمات والأسعار</h3><p>عرّف المرضى بالخدمات أو الباقات المتاحة لديك.</p></div>
+            </div>
+            <div class="professional-offers-editor">
+              <div class="professional-offers-heading">
+                <div><h4>قائمة الخدمات</h4><p>يمكنك إضافة حتى 10 خدمات أو باقات، مع سعر العرض والسعر الأصلي اختياريًا.</p></div>
+                <button type="button" id="addProfessionalOffer" class="directory-offer-add"><i class="fa-solid fa-plus" aria-hidden="true"></i> إضافة خدمة</button>
+              </div>
+              <div id="professionalOffersList" class="professional-offers-list"></div>
+              <p id="professionalOffersStatus" class="professional-offers-status" role="status"></p>
+            </div>
+          </section>
+
+          <div class="professional-profile-actions">
+            <button class="directory-request" type="submit"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> حفظ كمسودة</button>
+            <button class="professional-profile-submit" type="button" id="saveAndSubmitForReview"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> حفظ وإرسال للاعتماد</button>
+            <button type="button" id="deleteProfessionalProfile" class="professional-profile-delete" hidden>حذف الملف</button>
+            <button type="button" id="withdrawDirectoryProfile" class="directory-request" hidden>إلغاء الإجراء</button>
+          </div>
+          <p class="professional-profile-submit-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> لن يظهر ملفك للمرضى بمجرد الحفظ؛ الظهور العام يبدأ بعد مراجعة إدارة المنصة واعتماد الملف.</p>
+        </form>
+      </section>
+
+      <aside class="professional-profile-preview-column" aria-label="معاينة الملف المهني">
+        <div class="professional-profile-preview-sticky">
+          <div class="professional-profile-preview-heading"><div><span class="professional-profile-section-kicker">LIVE PREVIEW</span><h2>هكذا قد يظهر ملفك</h2></div><span class="professional-profile-preview-label">معاينة</span></div>
+          <article class="professional-profile-preview-card">
+            <div class="professional-profile-preview-cover"><span>DIET PLANNER · PROFESSIONAL</span><div class="professional-profile-preview-avatar" id="professionalPreviewAvatar"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i></div></div>
+            <div class="professional-profile-preview-content">
+              <h3 id="professionalPreviewName">اسم المختص</h3>
+              <p id="professionalPreviewTitle">المسمى المهني</p>
+              <div class="professional-profile-preview-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="professionalPreviewLocation">المحافظة · المدينة</span></div>
+              <div class="professional-profile-preview-divider"></div>
+              <strong class="professional-profile-preview-label-title">التخصصات</strong>
+              <div id="professionalPreviewSpecialties" class="professional-profile-preview-chips"><span>ستظهر تخصصاتك هنا</span></div>
+              <p id="professionalPreviewBio" class="professional-profile-preview-bio">ستظهر نبذتك المهنية هنا لتساعد المرضى على التعرف عليك.</p>
+              <div class="professional-profile-preview-divider"></div>
+              <strong class="professional-profile-preview-label-title">طرق تقديم الخدمة</strong>
+              <div id="professionalPreviewModes" class="professional-profile-preview-chips"><span>حدد طريقة تقديم الخدمة</span></div>
+              <div class="professional-profile-preview-contact"><i class="fa-regular fa-message" aria-hidden="true"></i> طلب التواصل مع المختص</div>
+            </div>
+          </article>
+          <p class="professional-profile-preview-disclaimer">المعاينة توضيحية وليست نسخة مطابقة نهائية من بطاقة الدليل. ظهور الملف وطلبات التواصل متاحان وفق حالة الاعتماد وسياسات المنصة.</p>
+          <div class="professional-profile-control-note"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i><div><strong>أنت تتحكم في ظهورك</strong><p>يمكنك إيقاف ظهور الملف لاحقًا دون أن يعني ذلك حذف حسابك أو سجلات المرضى.</p></div></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
