@@ -61,12 +61,15 @@ async function loadFoods(force=false){
       return true;
     }
   }
-  const {data,error}=await supabase.from('foods').select('id,name_ar,name_en,is_custom,household,kcal,protein,carb,fat,sodium,potassium,phosphorus').order('name_ar',{ascending:true});
-  if(error){
-    toast('تعذر تحميل مكتبة الأغذية: '+error.message,false);
-    return false;
+  const pageSize=500,allFoods=[];
+  for(let from=0;;from+=pageSize){
+    const {data,error}=await supabase.from('foods').select('id,name_ar,name_en,is_custom,household,kcal,protein,carb,fat,sodium,potassium,phosphorus').order('name_ar',{ascending:true}).order('id',{ascending:true}).range(from,from+pageSize-1);
+    if(error){toast('تعذر تحميل مكتبة الأغذية: '+error.message,false);return false;}
+    const page=data||[];
+    allFoods.push(...page);
+    if(page.length<pageSize)break;
   }
-  foods=(data||[]).map(f=>({...f,id:String(f.id),is_custom:Boolean(f.is_custom),kcal:num(f.kcal),protein:num(f.protein),carb:num(f.carb),fat:num(f.fat),sodium:num(f.sodium),potassium:num(f.potassium),phosphorus:num(f.phosphorus)}));
+  foods=allFoods.map(f=>({...f,id:String(f.id),is_custom:Boolean(f.is_custom),kcal:num(f.kcal),protein:num(f.protein),carb:num(f.carb),fat:num(f.fat),sodium:num(f.sodium),potassium:num(f.potassium),phosphorus:num(f.phosphorus)}));
   writeCache('foods',foods);
   return true;
 }
