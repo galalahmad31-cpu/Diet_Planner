@@ -56,7 +56,7 @@
     ["contact.html", "تواصل معنا", "fa-headset"]
   ];
   const adminPage = ["admin.html", "الإدارة", "fa-shield-halved"];
-  const publicPaths = new Set([...publicPages.map(([href]) => href), "article-view.html", "privacy.html", "job.html", "contact.html"]);
+  const publicPaths = new Set([...publicPages.map(([href]) => href), "book.html", "article-view.html", "privacy.html", "job.html", "contact.html"]);
   const titles = {
     "patient-profile.html":"ملف المريض", "patient-health.html":"الملف الصحي", "visit.html":"الخطة الغذائية",
     "nutritionsupport-patient.html":"الدعم الغذائي", "admin.html":"لوحة الإدارة",
