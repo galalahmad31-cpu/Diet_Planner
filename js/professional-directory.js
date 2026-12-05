@@ -7,6 +7,7 @@ const state={profiles:[],offers:new Map(),offset:0,loading:false,user:null,accou
 const modeLabels={online:"متابعة أونلاين",in_person:"متابعة حضورية",phone:"متابعة هاتفية"};
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const arr=value=>Array.isArray(value)?value:[];
+const canUsePatientActions=()=>!state.user||(state.accountType==="patient"&&!state.isAdmin);
 const field=(label,value,icon)=>'<div class="directory-detail-field"><span><i class="fa-solid '+icon+'" aria-hidden="true"></i>'+label+'</span><strong>'+esc(value||"غير محدد")+'</strong></div>';
 function specialtyField(profile){
  const chips=arr(profile.specialties).map(s=>'<span class="directory-chip">'+esc(s)+'</span>').join("");
@@ -34,7 +35,7 @@ function renderProfiles(){
    +field("طرق المتابعة",modes.join("، "),"fa-video")
    +specialtyField(p)+'</div><p class="directory-card-bio">'+esc(p.bio||"لم يضف المختص نبذة تعريفية بعد.")+'</p>'
    +'<section class="directory-card-offers"><h3>الخدمات والأسعار</h3>'+renderOffers(p.user_id,true)+'</section>'
-   +'<div class="directory-card-actions"><button type="button" class="directory-secondary-button" data-view-profile="'+esc(p.user_id)+'">عرض الملف</button>'+(state.accountType!=="professional"&&!state.isAdmin?'<button type="button" class="directory-primary-button" data-request-profile="'+esc(p.user_id)+'">طلب محادثة</button>':"")+'</div></article>';
+   +'<div class="directory-card-actions"><button type="button" class="directory-secondary-button" data-view-profile="'+esc(p.user_id)+'">عرض الملف</button>'+(canUsePatientActions()?'<button type="button" class="directory-primary-button" data-request-profile="'+esc(p.user_id)+'">طلب محادثة</button>':"")+'</div></article>';
  }).join("");
  $("directoryStatus").textContent=list.length?"عدد النتائج المحمّلة: "+list.length:"لا توجد ملفات مهنية مطابقة لمعايير البحث.";
 }
@@ -75,7 +76,7 @@ function currentRequest(professionalId){
 function renderRequestPanel(){
  const section=$("directoryRequestSection"),button=$("directoryRequestSubmit"),cancel=$("directoryRequestCancel"),status=$("directoryModalStatus");
  if(!section||!button||!cancel||!status)return;
- if(state.accountType==="professional"||state.isAdmin){
+ if(!canUsePatientActions()){
   section.hidden=true;
   status.textContent="";
   return;
@@ -111,7 +112,7 @@ async function loadPatientContext(){
 }
 async function requestConversation(){
  const button=$("directoryRequestSubmit"),professionalId=state.selectedProfileId;
- if(state.accountType==="professional"||state.isAdmin)return;
+ if(!canUsePatientActions())return;
  if(!state.user){window.location.href="login.html?next="+encodeURIComponent("professional-directory.html");return;}
  if(!professionalId||button?.disabled)return;
  const message=$("directoryRequestMessage")?.value.trim()||"";
@@ -166,7 +167,7 @@ function closeModal(){$("directoryModal").hidden=true;document.body.classList.re
 document.addEventListener("DOMContentLoaded",()=>{
  $("directoryMore").addEventListener("click",loadProfiles);
  ["directorySearch","directoryGovernorate","directoryMode"].forEach(id=>$(id).addEventListener(id==="directorySearch"?"input":"change",renderProfiles));
- $("directoryCards").addEventListener("click",e=>{const request=e.target.closest("[data-request-profile]");if(request&&state.accountType!=="professional"&&!state.isAdmin){openProfile(request.dataset.requestProfile);return;}const v=e.target.closest("[data-view-profile]");if(v)openProfile(v.dataset.viewProfile);});
+ $("directoryCards").addEventListener("click",e=>{const request=e.target.closest("[data-request-profile]");if(request&&canUsePatientActions()){openProfile(request.dataset.requestProfile);return;}const v=e.target.closest("[data-view-profile]");if(v)openProfile(v.dataset.viewProfile);});
 
  $("directoryRequestSubmit")?.addEventListener("click",()=>{
   const request=currentRequest(state.selectedProfileId);
