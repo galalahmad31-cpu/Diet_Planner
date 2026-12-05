@@ -2,12 +2,20 @@
   "name": "diet-planner",
   "private": true,
   "version": "1.0.0",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "build:css": "tailwindcss -i ./css/tailwind-input.css -o ./css/tailwind.css --minify"
+    "build": "npm run build:css",
+    "build:css": "tailwindcss -i ./css/tailwind-input.css -o ./css/tailwind.css --minify",
+    "test": "npm run test:ci",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:integration": "node --test tests/integration/*.test.mjs",
+    "test:e2e": "node --test tests/e2e/*.test.mjs",
+    "test:ci": "npm run test:unit && npm run test:integration && npm run build",
+    "audit:deps": "npm audit --audit-level=high"
   },
   "devDependencies": {
-    "tailwindcss": "3.4.17",
-    "browserslist": "4.29.6",
-    "caniuse-lite": "1.0.30001828"
+    "tailwindcss": "3.4.17"
   }
 }
