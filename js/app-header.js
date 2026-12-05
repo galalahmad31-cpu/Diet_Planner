@@ -84,8 +84,12 @@
 
   const access = () => window.DietPlannerAccess;
   const isPatientRoute = () => path === "patient-portal.html" || path === "patient-health.html";
-  const isPublicRoute = () => publicPaths.has(path) || path === "professional-directory.html" ||
-    document.querySelector('[data-dp-app-header][data-dp-header-variant="public"]');
+  // Capture page visibility before mountHeader removes the placeholder. Auth-state
+  // callbacks can render the header more than once, so querying the DOM each time
+  // would misclassify public pages as professional pages after the first render.
+  const isPublicPage = publicPaths.has(path) || path === "professional-directory.html" ||
+    Boolean(document.querySelector('[data-dp-app-header][data-dp-header-variant="public"]'));
+  const isPublicRoute = () => isPublicPage;
 
   function activeFor(href, role) {
     const target = href.split("#")[0];
