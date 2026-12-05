@@ -3,19 +3,19 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-test("meal item layout is compact on desktop and responsive on mobile", async () => {
+test("compact food rows apply only to phone widths", async () => {
  const builder=await readFile(join(process.cwd(),"js/diet-builder.js"),"utf8");
  const styles=await readFile(join(process.cwd(),"css/diet-builder.css"),"utf8");
  const pageStyles=await readFile(join(process.cwd(),"css/diet-plan.css"),"utf8");
  assert.match(builder,/renderTable\(rows,\{editable,caption,compact:true\}\)/);
  assert.match(builder,/class="dpb-empty-row"/);
- assert.ok(styles.includes("grid-template-columns:minmax(0,2fr) minmax(76px,.8fr) minmax(0,1.2fr) minmax(90px,1fr) 42px"));
- assert.ok(styles.includes("grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;gap:4px 6px"));
- assert.ok(styles.includes("td.dpb-food{grid-column:1;grid-row:1"));
- assert.ok(styles.includes("td.dpb-actions{grid-column:5;grid-row:1"));
- assert.ok(styles.includes("td.dpb-grams{grid-column:2;grid-row:1"));
- assert.ok(styles.includes("td.dpb-household{grid-column:3;grid-row:1"));
- assert.ok(styles.includes("td.dpb-notes{grid-column:4;grid-row:1"));
- assert.ok(styles.includes("td.dpb-empty{display:block;width:100%"));
+ const phoneBlock=styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1]||"";
+ assert.ok(phoneBlock.includes(".dpb-table--compact tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))"));
+ assert.ok(phoneBlock.includes("td.dpb-food{grid-column:1/11;grid-row:1"));
+ assert.ok(phoneBlock.includes("td.dpb-actions{grid-column:11/13;grid-row:1"));
+ assert.ok(phoneBlock.includes("td.dpb-grams{grid-column:1/5;grid-row:2"));
+ assert.ok(phoneBlock.includes("td.dpb-household{grid-column:5/9;grid-row:2"));
+ assert.ok(phoneBlock.includes("td.dpb-notes{grid-column:9/13;grid-row:2"));
+ assert.doesNotMatch(styles.slice(0,styles.indexOf("/* Phone-only compact food rows")),/dpb-table--compact/);
  assert.doesNotMatch(pageStyles,/dpb-table--compact/);
 });
