@@ -24,3 +24,10 @@ test("compact day editor keeps item and delete together, with all fields on one 
   assert.match(styles, /td\.dpb-empty\{display:block;width:100%/);
   assert.doesNotMatch(pageStyles, /dpb-table--compact/);
 });
+
+test("day editor stacks every meal at full width on desktop and smaller screens", async () => {
+  const styles = await readFile(join(process.cwd(), "css/diet-plan.css"), "utf8");
+  assert.match(styles, /\.day-meals-list\{display:grid;grid-template-columns:minmax\(0,1fr\)!important;grid-auto-flow:row!important/);
+  assert.match(styles, /\.day-meal-accordion\{grid-column:1\/-1;width:100%;min-width:0/);
+});
+});
