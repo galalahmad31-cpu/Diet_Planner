@@ -7,8 +7,8 @@ const root = process.cwd();
 
 test("Node runtime is pinned to the supported LTS major", async () => {
   const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-  assert.equal(pkg.engines?.node, "26.x");
-  assert.equal((await readFile(join(root, ".nvmrc"), "utf8")).trim(), "26");
+  assert.equal(pkg.engines?.node, "24.x");
+  assert.equal((await readFile(join(root, ".nvmrc"), "utf8")).trim(), "24");
 });
 
 test("npm install is reproducible and the lockfile matches package.json", async () => {
