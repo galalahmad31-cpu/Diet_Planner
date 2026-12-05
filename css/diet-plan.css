@@ -902,16 +902,39 @@ body .day-details-content>.day-card>.day-card-body{
   body .day-details-content .day-notes-wrap>span{font-size:9px}
   body .day-details-content .day-note-input{min-height:34px;padding:7px 9px;font-size:9px}
   body .day-details-content .day-meals-list{gap:0}
-  body .day-details-content .day-meal-compact{padding:0 0 7px}
-  body .day-details-content .day-meal-compact .meal-card-header{
-    display:flex;flex-direction:row;align-items:center;gap:6px;padding:8px 0;
+  body .day-details-content .day-meal-compact{
+    display:grid;gap:7px;margin:0 0 8px;padding:9px;
+    border:1px solid var(--dp-border);border-radius:13px;
+    background:var(--dp-surface);box-shadow:0 2px 7px var(--dp-shadow);
   }
-  body .day-details-content .day-meal-compact .meal-title-wrap{flex:1;gap:6px}
-  body .day-details-content .day-meal-compact .meal-order{width:25px;height:25px;flex-basis:25px;font-size:9px}
-  body .day-details-content .day-meal-compact .meal-title-input{min-width:0;max-width:none;font-size:10px}
-  body .day-details-content .day-meal-compact .meal-card-actions{width:auto;flex:0 0 auto;gap:3px;flex-wrap:nowrap}
-  body .day-details-content .day-meal-compact .meal-card-actions button{min-width:27px;height:28px;padding:0 6px;font-size:9px}
-  body .day-details-content .day-meal-compact .meal-card-actions .meal-add-food-btn{min-width:29px;min-height:28px;font-size:9px}
+  body .day-details-content .day-meal-heading{
+    display:flex;align-items:center;gap:8px;min-width:0;
+  }
+  body .day-details-content .day-meal-icon{
+    display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;
+    border-radius:11px;background:var(--dp-surface-2);font-size:17px;
+  }
+  body .day-details-content .day-meal-compact .meal-title-wrap{flex:1;min-width:0;gap:5px}
+  body .day-details-content .day-meal-compact .meal-order{display:none}
+  body .day-details-content .day-meal-compact .meal-title-input{
+    width:100%;min-width:0;max-width:none;padding:5px 7px;
+    border:0;border-radius:7px;background:transparent;color:var(--dp-text);
+    font-size:11px;font-weight:900;text-align:right;
+  }
+  body .day-details-content .day-meal-count{
+    flex:0 0 auto;padding:4px 7px;border-radius:20px;
+    background:var(--dp-tab-active-bg);color:var(--dp-primary);font-size:8px;font-weight:900;
+  }
+  body .day-details-content .day-meal-controls{display:flex;align-items:center;gap:6px}
+  body .day-details-content .day-meal-controls .meal-add-food-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    min-height:30px;padding:5px 10px;border-radius:9px;font-size:9px;
+  }
+  body .day-details-content .day-meal-controls .meal-delete-btn{
+    display:grid;place-items:center;width:30px;height:30px;
+    border:1px solid var(--dp-border);border-radius:9px;
+    background:var(--dp-surface-2);color:var(--dp-danger);
+  }
   body .day-details-content .day-meal-items{border-top:1px solid var(--dp-border)}
   body .day-details-content .day-meal-items>summary{
     display:flex;align-items:center;gap:7px;min-height:31px;padding:5px 4px;
