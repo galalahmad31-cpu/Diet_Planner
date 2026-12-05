@@ -48,45 +48,44 @@
 .dpb-table tbody tr:last-child td{border-bottom:0}
 .dpb-table .dpb-empty{text-align:center;color:var(--dp-muted,#94a3b8);padding:24px}
 .dpb-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-/* Compact meal items: one dense horizontal row on wide screens, two tidy rows on phones. */
+/* Compact food rows: shared geometry across desktop, tablet and mobile. */
 .dpb-table-wrap--compact{width:100%;min-width:0;overflow:visible;border:0;border-radius:0;background:transparent}
-.dpb-table--compact{display:block;width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:11px}
+.dpb-table--compact{display:block;width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:11px}
 .dpb-table--compact thead{display:none}
-.dpb-table--compact tbody{display:grid;gap:5px}
-.dpb-table--compact tr{display:grid;grid-template-columns:minmax(0,2fr) minmax(82px,.8fr) minmax(0,1.35fr) minmax(110px,1.2fr) 46px;grid-template-rows:auto;align-items:center;gap:8px;min-width:0;padding:7px 9px;border:1px solid var(--dp-border,#e2e8f0);border-radius:9px;background:var(--dp-surface-2,#f8fafc)}
+.dpb-table--compact tbody{display:grid;gap:0}
+.dpb-table--compact tr{display:grid;grid-template-columns:minmax(0,2fr) minmax(76px,.8fr) minmax(0,1.2fr) minmax(90px,1fr) 42px;grid-template-rows:auto;align-items:center;gap:6px;min-width:0;padding:5px 3px;border:0;border-bottom:1px solid var(--dp-border,#e2e8f0);border-radius:0;background:transparent}
 .dpb-table--compact td{display:flex;align-items:center;justify-content:center;min-width:0;width:auto!important;padding:0;border:0!important;background:transparent!important;font-size:11px;overflow-wrap:normal}
-.dpb-table--compact td.dpb-food{grid-column:1;grid-row:1;display:block;min-width:0;text-align:start;font-weight:800;line-height:1.35;overflow-wrap:break-word;word-break:normal}
-.dpb-table--compact .dpb-food-name-ar{display:block;min-width:0;line-height:1.4;overflow-wrap:break-word;word-break:normal}
-.dpb-table--compact .dpb-food-name-en{display:block;width:100%;margin-top:1px;font-size:9px;line-height:1.25;overflow-wrap:break-word;word-break:normal}
-.dpb-table--compact td.dpb-grams{grid-column:2;grid-row:1;justify-content:flex-start;gap:4px;white-space:nowrap}
-.dpb-table--compact td.dpb-household{grid-column:3;grid-row:1;justify-content:center;color:var(--dp-primary,#0d9488);font-weight:800;text-align:center;line-height:1.3;overflow-wrap:break-word}
+.dpb-table--compact td.dpb-food{grid-column:1;grid-row:1;display:block;min-width:0;text-align:start;font-weight:800;line-height:1.25;overflow-wrap:break-word;word-break:normal}
+.dpb-table--compact .dpb-food-name-ar{display:block;min-width:0;line-height:1.3;overflow-wrap:break-word;word-break:normal}
+.dpb-table--compact .dpb-food-name-en{display:block;width:100%;margin-top:1px;font-size:9px;line-height:1.2;overflow-wrap:break-word;word-break:normal}
+.dpb-table--compact td.dpb-grams{grid-column:2;grid-row:1;justify-content:flex-start;gap:3px;white-space:nowrap}
+.dpb-table--compact td.dpb-household{grid-column:3;grid-row:1;justify-content:center;color:var(--dp-primary,#0d9488);font-weight:800;text-align:center;line-height:1.2;overflow-wrap:break-word}
 .dpb-table--compact td.dpb-notes{grid-column:4;grid-row:1;justify-content:stretch}
 .dpb-table--compact td.dpb-actions{grid-column:5;grid-row:1;justify-content:center;white-space:nowrap}
-.dpb-table--compact td.dpb-actions button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:34px;padding:6px 8px;border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer}
-.dpb-table--compact td.dpb-grams input{display:block;width:calc(100% - 22px);min-width:0;max-width:100px;min-height:33px;padding:5px 4px;text-align:center;font-weight:800}
+.dpb-table--compact td.dpb-actions button{display:inline-flex;align-items:center;justify-content:center;width:42px;min-width:42px;height:32px;min-height:32px;padding:4px;border:0;border-radius:7px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer}
+.dpb-table--compact td.dpb-grams input{display:block;width:calc(100% - 21px);min-width:0;max-width:100px;min-height:30px;height:30px;padding:4px;text-align:center;font-weight:800}
 .dpb-table--compact td.dpb-grams span{flex:0 0 18px;width:18px;text-align:center;font-size:10px}
-.dpb-table--compact td.dpb-notes input{width:100%;min-width:0;min-height:33px;padding:5px 8px}
+.dpb-table--compact td.dpb-notes input{width:100%;min-width:0;min-height:30px;height:30px;padding:4px 7px}
 .dpb-table--compact tr.dpb-empty-row{display:block;padding:0;border:0;background:transparent}
-.dpb-table--compact td.dpb-empty{display:block;width:100%;padding:12px 9px;border:1px dashed var(--dp-border,#e2e8f0)!important;border-radius:9px;color:var(--dp-muted,#64748b);text-align:center;white-space:normal;overflow-wrap:break-word}
+.dpb-table--compact td.dpb-empty{display:block;width:100%;padding:10px 8px;border:1px dashed var(--dp-border,#e2e8f0)!important;border-radius:8px;color:var(--dp-muted,#64748b);text-align:center;white-space:normal;overflow-wrap:break-word}
 @media(max-width:760px){
- .dpb-table--compact tbody{gap:6px}
- .dpb-table--compact tr{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;gap:6px;padding:8px}
+ .dpb-table--compact tr{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;gap:4px 6px;padding:6px 2px}
  .dpb-table--compact td.dpb-food{grid-column:1/11;grid-row:1}
  .dpb-table--compact td.dpb-actions{grid-column:11/13;grid-row:1}
- .dpb-table--compact td.dpb-grams{grid-column:1/5;grid-row:2;gap:4px}
- .dpb-table--compact td.dpb-household{grid-column:5/9;grid-row:2;font-size:10px}
+ .dpb-table--compact td.dpb-grams{grid-column:1/5;grid-row:2;gap:3px}
+ .dpb-table--compact td.dpb-household{grid-column:5/9;grid-row:2;padding-inline:2px;font-size:9px}
  .dpb-table--compact td.dpb-notes{grid-column:9/13;grid-row:2}
- .dpb-table--compact td.dpb-actions button{min-width:42px;min-height:36px;padding:7px 9px}
- .dpb-table--compact td.dpb-grams input,.dpb-table--compact td.dpb-notes input{min-height:35px;font-size:10px}
+ .dpb-table--compact td.dpb-actions button{width:42px;min-width:42px;height:30px;min-height:30px;padding:3px;font-size:9px}
+ .dpb-table--compact td.dpb-grams input,.dpb-table--compact td.dpb-notes input{height:30px;min-height:30px;font-size:10px}
 }
 @media(max-width:380px){
- .dpb-table--compact tr{gap:5px;padding:7px}
+ .dpb-table--compact tr{gap:4px;padding:5px 1px}
  .dpb-table--compact td.dpb-food{grid-column:1/10}
  .dpb-table--compact td.dpb-actions{grid-column:10/13}
  .dpb-table--compact td.dpb-grams{grid-column:1/5}
- .dpb-table--compact td.dpb-household{grid-column:5/9;font-size:9px}
+ .dpb-table--compact td.dpb-household{grid-column:5/9;font-size:8px}
  .dpb-table--compact td.dpb-notes{grid-column:9/13}
- .dpb-table--compact td.dpb-actions button{min-width:40px;min-height:35px}
+ .dpb-table--compact td.dpb-actions button{width:40px;min-width:40px;height:29px;min-height:29px}
 }
 @media print{
  .dpb-table-wrap{overflow:visible}
