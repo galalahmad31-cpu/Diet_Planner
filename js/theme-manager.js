@@ -132,6 +132,7 @@
   };
   const initialize = () => {
     ensureCentralStylesheets();
+    initializePWA();
   };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initialize, { once: true });
