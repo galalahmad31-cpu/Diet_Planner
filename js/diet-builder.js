@@ -2,7 +2,7 @@
 'use strict';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const boundRoots=new WeakSet();
-function renderTable(rows,{editable=true,caption='أصناف الوجبة'}={}){
+function renderTable(rows,{editable=true,caption='أصناف الوجبة',compact=false}={}){
  const list=Array.isArray(rows)?rows:[];
  const body=list.map((row,index)=>{
   const key=esc(row.key??index);
@@ -14,7 +14,7 @@ function renderTable(rows,{editable=true,caption='أصناف الوجبة'}={}){
    (editable?'<td class="dpb-actions no-print"><button type="button" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف الصنف" title="حذف الصنف">حذف</button></td>':'')+
   '</tr>';
  }).join('');
- return '<div class="dpb-table-wrap"><table class="dpb-table"><caption class="dpb-caption">'+esc(caption)+'</caption><thead><tr><th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable?'<th class="no-print">إجراء</th>':'')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+(editable?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
+ return ''<div class="dpb-table-wrap'+(compact?' dpb-table-wrap--compact':'')+'"><table class="dpb-table'+(compact?' dpb-table--compact':'')+'"><caption class="dpb-caption">'+esc(caption)+'</caption><thead><tr><th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable?'<th class="no-print">إجراء</th>':'')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+(editable?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
 }
 function bind(root,handlers){
  if(!root)return;
