@@ -546,26 +546,38 @@ async function loadFixedDietDetails(dietId){
 function renderFixedMealsList(){
  const list=document.getElementById('fixedMealsList');
  if(!list)return;
+ if(list.dataset.applyBound!=='1'){
+  list.addEventListener('click',event=>{
+   const button=event.target.closest('[data-fixed-diet-index]');
+   if(!button||!list.contains(button))return;
+   const index=Number(button.dataset.fixedDietIndex);
+   if(Number.isInteger(index))window.dietPlan?.applyFixedDiet(index);
+  });
+  list.dataset.applyBound='1';
+ }
  const q=normalizeFoodSearch(document.getElementById('fixedMealsSearch')?.value||'');
  const filtered=fixedMealsDatabase.filter(d=>{
   if(!q)return true;
   return normalizeFoodSearch(d.name).includes(q) || normalizeFoodSearch(d.description).includes(q);
  });
+ const count=document.getElementById('fixedMealsCount');
+ if(count)count.textContent=filtered.length===fixedMealsDatabase.length
+  ? `${filtered.length} نظام`
+  : `${filtered.length} من ${fixedMealsDatabase.length}`;
  if(!filtered.length){
-  list.innerHTML='<div class="text-center py-8 text-slate-400 font-bold">لا توجد دايتات مطابقة للبحث</div>';
+  list.innerHTML='<div class="fixed-diets-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><strong>لا توجد نتائج مطابقة</strong><span>جرّب كلمة بحث مختلفة</span></div>';
   return;
  }
  list.innerHTML=filtered.map(d=>{
-  const i=fixedMealsDatabase.indexOf(d);
-  return `<div class="border border-slate-200 rounded-2xl p-4 bg-white">
-   <div class="flex items-start justify-between gap-3">
-    <div>
-     <h4 class="font-black text-slate-800">${escapeHtml(d.name)}</h4>
-     ${d.description?`<p class="text-xs text-slate-500 mt-1">${escapeHtml(d.description)}</p>`:''}
-    </div>
-    <button onclick="window.dietPlan.applyFixedDiet(${i})" class="bg-sky-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl whitespace-nowrap">تطبيق اليوم</button>
+  const index=fixedMealsDatabase.indexOf(d);
+  return `<article class="fixed-diet-row">
+   <span class="fixed-diet-icon" aria-hidden="true"><i class="fa-solid fa-utensils"></i></span>
+   <div class="fixed-diet-copy">
+    <h4>${escapeHtml(d.name)}</h4>
+    ${d.description?`<p>${escapeHtml(d.description)}</p>`:''}
    </div>
-  </div>`;
+   <button type="button" class="fixed-diet-apply" data-fixed-diet-index="${index}">تطبيق</button>
+  </article>`;
  }).join('');
 }
 function initFixedMealsSearch(){
