@@ -822,7 +822,7 @@ body .day-details-content .day-primary-actions button{min-height:34px;padding:7p
 body .day-details-content .day-notes-wrap{display:grid;gap:4px;min-width:0}
 body .day-details-content .day-notes-wrap>span{font-size:9px}
 body .day-details-content .day-note-input{min-height:34px;padding:7px 9px;border-radius:9px;font-size:10px}
-body .day-details-content .day-meals-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start;gap:8px}
+body .day-details-content .day-meals-list{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}
 body .day-details-content .day-meal-accordion{min-width:0;overflow:hidden;border:1px solid var(--dp-border);border-radius:11px;background:var(--dp-surface);box-shadow:0 1px 4px var(--dp-shadow)}
 body .day-details-content .day-meal-heading{display:grid;grid-template-columns:34px minmax(0,1fr) auto 28px 14px;align-items:center;gap:8px;min-height:52px;padding:7px 9px;cursor:pointer;list-style:none}
 body .day-details-content .day-meal-heading::-webkit-details-marker{display:none}
@@ -853,7 +853,7 @@ body .day-details-content .day-meal-actions .meal-delete-btn{width:30px;padding:
  body .day-details-content .dpn-micros span{padding:5px 3px}
  body .day-details-content .day-tools{grid-template-columns:1fr;gap:7px}
  body .day-details-content .day-primary-actions button{min-height:32px;padding:6px 9px;font-size:9px}
- body .day-details-content .day-meals-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:7px}
+
  body .day-details-content .day-meal-heading{grid-template-columns:30px minmax(0,1fr) auto 25px 12px;gap:6px;min-height:46px;padding:6px 7px}
  body .day-details-content .day-meal-icon{width:29px;height:29px;font-size:14px}
  body .day-details-content .day-meal-title{font-size:11px}body .day-details-content .day-meal-meta{font-size:8px}
@@ -871,7 +871,7 @@ body .day-details-content .day-meal-actions .meal-delete-btn{width:30px;padding:
  body .day-details-content .dpn-ring{width:clamp(38px,12vw,49px)}body .day-details-content .dpn-ring>div b{font-size:10px}
  body .day-details-content .dpn-micros b{font-size:8px}body .day-details-content .dpn-micros strong{font-size:10px}
  body .day-details-content .day-note-input{min-height:32px;font-size:9px}
- body .day-details-content .day-meals-list{grid-template-columns:1fr}
+
  body .day-details-content .day-meal-heading{grid-template-columns:28px minmax(0,1fr) auto 23px 10px;gap:5px;min-height:43px;padding:5px 6px}
  body .day-details-content .day-meal-icon{width:27px;height:27px}
  body .day-details-content .day-meal-title{font-size:10px}body .day-details-content .day-meal-meta{font-size:8px}
