@@ -14,13 +14,15 @@
 }
 .patient-directory-shell{
   width:100%;
-  overflow:hidden;
+  overflow:visible;
   border:1px solid var(--dp-border);
   border-radius:16px;
   background:var(--dp-surface);
   box-shadow:0 2px 12px var(--dp-shadow);
 }
 .patient-directory-header{
+  position:relative;
+  z-index:2;
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
@@ -86,6 +88,8 @@
 .patient-toolbar #addPatientBtn:active:not(:disabled){transform:translateY(1px)}
 .patient-toolbar #addPatientBtn:disabled{opacity:.48;cursor:not-allowed}
 .patient-record-views{
+  position:relative;
+  z-index:3;
   grid-column:1 / -1;
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
