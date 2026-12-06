@@ -465,45 +465,6 @@
     });
   }
 
-  async function setPatientPlanPublication(plan, shouldPublish, button) {
-    if (!plan?.id || !button) return;
-    button.disabled = true;
-    const originalText = button.textContent;
-    button.textContent = shouldPublish ? 'جاري النشر...' : 'جاري الإخفاء...';
-    try {
-      const rpc = shouldPublish
-        ? 'publish_patient_nutrition_plan'
-        : 'revoke_patient_nutrition_plan';
-      const { error } = await supabase.rpc(rpc, { p_plan_id: plan.id });
-      if (error) throw error;
-      await loadNutritionPlans();
-      if (window.Swal?.fire) {
-        await window.Swal.fire({
-          icon: 'success',
-          title: shouldPublish ? 'تم نشر الخطة' : 'تم إخفاء الخطة',
-          text: shouldPublish
-            ? 'أصبحت الخطة متاحة للمريض في بوابته.'
-            : 'لم تعد الخطة ظاهرة للمريض.',
-          confirmButtonText: 'حسنًا'
-        });
-      }
-    } catch (error) {
-      console.error('Patient plan publication update failed:', error);
-      if (window.Swal?.fire) {
-        await window.Swal.fire({
-          icon: 'error',
-          title: 'تعذر تحديث حالة النشر',
-          text: error.message || 'حاول مرة أخرى.',
-          confirmButtonText: 'حسنًا'
-        });
-      } else {
-        window.alert(error.message || 'تعذر تحديث حالة النشر.');
-      }
-      button.disabled = false;
-      button.textContent = originalText;
-    }
-  }
-
   async function loadNutritionPlans({ autoOpenLatest = false } = {}) {
     const loading = $('visitsLoading');
     const empty = $('visitsEmpty');
@@ -534,17 +495,6 @@
       return [];
     }
 
-    const { data: publicationRows, error: publicationError } = await supabase
-      .from('patient_plan_publications')
-      .select('plan_id,revoked_at')
-      .in('plan_id', data.map(plan => plan.id));
-    if (publicationError) {
-      console.error('Load patient plan publication states failed:', publicationError);
-    }
-    const publicationByPlan = new Map(
-      (publicationRows || []).map(publication => [String(publication.plan_id), publication])
-    );
-
     const planNumberById = new Map(
       [...data]
         .sort((a, b) => String(a.created_at || a.start_date || '').localeCompare(String(b.created_at || b.start_date || '')))
@@ -571,12 +521,22 @@
       number.textContent = String(planNumber);
       number.setAttribute('aria-label', 'الخطة رقم ' + planNumber);
 
+      const copy = document.createElement('span');
+      copy.className = 'followup-day-copy';
+
       const title = document.createElement('strong');
       title.className = 'followup-day-title';
+      title.textContent = plan.plan_name || `الخطة ${planNumber}`;
+
+      const meta = document.createElement('small');
+      meta.className = 'followup-day-meta';
       const planDate = plan.start_date || plan.created_at;
       const dateLabel = planDate ? new Date(planDate).toLocaleDateString('en-GB') : 'بدون تاريخ';
-      title.textContent = `الخطة ${planNumber} - ${dateLabel}`;
-      openButton.append(number, title);
+      const planType = String(plan.plan_name || '').includes('البدائل') ? 'خطة بالبدائل' : 'خطة بالجرامات';
+      meta.textContent = `${planType} · ${dateLabel}`;
+
+      copy.append(title, meta);
+      openButton.append(number, copy);
 
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
@@ -586,27 +546,8 @@
       deleteButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
       deleteButton.addEventListener('click', () => void deleteNutritionPlan(plan));
 
-      const publication = publicationByPlan.get(String(plan.id));
-      const isPublished = Boolean(publication && !publication.revoked_at);
-      const publicationButton = document.createElement('button');
-      publicationButton.type = 'button';
-      publicationButton.className = 'followup-day-publish' + (isPublished ? ' is-published' : '');
-      publicationButton.textContent = isPublished ? 'إخفاء عن المريض' : 'نشر للمريض';
-      publicationButton.title = publicationError
-        ? 'تعذر التحقق من حالة النشر'
-        : isPublished
-          ? 'إيقاف ظهور هذه الخطة للمريض'
-          : 'إتاحة هذه الخطة للمريض في بوابته';
-      publicationButton.disabled = Boolean(publicationError);
-      publicationButton.setAttribute('aria-label', publicationButton.title);
-      publicationButton.addEventListener('click', event => {
-        event.preventDefault();
-        event.stopPropagation();
-        void setPatientPlanPublication(plan, !isPublished, publicationButton);
-      });
+      row.append(openButton, deleteButton);
 
-      row.append(openButton, publicationButton, deleteButton);
-      list.appendChild(row);
     });
 
     const activePanel = $('planWorkspacePanel');
