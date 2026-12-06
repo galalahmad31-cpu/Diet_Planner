@@ -109,7 +109,7 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
-  assert.ok(html.includes('css/patient-profile.css?v=20261206-energy-workspace-v1'));
+  assert.ok(html.includes('css/patient-profile.css?v=20261207-compact-measurements-v1'));
 });
 
 test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
