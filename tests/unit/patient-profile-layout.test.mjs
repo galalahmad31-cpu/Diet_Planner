@@ -114,7 +114,7 @@ test('patient care subscription fields use one compact two-column grid without n
 
 test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
   const start = html.indexOf('<section id="patientDataPanel"');
-  const end = html.indexOf('</section>', start);
+  const end = html.indexOf('</section>\n\n    <section id="patientCarePanel"', start);
   const panel = html.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.doesNotMatch(panel, /<details|<summary|patientDataDetails|البيانات الأساسية/);
