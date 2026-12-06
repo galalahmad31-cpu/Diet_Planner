@@ -13,12 +13,12 @@ test('patient classification menu always contains all five filters', () => {
 });
 
 test('patient classification menu is not clipped by its directory shell', () => {
-  const shell = css.match(/\\.patient-directory-shell\\s*\\{([^}]*)\\}/)?.[1] || '';
-  const header = css.match(/\\.patient-directory-header\\s*\\{([^}]*)\\}/)?.[1] || '';
-  const views = css.match(/\\.patient-record-views\\s*\\{([^}]*)\\}/)?.[1] || '';
-  assert.match(shell, /overflow:\\s*visible/);
-  assert.doesNotMatch(shell, /overflow:\\s*hidden/);
-  assert.match(header, /position:\\s*relative/);
-  assert.match(header, /z-index:\\s*2/);
-  assert.match(views, /z-index:\\s*3/);
+  const shell = css.match(/\.patient-directory-shell\s*\\{([^}]*)\\}/)?.[1] || '';
+  const header = css.match(/\.patient-directory-header\s*\\{([^}]*)\\}/)?.[1] || '';
+  const views = css.match(/\.patient-record-views\s*\\{([^}]*)\\}/)?.[1] || '';
+  assert.match(shell, /overflow:\s*visible/);
+  assert.doesNotMatch(shell, /overflow:\s*hidden/);
+  assert.match(header, /position:\s*relative/);
+  assert.match(header, /z-index:\s*2/);
+  assert.match(views, /z-index:\s*3/);
 });
