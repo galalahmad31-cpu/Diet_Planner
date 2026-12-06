@@ -111,3 +111,24 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
   assert.ok(html.includes('css/patient-profile.css?v=20261206-energy-workspace-v1'));
 });
+
+test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
+  const start = html.indexOf('<section id="patientDataPanel"');
+  const end = html.indexOf('</section>', start);
+  const panel = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(panel, /<details|<summary|patientDataDetails|البيانات الأساسية/);
+  assert.match(panel, /class="patient-data-group"[^>]*aria-labelledby="patientPersonalHeading"/);
+  assert.match(panel, /class="patient-data-group patient-data-clinical"/);
+  assert.ok(panel.indexOf('id="editButton"') > panel.indexOf('id="notesInput"'));
+  assert.ok(panel.indexOf('id="saveArea"') > panel.indexOf('id="notesInput"'));
+  for (const id of ['nameInput','phoneInput','genderInput','birthDateInput','ageInput','heightInput','diagnosisInput','complaintsInput','notesInput']) {
+    assert.equal((panel.match(new RegExp('id="' + id + '"','g')) || []).length, 1, id + ' must remain unique');
+  }
+  assert.match(js, /patientDataPanel.*classList\.toggle\('is-editing', state\.isEditing\)/);
+});
+
+test('active patient module tab uses a readable foreground against its light active surface', () => {
+  assert.match(css, /\.patient-module-tab\.is-active\{[\s\S]*?background:color-mix\([\s\S]*?color:var\(--dp-primary\)/);
+  assert.match(css, /\.patient-module-tab\.is-active>i\{color:var\(--dp-primary\)/);
+});
