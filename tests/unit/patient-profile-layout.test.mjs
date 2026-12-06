@@ -51,6 +51,7 @@ test('patient directory uses a compact page-scoped responsive layout', async () 
   assert.match(html, /patient-directory-page/);
   assert.match(html, /patient-directory-shell/);
   assert.match(html, /patient-record-views/);
+  assert.match(html, /تصنيفات الاشتراك حسب الملفات المحمّلة/);
   assert.match(css, /\.patient-directory-header h1/);
   assert.match(css, /\.patient-record-view\{[^}]*min-height:32px/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.patient-stats\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
