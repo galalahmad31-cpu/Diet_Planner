@@ -50,19 +50,19 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
 .detail-top{display:flex;justify-content:flex-start;align-items:center;gap:10px;margin:5px 10px 9px;direction:rtl}
 .detail-top h2{margin:0;color:var(--ink);font-size:clamp(19px,2.1vw,24px);font-weight:900;line-height:1.4}
 /* Support days */
-.support-days{margin:7px 18px 0;padding:10px 12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(15,71,67,.035)}
-.days-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
-.days-toolbar h3{margin:0;font-size:14px;font-weight:900;color:var(--ink)}
+.support-days{margin:6px 18px 0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(15,71,67,.035)}
+.days-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.days-toolbar h3{margin:0;font-size:13px;font-weight:800;color:var(--ink)}
 .days-add{display:flex;align-items:center;gap:7px}
-.days-add input{width:145px!important;height:38px!important;padding:5px 9px!important;font-size:12px!important;direction:ltr}
-.days-add button{height:38px;border:0;border-radius:10px;padding:0 13px;background:var(--en);color:#fff;font:800 12px var(--nsp-font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 12px rgba(22,139,128,.13)}
+.days-add input{width:132px!important;height:34px!important;padding:4px 8px!important;font-size:11px!important;direction:ltr}
+.days-add button{height:34px;border:0;border-radius:9px;padding:0 11px;background:var(--en);color:#fff;font:800 11px var(--nsp-font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:none}
 .days-add button:hover{background:var(--en-dark)}
 .day-list{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.day-item{border:1px solid #d8e8e6;background:#f7fafb;color:#486269;border-radius:9px;min-width:92px;padding:6px 9px;font:700 11px var(--nsp-font);cursor:pointer;text-align:center;white-space:nowrap;transition:.18s}
+.day-item{border:1px solid #d8e8e6;background:#f7fafb;color:#486269;border-radius:8px;min-width:82px;padding:5px 8px;font:700 10px var(--nsp-font);cursor:pointer;text-align:center;white-space:nowrap;transition:.18s}
 .day-item:hover{background:var(--en-soft);border-color:#9ed2cc}
 .day-item.active{background:#e4f5f1;color:var(--en-dark);border-color:var(--en);box-shadow:0 3px 9px rgba(22,139,128,.07)}
 .day-row{display:flex;align-items:center;gap:4px;flex:0 0 auto}.day-row .day-item{flex:0 0 auto}
-.day-delete{border:0;background:#dc2626;color:#fff;border-radius:8px;width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px}.day-delete:hover{background:#b91c1c}
+.day-delete{border:0;background:#dc2626;color:#fff;border-radius:7px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px}.day-delete:hover{background:#b91c1c}
 .day-empty{font-size:11px;color:#94a3b8;padding:4px 2px}
 
 @media(max-width:380px){
@@ -72,23 +72,53 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
 }
 
 /* Main EN / TPN tabs */
-.support-tabs{margin:9px 18px 0;border:1px solid var(--line);border-radius:12px 12px 0 0;overflow:hidden;background:#fff;display:grid;grid-template-columns:1fr 1fr}
-.support-tab{border:0;background:#f7fafb;color:#64748b;padding:10px 9px;font:800 12px var(--nsp-font);cursor:pointer;transition:.18s;border-bottom:2px solid transparent}
+.support-tabs{margin:7px 18px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f3f7f6;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px}
+.support-tab{min-width:0;min-height:36px;border:0;border-radius:7px;background:transparent;color:#64748b;padding:6px 8px;font:800 11px var(--nsp-font);cursor:pointer;transition:background .18s,color .18s}
 .support-tab:hover{background:#f1f7f6}
-.support-tab.active{background:var(--en-soft);color:var(--en-dark);border-bottom-color:var(--en)}
-.support-tab.tpn.active{background:var(--tpn-soft);color:var(--tpn-dark);border-bottom-color:var(--tpn)}
-.day-edit-toolbar{margin:0 18px;padding:6px 11px;border:1px solid #dce8e6;border-top:0;border-radius:0 0 12px 12px;background:#f8fcfb;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.day-edit-title{display:flex;align-items:center;gap:7px;color:var(--en-dark);font:800 12px var(--nsp-font)}
+.support-tab.active{background:#fff;color:var(--en-dark);box-shadow:0 1px 3px rgba(15,71,67,.10)}
+.support-tab.tpn.active{background:#fff;color:var(--tpn-dark);box-shadow:0 1px 3px rgba(15,71,67,.10)}
+.day-edit-toolbar{margin:0 18px;padding:4px 9px;border:1px solid #dce8e6;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.day-edit-title{display:flex;align-items:center;gap:6px;color:var(--en-dark);font:800 11px var(--nsp-font)}
 .day-edit-actions{display:flex;align-items:center;gap:7px}
-.day-edit-btn,.day-save-btn{border:0;border-radius:8px;padding:6px 11px;font:800 11px var(--nsp-font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.day-edit-btn,.day-save-btn{min-height:30px;border:0;border-radius:7px;padding:5px 10px;font:800 10px var(--nsp-font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .day-edit-btn{background:#eef2f7;color:#475569}.day-edit-btn:hover{background:#e2e8f0}
 .day-save-btn{background:var(--en-dark);color:#fff}.day-save-btn:hover{background:#084d47}
 .day-edit-actions button:disabled{opacity:.45;cursor:not-allowed}
 .support-day-locked #section-en input,.support-day-locked #section-en select,.support-day-locked #section-en textarea,.support-day-locked #section-tpn input,.support-day-locked #section-tpn select,.support-day-locked #section-tpn textarea{background:#f8fafc!important;cursor:not-allowed}
 
+/* Compact clinical workspace — page-level component styles. */
+.nsp-en-accordion{overflow:hidden;border:1px solid var(--en-line);border-radius:12px;background:var(--surface)}
+.nsp-en-accordion-trigger{display:flex;width:100%;min-height:40px;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:0;background:var(--en-soft);color:var(--en-dark);font:800 13px var(--nsp-font);text-align:start;cursor:pointer}
+.nsp-en-accordion-trigger:hover{background:#def1ed}
+.nsp-en-accordion-arrow{width:18px;height:18px;flex:0 0 18px;transition:transform .18s ease}
+.nsp-en-accordion-content{display:grid;gap:10px;padding:10px;background:var(--surface)}
+.nsp-en-data-card{min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;display:grid;gap:9px}
+.nsp-en-requirements{background:#effaf5;border-color:#cde9da}
+.nsp-en-formula{background:#f1f8fb;border-color:#d7e9ee}
+.nsp-en-gap{background:#fff9e9;border-color:#f1e4b5}
+.nsp-en-feeding-rate{background:#f3f5fb;border-color:#dfe3f2}
+.nsp-en-data-title{margin:0;padding:0 0 7px;border-bottom:1px solid rgba(100,116,139,.18);font-size:12px;font-weight:800;text-align:start;color:var(--ink)}
+.nsp-tpn-input-card{min-width:0;padding:12px!important;display:flex;flex-direction:column;gap:10px}
+.nsp-tpn-card-title{margin:0 0 2px;font-size:13px;font-weight:800}
+.nsp-tpn-analysis-card{padding:12px!important;display:flex;flex-direction:column;gap:9px}
+.nsp-tpn-analysis-title,.nsp-tpn-mixing-title{margin:0 0 2px;padding-bottom:7px;font-size:13px;line-height:1.4}
+#section-tpn .table-custom{font-size:.74rem}
+#section-tpn .table-custom th{padding:6px 5px;font-size:.70rem}
+#section-tpn .table-custom td{padding:5px 4px;font-size:.72rem}
+#section-tpn .table-custom input,#section-tpn .table-custom select{min-height:32px;padding:4px 3px;font-size:.70rem}
+.nsp-monitoring{gap:10px;margin:10px 0 2px;padding:11px;border-radius:12px}
+.nsp-monitoring-header{gap:10px;padding:0 0 8px}
+.nsp-monitoring-heading h2{font-size:16px}
+.nsp-monitoring-status{padding:5px 8px;font-size:9px}
+.nsp-monitoring-grid{gap:9px}
+.nsp-monitoring-card{gap:8px;padding:10px;border-radius:10px}
+.nsp-monitoring-icon{width:30px;height:30px;flex:0 0 30px;font-size:12px}
+.nsp-monitoring-card textarea{min-height:82px;height:82px;padding:8px 10px;font-size:10px}
+.nsp-monitoring-plan textarea{min-height:72px;height:72px}
+
 /* Main clinical workspace */
-.support-content{padding:11px 18px 24px}
-.support-section:not(.hidden){display:flex;flex-direction:column;gap:12px}
+.support-content{padding:8px 18px 18px}
+.support-section:not(.hidden){display:flex;flex-direction:column;gap:9px}
 #section-en,#section-tpn{font-size:.88rem}
 #section-en> .grid,#section-tpn> .grid{gap:12px!important}
 
@@ -143,6 +173,22 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
 .support-report-print-header{display:none}
 
 @media(max-width:700px){
+  .nsp-en-accordion-content{gap:9px;padding:9px}
+  .nsp-en-data-card{padding:10px;gap:8px}
+  .nsp-en-data-title{font-size:11px}
+  .nsp-tpn-input-card{padding:10px!important}
+  .nsp-tpn-analysis-card{padding:10px!important}
+  .nsp-monitoring{gap:9px;margin-top:9px;padding:10px}
+  .nsp-monitoring-header{align-items:center;flex-direction:row;gap:8px}
+  .nsp-monitoring-heading h2{font-size:15px}
+  .nsp-monitoring-status{white-space:normal}
+  .nsp-monitoring-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .nsp-monitoring-card{padding:9px;gap:7px}
+  .nsp-monitoring-card textarea{min-height:76px;height:76px}
+  .nsp-monitoring-plan{grid-column:auto}
+  .nsp-monitoring-plan textarea{min-height:68px;height:68px}
+  #section-tpn .nsp-tpn-analysis-card h4{font-size:13px}
+  #section-tpn .nsp-tpn-analysis-card .grid{gap:9px!important}
 
   .detail-patient-area{padding:5px 10px 0}
   .detail-top{margin:5px 6px 8px;align-items:center}
@@ -151,19 +197,19 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
   .days-toolbar{align-items:center;flex-direction:row;gap:8px}
   .days-toolbar h3{font-size:13px}
   .days-add{width:auto;gap:5px}
-  .days-add input{flex:0 1 128px;width:128px!important;min-width:0;height:36px!important}
-  .days-add button{height:36px;padding:0 10px;font-size:11px}
-  .support-tabs{margin:8px 10px 0}
-  .support-tab{font-size:11px;padding:10px 6px}
-  .day-edit-toolbar{margin:0 10px;padding:7px 9px;flex-direction:row;align-items:center}
+  .days-add input{flex:0 1 124px;width:124px!important;min-width:0;height:34px!important}
+  .days-add button{height:34px;padding:0 9px;font-size:10px}
+  .support-tabs{margin:7px 10px 0}
+  .support-tab{min-height:34px;font-size:10px;padding:5px 5px}
+  .day-edit-toolbar{margin:0 10px;padding:4px 8px;flex-direction:row;align-items:center}
   .day-edit-title{justify-content:flex-start;font-size:11px}
   .day-edit-actions{width:auto;gap:5px}
-  .day-edit-actions button{flex:0 0 auto;padding:6px 9px}
-  .support-content{padding:9px 10px 18px}
-  .support-section:not(.hidden){gap:10px}
+  .day-edit-actions button{flex:0 0 auto;min-height:30px;padding:5px 8px;font-size:10px}
+  .support-content{padding:8px 10px 16px}
+  .support-section:not(.hidden){gap:8px}
 
-  #section-en input,#section-en select,#section-en textarea,#section-tpn input,#section-tpn select,#section-tpn textarea{font-size:.80rem!important;min-height:36px;padding:6px 7px}
-  #section-en label,#section-tpn label{font-size:.72rem!important;line-height:1.2}
+  #section-en input,#section-en select,#section-en textarea,#section-tpn input,#section-tpn select,#section-tpn textarea{font-size:.78rem!important;min-height:34px;padding:5px 7px}
+  #section-en label,#section-tpn label{font-size:.70rem!important;line-height:1.25}
   .table-custom th{font-size:.72rem;padding:7px 6px}.table-custom td{font-size:.76rem;padding:6px}
   .glucose-other-row{grid-column:span 2}
 }
@@ -188,64 +234,6 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
   label,.text-xs,.text-sm{font-size:8.5px!important}
   h1{font-size:16px!important}h2{font-size:13px!important}h3,h4{font-size:11px!important}
   input,select,textarea{font-size:8px!important;padding:2px 3px!important;min-height:18px!important}
-}
-
-
-/* Clear, accessible day actions (Edit / Save) */
-.day-edit-actions .day-edit-btn{
-  min-height:42px;
-  padding:9px 17px;
-  border:1.5px solid #0f766e;
-  background:#ffffff;
-  color:#0f766e;
-  font-size:13px;
-  font-weight:800;
-  box-shadow:0 2px 5px rgba(15,118,110,.10);
-  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
-}
-.day-edit-actions .day-edit-btn:not(:disabled):hover{
-  background:#ecfdf5;
-  box-shadow:0 4px 10px rgba(15,118,110,.16);
-}
-.day-edit-actions .day-save-btn{
-  min-height:42px;
-  padding:9px 18px;
-  background:#087f73;
-  color:#fff;
-  border:1.5px solid #087f73;
-  font-size:13px;
-  font-weight:800;
-  box-shadow:0 3px 7px rgba(8,127,115,.20);
-  transition:background .18s ease,box-shadow .18s ease,transform .18s ease;
-}
-.day-edit-actions .day-save-btn:not(:disabled):hover{
-  background:#06665d;
-  box-shadow:0 5px 12px rgba(8,127,115,.24);
-}
-.day-edit-actions .day-edit-btn:disabled,
-.day-edit-actions .day-save-btn:disabled{
-  opacity:1;
-  cursor:not-allowed;
-  box-shadow:none;
-  transform:none;
-}
-.day-edit-actions .day-edit-btn:disabled{
-  background:#edf2f4;
-  border-color:#cbd5e1;
-  color:#64748b;
-}
-.day-edit-actions .day-save-btn:disabled{
-  background:#dcebe8;
-  border-color:#c5ddd8;
-  color:#466b66;
-}
-.day-edit-actions button:focus-visible{
-  outline:3px solid #f59e0b;
-  outline-offset:3px;
-}
-@media(max-width:640px){
-  .day-edit-actions .day-edit-btn,
-  .day-edit-actions .day-save-btn{min-height:46px;font-size:14px}
 }
 
 
@@ -318,16 +306,16 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
  #en-calories-content .cb-requirements-primary-grid label,
  #en-calories-content .cb-requirements-secondary-grid label,
  #en-calories-content .cb-formula-grid label,
- #en-calories-content .cb-feeding-rate-grid label{min-height:2.5em;font-size:.68rem!important}
+ #en-calories-content .cb-feeding-rate-grid label{min-height:2.5em;font-size:.66rem!important}
  #en-calories-content .cb-requirements-primary-grid input,
  #en-calories-content .cb-requirements-secondary-grid input,
  #en-calories-content .cb-formula-grid input,
- #en-calories-content .cb-feeding-rate-grid input{min-height:39px!important;height:39px;padding:5px 6px!important;font-size:.78rem!important}
+ #en-calories-content .cb-feeding-rate-grid input{min-height:36px!important;height:36px;padding:4px 6px!important;font-size:.76rem!important}
  #en-calories-content #cb-res-total-cal,
  #en-calories-content #cb-res-total-water,
  #en-calories-content #cb-res-total-protein,
  #en-calories-content #cb-res-feeding-volume,
- #en-calories-content #cb-res-goal-mld{min-height:39px;font-size:.8rem}
+ #en-calories-content #cb-res-goal-mld{min-height:36px;font-size:.78rem}
  #en-calories-content .cb-gap-row{grid-template-columns:minmax(0,1fr);gap:.5rem}
  #en-calories-content #cb-water-gap-msg,
  #en-calories-content #cb-protein-gap-msg{min-height:44px}
@@ -337,11 +325,11 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
  #en-calories-content .cb-requirements-primary-grid label,
  #en-calories-content .cb-requirements-secondary-grid label,
  #en-calories-content .cb-formula-grid label,
- #en-calories-content .cb-feeding-rate-grid label{font-size:.62rem!important}
+ #en-calories-content .cb-feeding-rate-grid label{font-size:.66rem!important}
  #en-calories-content .cb-requirements-primary-grid input,
  #en-calories-content .cb-requirements-secondary-grid input,
  #en-calories-content .cb-formula-grid input,
- #en-calories-content .cb-feeding-rate-grid input{font-size:.72rem!important;padding-inline:3px!important}
+ #en-calories-content .cb-feeding-rate-grid input{font-size:.70rem!important;padding-inline:4px!important}
 }
 
 /* Embedded mode: compact document flow; host iframe height follows the rendered root. */
@@ -389,17 +377,6 @@ html.nsp-embedded .detail-top{display:none!important}
 html[data-theme="dark"] .nsp-monitoring-icon-labs{background:#203b50;color:#9bcdf0}
 html[data-theme="dark"] .nsp-monitoring-icon-clinical{background:#1e4035;color:#8bd5b1}
 html[data-theme="dark"] .nsp-monitoring-icon-plan{background:#493a21;color:#f1ca7e}
-@media(max-width:640px){
-.nsp-monitoring{gap:11px;margin-top:12px;padding:11px;border-radius:13px}
-.nsp-monitoring-header{align-items:flex-start;flex-direction:column;gap:8px;padding-bottom:10px}
-.nsp-monitoring-heading h2{font-size:17px}
-.nsp-monitoring-status{padding:6px 9px;font-size:9px}
-.nsp-monitoring-grid{grid-template-columns:minmax(0,1fr);gap:9px}
-.nsp-monitoring-card{gap:9px;padding:11px;border-radius:11px}
-.nsp-monitoring-card textarea{min-height:100px;height:100px;font-size:11px}
-.nsp-monitoring-plan{grid-column:auto}
-.nsp-monitoring-plan textarea{min-height:84px;height:84px}
-}
 @media print{
 .nsp-monitoring{display:block;margin:10px 0;padding:0;border:0;background:#fff}
 .nsp-monitoring-header{margin-bottom:8px}
@@ -437,9 +414,4 @@ html[data-theme="dark"] .nsp-monitoring-icon-plan{background:#493a21;color:#f1ca
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:clamp(12px,2vw,22px);
   }
-}
-@media (max-width:559px){
-  #section-tpn .nsp-tpn-analysis-card{padding:14px!important}
-  #section-tpn .nsp-tpn-analysis-card h4{font-size:1rem!important}
-  #section-tpn .nsp-tpn-analysis-card .grid{gap:10px!important}
 }
