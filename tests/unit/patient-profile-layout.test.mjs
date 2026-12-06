@@ -45,33 +45,39 @@ test('nutrition plan manager is compact and has no publish or hide workflow', as
 });
 
 
-test('patient directory uses a compact page-scoped responsive layout', async () => {
+test('patient directory keeps active, archive, and classification controls in one compact row', async () => {
   const html = await readFile(new URL('../../patient.html', import.meta.url), 'utf8');
   const css = await readFile(new URL('../../css/patient.css', import.meta.url), 'utf8');
-  assert.match(html, /patient-directory-page/);
-  assert.match(html, /patient-directory-shell/);
   assert.match(html, /patient-record-views/);
-  assert.match(html, /تصنيفات الاشتراك حسب الملفات المحمّلة/);
-  assert.match(css, /\.patient-directory-header h1/);
-  assert.match(css, /\.patient-record-view\{[^}]*min-height:32px/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.patient-stats\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(html, /data-record-view="active"/);
+  assert.match(html, /data-record-view="archived"/);
+  assert.match(html, /<details class="patient-filter-dropdown"/);
+  assert.match(html, /تصنيف المرضى/);
+  assert.equal((html.match(/data-status-filter=/g) || []).length, 5);
+  assert.doesNotMatch(html, /id="patientStats"|patient-stats-note|class="patient-stat/);
+  assert.match(css, /\.patient-record-views\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.patient-filter-menu\{/);
   assert.match(css, /var\(--dp-bg\)/);
-  assert.doesNotMatch(css, /(^|\n)main\s*\{/);
-  assert.doesNotMatch(css, /(^|\n)body\s*\{/);
+  assert.doesNotMatch(css, /\.patient-stats|\.patient-stat\{/);
+  assert.doesNotMatch(css, /(^|\\n)main\\s*\\{/);
+  assert.doesNotMatch(css, /(^|\\n)body\\s*\\{/);
 });
 
-test('patient directory keeps existing actions and fixes linked-patient filtering', async () => {
+test('patient directory classification reuses existing status filters and displays selected count', async () => {
   const js = await readFile(new URL('../../js/patient.js', import.meta.url), 'utf8');
-  assert.match(js, /create_professional_patient/);
+  assert.match(js, /state.statusFilter === 'linked'[\\s\\S]*?patient.isLinked/);
+  assert.match(js, /data-status-filter/);
+  assert.match(js, /patientFilterLabel/);
+  assert.match(js, /patientFilterCount/);
+  assert.match(js, /filterButton\.closest\('details'\)\?\.removeAttribute\('open'\)/);
   assert.match(js, /set_patient_archive_status/);
+  assert.match(js, /create_professional_patient/);
   assert.match(js, /data-action="open-patient"/);
-  assert.match(js, /state.statusFilter === 'linked'[\s\S]*?patient.isLinked/);
-  assert.doesNotMatch(js, /handleCardKeydown/);
-  assert.doesNotMatch(js, /patient-row\[role="link"\]/);
+  assert.doesNotMatch(js, /patientStats|patient-stats/);
 });
 
-test('patient directory cache versions are updated for its own assets only', async () => {
+test('patient directory assets use a single refreshed version for the redesigned controls', async () => {
   const html = await readFile(new URL('../../patient.html', import.meta.url), 'utf8');
-  assert.match(html, /js\/patient\.js\?v=20261206-compact-directory-v1/);
-  assert.match(html, /css\/patient\.css\?v=20261206-compact-directory-v1/);
+  assert.match(html, /js\\/patient\\.js\\?v=20261206-inline-filter-v1/);
+  assert.match(html, /css\\/patient\\.css\\?v=20261206-inline-filter-v1/);
 });
