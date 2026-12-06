@@ -205,7 +205,7 @@ function isDayEditing(id){return!!dayEditModes[String(id)];}
 function setDayEditMode(id,editing){
  dayEditModes[String(id)]=!!editing;
  const card=document.querySelector(`[data-day-id="${CSS.escape(String(id))}"]`);
- const status=document.querySelector(`[data-day-row="${CSS.escape(String(id))}"] .day-list-status`);
+ const status=document.querySelector(`[data-day-open="${CSS.escape(String(id))}"] .day-list-status`);
  if(status){
   status.textContent=editing?'تعديلات غير محفوظة':'محفوظ';
   status.classList.toggle('is-pending',!!editing);
