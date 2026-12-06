@@ -334,7 +334,7 @@ function updateDayNotes(id,v){const d=daysData.find(x=>String(x.id)===String(id)
 function toggleMealNameEditor(did,mid){
  const day=daysData.find(item=>String(item.id)===String(did));
  if(!day||!isDayEditing(did))return;
- const card=document.querySelector(\`.day-meal-accordion[data-meal-id="\${CSS.escape(String(mid))}"]\`);
+ const card=document.querySelector(`[data-meal-id="${CSS.escape(String(mid))}"].day-meal-accordion`);
  const input=card?.querySelector('.meal-title-input');
  if(!input)return;
  input.hidden=false;input.focus({preventScroll:true});input.select();
@@ -344,7 +344,7 @@ function updateMealName(did,mid,v){
  if(!m||!isDayEditing(did))return;
  if(!String(v).trim()){showToast('اسم الوجبة لا يمكن أن يكون فارغًا','error');renderDays();return;}
  if(window.DietPlannerDietBuilder.renameMeal(d.meals,d.meals.indexOf(m),v)){
-  const card=document.querySelector(\`.day-meal-accordion[data-meal-id="\${CSS.escape(String(mid))}"]\`);
+  const card=document.querySelector(`[data-meal-id="${CSS.escape(String(mid))}"].day-meal-accordion`);
   const title=card?.querySelector('.day-meal-title');
   const input=card?.querySelector('.meal-title-input');
   if(title)title.textContent=m.name;
@@ -793,7 +793,7 @@ function renderDays(){
  if(!daysData.some(day=>String(day.id)===activeDayDetailsId))activeDayDetailsId=String(daysData[0].id);
  list.innerHTML=daysData.map((day,index)=>{
   const active=String(day.id)===activeDayDetailsId;
-  return \`<button type="button" class="day-list-open\${active?' is-active':''}" data-day-open="\${escapeHtml(day.id)}" onclick="window.dietPlan.openDayDetails('\${escapeHtml(day.id)}')" aria-pressed="\${active}" aria-label="عرض \${escapeHtml(day.title||\`اليوم \${index+1}\`)}">\${String(index+1).padStart(2,'0')}</button>\`;
+   return `<button type="button" class="day-list-open${active?' is-active':''}" data-day-open="${escapeHtml(day.id)}" onclick="window.dietPlan.openDayDetails('${escapeHtml(day.id)}')" aria-pressed="${active}" aria-label="عرض ${escapeHtml(day.title||`اليوم ${index+1}`)}">${String(index+1).padStart(2,'0')}</button>`;
  }).join('');
  renderActiveDayDetails();
 }
