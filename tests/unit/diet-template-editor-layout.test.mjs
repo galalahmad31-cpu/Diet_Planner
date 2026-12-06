@@ -41,3 +41,13 @@ test('preview styling hides editor metadata and keeps a compact close control', 
   assert.match(css, /#editor\.is-viewing #cancelEditor\{display:inline-grid/);
   assert.match(css, /\.diet-preview-host\{display:block!important;width:100%/);
 });
+
+
+test('read-only preview starts at the top and always renders template identity', () => {
+  assert.match(js, /editor\.scrollTop=0/);
+  assert.match(js, /shell\.scrollTop=0/);
+  assert.match(js, /const dietName=d\.name\|\|\$\('dietName'\)\.value\|\|'دايت غذائي'/);
+  assert.match(js, /const description=d\.description\|\|\$\('description'\)\.value\|\|''/);
+  assert.match(js, /<h1>\'\+esc\(dietName\)\+'<\/h1>/);
+  assert.match(js, /dp-tag\'\>\'\+esc\(visibilityLabel\)/);
+});
