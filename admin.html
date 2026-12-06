@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="css/admin.css?v=20261127-doctors-table-grid-v2">
 <link rel="stylesheet" href="css/admin-jobs.css?v=20261121-jobs-v1">
-<link rel="stylesheet" href="css/admin-books.css?v=20261128-books-cleanup-v1">
+<link rel="stylesheet" href="css/admin-books.css?v=20261206-library-coupons-v1">
 <link rel="stylesheet" href="css/admin-contact.css?v=20261124-contact-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
@@ -130,6 +130,17 @@
    <div id="booksOrdersState" class="books-admin-state">جاري تحميل الطلبات...</div>
    <div id="booksOrdersList" class="books-admin-orders" hidden></div>
   </section>
+  <section class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>كوبونات الخصم</h2><p>أنشئ كوبونًا لكل الكتب أو لكتب محددة، وتابع إدخال الكود وإرسال الإيصال.</p></div></div>
+   <form id="bookCouponAdminForm" class="book-coupon-admin-form">
+    <label><span>كود الخصم *</span><input id="bookCouponAdminCode" maxlength="40" minlength="3" required placeholder="DIET20"></label><label><span>اسم / وصف الكوبون</span><input id="bookCouponAdminTitle" maxlength="120"></label>
+    <label><span>نوع الخصم</span><select id="bookCouponAdminType"><option value="percent">نسبة مئوية (%)</option><option value="fixed">خصم مبلغ ثابت (جنيه)</option><option value="final_price">السعر النهائي (جنيه)</option></select></label><label><span>قيمة الخصم *</span><input id="bookCouponAdminValue" type="number" min="0.01" step="0.01" required></label>
+    <label><span>بداية الصلاحية</span><input id="bookCouponAdminStart" type="datetime-local"></label><label><span>نهاية الصلاحية</span><input id="bookCouponAdminEnd" type="datetime-local"></label>
+    <label><span>الحد الأقصى للاستخدام</span><input id="bookCouponAdminLimit" type="number" min="1" step="1" placeholder="اتركه فارغًا بلا حد"></label>
+    <label class="book-coupon-admin-all"><input id="bookCouponAdminAllBooks" type="checkbox" checked><span>تطبيق على جميع الكتب المدفوعة</span></label>
+    <label class="book-coupon-admin-books"><span>الكتب المستهدفة (يمكن اختيار أكثر من كتاب)</span><select id="bookCouponAdminBooks" multiple size="5" disabled></select></label><div class="book-coupon-admin-actions"><button id="bookCouponAdminSave" class="btn btn-primary" type="submit">إنشاء الكوبون</button></div>
+   </form><div id="bookCouponsState" class="books-admin-state">جاري تحميل الكوبونات...</div><div id="bookCouponsList" class="book-coupons-admin-list" hidden></div>
+  </section>
+  <section class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>سجل استخدام الكوبونات</h2><p>يشمل من أدخل الكود ولم يرسل الإيصال، ومن أرسل الإيصال وحالة المراجعة.</p></div></div><div id="bookCouponUsesState" class="books-admin-state">جاري تحميل سجل الاستخدام...</div><div id="bookCouponUsesList" class="book-coupon-uses-admin-list" hidden></div></section>
  </div>
  <div id="booksAdminModal" class="books-admin-overlay" hidden>
   <section class="books-admin-dialog" role="dialog" aria-modal="true" aria-labelledby="booksAdminDialogTitle">
@@ -197,6 +208,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=20261127-profile-auth-status-v2-doctors-grid-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261128-books-cleanup-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=20261127-profile-auth-status-v2-doctors-grid-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261206-library-coupons-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script>
   
 </body></html>
