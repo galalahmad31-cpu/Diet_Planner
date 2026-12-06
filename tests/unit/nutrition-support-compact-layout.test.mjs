@@ -66,7 +66,7 @@ test('monitoring remains shared between EN and TPN and has compact mobile fields
   assert.match(html, /id="monitoring-content-actual"/);
   assert.match(js, /document\.querySelector\('\.monitoring-container-shared-en'\)/);
   assert.match(js, /document\.querySelector\('\.monitoring-container-shared-tpn'\)/);
-  assert.match(css, /\.nsp-monitoring-card textarea\{min-height:82px;height:82px/);
+  assert.match(css, /\/\* Monitoring workspace[\s\S]*?\.nsp-monitoring-card textarea\{min-height:82px;height:82px/);
   assert.match(css, /@media\(max-width:700px\)[\s\S]*?\.nsp-monitoring-card textarea\{min-height:76px;height:76px/);
 });
 
