@@ -122,6 +122,7 @@
       setPatientFinanceEditing(state.patientFinanceEditing);
     }
     if (measurementState.loaded) renderMeasurements();
+    window.DietPlannerLabResults?.refreshAccess?.($('patientLabResults'));
   }
 
   function canWritePatientPrivateData() {
