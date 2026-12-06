@@ -297,7 +297,7 @@ function setReadOnly(ro){
   $('editor').classList.toggle('is-viewing',ro);
   let printBtn=$('printDietPreview');if(ro&&isAdmin){if(!printBtn){printBtn=document.createElement('button');printBtn.id='printDietPreview';printBtn.type='button';printBtn.className='rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white';printBtn.innerHTML='<i class="fa-solid fa-print ml-1"></i> طباعة';printBtn.onclick=()=>{prepareDietPrint();window.print();};$('cancelEditor').before(printBtn)}}else if(printBtn)printBtn.remove();
   const content=$('editor').querySelector(':scope > div > .p-4');if(content){let host=content.querySelector('.diet-preview-host');if(ro){if(!host){host=document.createElement('div');host.className='diet-preview-host';content.appendChild(host)}host.innerHTML=buildDietPreview();host.classList.remove('hidden');content.querySelectorAll(':scope > section').forEach(s=>s.classList.add('hidden'))}else{host?.classList.add('hidden');content.querySelectorAll(':scope > section').forEach(s=>s.classList.remove('hidden'))}}
-  ['dietName','description','notes','visibility','addMeal','saveDiet'].forEach(id=>{const el=$(id);if(el)el.disabled=ro});
+  ['dietName','description','notes','visibility','addMeal','saveDiet','saveDietBottom'].forEach(id=>{const el=$(id);if(el)el.disabled=ro});
   $('saveDiet').classList.toggle('hidden',ro);$('addMeal').classList.toggle('hidden',ro);
   document.querySelectorAll('[data-meal-name],[data-dpb-field]').forEach(e=>{e.disabled=ro;e.readOnly=ro});
   document.querySelectorAll('[data-add-item],[data-remove-meal],[data-pick],[data-dpb-delete],[data-move-meal]').forEach(e=>e.classList.toggle('hidden',ro));
@@ -331,7 +331,7 @@ window.DietPlannerDietBuilder.bind($('mealsEditor'),{onInput:({key,field,value})
 $('mealsEditor').addEventListener('click',async e=>{let b=e.target.closest('[data-add-item]');if(b){await openPicker(+b.dataset.addItem);return}b=e.target.closest('[data-pick]');if(b){const [mi,ii]=b.dataset.pick.split(':').map(Number);await openPicker(mi,ii);return}b=e.target.closest('[data-remove-item]');if(b){const [mi,ii]=b.dataset.removeItem.split(':').map(Number);openConfirm('حذف الصنف','هل أنت متأكد من حذف هذا الصنف من الوجبة؟',()=>{window.DietPlannerDietBuilder.removeFoodItem(day.meals,mi,ii);renderDay()});return}b=e.target.closest('[data-remove-meal]');if(b){const mi=+b.dataset.removeMeal;openConfirm('حذف الوجبة','هل أنت متأكد من حذف هذه الوجبة بكل أصنافها؟',()=>{window.DietPlannerDietBuilder.removeMeal(day.meals,mi);renderDay()});return}b=e.target.closest('[data-move-meal]');if(b){const [mi,dir]=b.dataset.moveMeal.split(':');const i=Number(mi),j=dir==='up'?i-1:i+1;if(j<0||j>=day.meals.length)return;window.DietPlannerDietBuilder.moveMeal(day.meals,i,j-i);renderDay()}});
 $('addMeal').onclick=()=>{window.DietPlannerDietBuilder.addMeal(day.meals,{name:`وجبة ${day.meals.length+1}`,items:[]});renderDay()};
 
-$('newBtn').onclick=openNew;$('cancelEditor').onclick=()=>toggleEditor(false);
+const closeEditor=()=>toggleEditor(false);\n$('newBtn').onclick=openNew;$('cancelEditor').onclick=closeEditor;$('cancelEditorBottom').onclick=closeEditor;
 $('search').oninput=()=>{
   dietRenderLimit=40;
   renderDiets();
@@ -488,7 +488,7 @@ async function save(){
     button.textContent='حفظ الدايت';
   }
 }
-$('saveDiet').onclick=save;
+$('saveDiet').onclick=save;$('saveDietBottom').onclick=save;
 async function initializeDietPage(){
   const loader=$('loading');
   let completed=false;
