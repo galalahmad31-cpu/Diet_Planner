@@ -702,10 +702,6 @@ html.visit-embedded .text-slate-300{color:#64748b!important}
 
 
 }
-  background:var(--dp-surface-3);
-}
-  background:transparent;
-}
 html.visit-embedded,html.visit-embedded body{background:var(--dp-bg)!important;color:var(--dp-text)!important}
 html.visit-embedded body>main{width:100%!important;max-width:none!important;margin:0!important;padding:10px!important;box-sizing:border-box}
 html.visit-embedded #visitContent>section.visit-patient-strip{display:none}
