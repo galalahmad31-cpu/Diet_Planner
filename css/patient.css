@@ -86,19 +86,24 @@
 .patient-toolbar #addPatientBtn:active:not(:disabled){transform:translateY(1px)}
 .patient-toolbar #addPatientBtn:disabled{opacity:.48;cursor:not-allowed}
 .patient-record-views{
+  grid-column:1 / -1;
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   align-items:stretch;
   gap:5px;
   width:100%;
+  min-width:0;
   margin-top:11px;
   padding:3px;
+  box-sizing:border-box;
   border:1px solid var(--dp-border);
   border-radius:10px;
   background:var(--dp-surface-2);
 }
 .patient-record-view{
   display:flex;
+  width:100%;
+  box-sizing:border-box;
   align-items:center;
   justify-content:center;
   min-width:0;
@@ -122,15 +127,18 @@
   box-shadow:0 1px 2px var(--dp-shadow);
 }
 .patient-record-view:disabled{opacity:.55;cursor:wait}
-.patient-filter-dropdown{position:relative;min-width:0}
+.patient-filter-dropdown{position:relative;display:block;width:100%;min-width:0;box-sizing:border-box}
 .patient-filter-trigger{
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:5px;
+  gap:6px;
   min-height:34px;
   width:100%;
+  min-width:0;
   padding:5px 7px;
+  box-sizing:border-box;
+  overflow:hidden;
   border:1px solid transparent;
   border-radius:8px;
   color:var(--dp-text-2);
@@ -140,6 +148,7 @@
   cursor:pointer;
   transition:background .15s ease,color .15s ease,border-color .15s ease;
 }
+.patient-filter-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .patient-filter-trigger::-webkit-details-marker{display:none}
 .patient-filter-trigger::marker{content:""}
 .patient-filter-trigger:hover,.patient-filter-dropdown[open] .patient-filter-trigger{
@@ -147,10 +156,8 @@
   background:var(--dp-surface);
   color:var(--dp-primary);
 }
-.patient-filter-trigger-meta{display:inline-flex;align-items:center;gap:5px;color:var(--dp-primary)}
-.patient-filter-trigger-meta strong{font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
-.patient-filter-trigger-meta i{font-size:9px;transition:transform .15s ease}
-.patient-filter-dropdown[open] .patient-filter-trigger-meta i{transform:rotate(180deg)}
+.patient-filter-trigger>i{flex:0 0 auto;font-size:9px;color:var(--dp-primary);transition:transform .15s ease}
+.patient-filter-dropdown[open] .patient-filter-trigger>i{transform:rotate(180deg)}
 .patient-filter-menu{
   position:absolute;
   z-index:30;
@@ -359,8 +366,6 @@
   .patient-toolbar #searchInput{height:38px;font-size:11px}
   .patient-record-views{margin-top:9px;gap:3px}
   .patient-record-view,.patient-filter-trigger{min-height:32px;padding:4px 5px;font-size:10px}
-  .patient-filter-trigger-meta{gap:3px}
-  .patient-filter-trigger-meta strong{font-size:9px}
   .patient-status-message{padding:0 12px}
   #patientsList.patient-list{padding:4px 12px 8px}
   .patient-row{min-height:55px;padding:5px 3px;gap:6px}

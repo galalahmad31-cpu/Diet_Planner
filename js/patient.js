@@ -233,28 +233,10 @@
       linkedPatientsCount: counts.linked
     };
 
-    const filterLabels = {
-      all: 'إجمالي المرضى',
-      active: 'الملفات النشطة',
-      expired: 'ملفات منتهية',
-      unknown: 'اشتراك غير محدد',
-      linked: 'مرضى مرتبطون'
-    };
     Object.entries(values).forEach(([id, value]) => {
       const element = $(id);
       if (element) element.textContent = String(value);
     });
-
-    const selectedLabel = $('patientFilterLabel');
-    const selectedCount = $('patientFilterCount');
-    if (selectedLabel) selectedLabel.textContent = filterLabels[state.statusFilter] || filterLabels.all;
-    if (selectedCount) selectedCount.textContent = String(values[{
-      all: 'totalPatientsCount',
-      active: 'activePatientsCount',
-      expired: 'expiredPatientsCount',
-      unknown: 'unknownPatientsCount',
-      linked: 'linkedPatientsCount'
-    }[state.statusFilter] || 'totalPatientsCount']);
 
     document.querySelectorAll('[data-record-view]').forEach((button) => {
       const selected = button.dataset.recordView === (state.showArchived ? 'archived' : 'active');
