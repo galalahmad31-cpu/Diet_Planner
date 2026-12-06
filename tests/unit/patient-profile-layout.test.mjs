@@ -55,8 +55,8 @@ test('patient directory uses a compact page-scoped responsive layout', async () 
   assert.match(css, /\.patient-record-view\{[^}]*min-height:32px/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.patient-stats\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /var\(--dp-bg\)/);
-  assert.doesNotMatch(css, /(^|\\n)main\\s*\\{/);
-  assert.doesNotMatch(css, /(^|\\n)body\\s*\\{/);
+  assert.doesNotMatch(css, /(^|\n)main\s*\{/);
+  assert.doesNotMatch(css, /(^|\n)body\s*\{/);
 });
 
 test('patient directory keeps existing actions and fixes linked-patient filtering', async () => {
@@ -64,13 +64,13 @@ test('patient directory keeps existing actions and fixes linked-patient filterin
   assert.match(js, /create_professional_patient/);
   assert.match(js, /set_patient_archive_status/);
   assert.match(js, /data-action="open-patient"/);
-  assert.match(js, /state.statusFilter === 'linked'[\\s\\S]*?patient.isLinked/);
+  assert.match(js, /state.statusFilter === 'linked'[\s\S]*?patient.isLinked/);
   assert.doesNotMatch(js, /handleCardKeydown/);
-  assert.doesNotMatch(js, /patient-row\\[role="link"\\]/);
+  assert.doesNotMatch(js, /patient-row\[role="link"\]/);
 });
 
 test('patient directory cache versions are updated for its own assets only', async () => {
   const html = await readFile(new URL('../../patient.html', import.meta.url), 'utf8');
-  assert.match(html, /js\\/patient\\.js\\?v=20261206-compact-directory-v1/);
-  assert.match(html, /css\\/patient\\.css\\?v=20261206-compact-directory-v1/);
+  assert.match(html, /js\/patient\.js\?v=20261206-compact-directory-v1/);
+  assert.match(html, /css\/patient\.css\?v=20261206-compact-directory-v1/);
 });
