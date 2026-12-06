@@ -531,8 +531,6 @@
 
       const meta = document.createElement('small');
       meta.className = 'followup-day-meta';
-      const planDate = plan.start_date || plan.created_at;
-      const dateLabel = planDate ? new Date(planDate).toLocaleDateString('en-GB') : 'بدون تاريخ';
       const planType = String(plan.plan_name || '').includes('البدائل') ? 'خطة بالبدائل' : 'خطة بالجرامات';
       meta.textContent = planType;
 
