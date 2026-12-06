@@ -59,13 +59,13 @@ test('patient directory keeps active, archive, and classification controls in on
   assert.match(css, /\.patient-filter-menu\{/);
   assert.match(css, /var\(--dp-bg\)/);
   assert.doesNotMatch(css, /\.patient-stats|\.patient-stat\{/);
-  assert.doesNotMatch(css, /(^|\\n)main\\s*\\{/);
-  assert.doesNotMatch(css, /(^|\\n)body\\s*\\{/);
+  assert.doesNotMatch(css, /(^|\n)main\s*\{/);
+  assert.doesNotMatch(css, /(^|\n)body\s*\{/);
 });
 
 test('patient directory classification reuses existing status filters and displays selected count', async () => {
   const js = await readFile(new URL('../../js/patient.js', import.meta.url), 'utf8');
-  assert.match(js, /state.statusFilter === 'linked'[\\s\\S]*?patient.isLinked/);
+  assert.match(js, /state.statusFilter === 'linked'[\s\S]*?patient.isLinked/);
   assert.match(js, /data-status-filter/);
   assert.match(js, /patientFilterLabel/);
   assert.match(js, /patientFilterCount/);
@@ -78,6 +78,6 @@ test('patient directory classification reuses existing status filters and displa
 
 test('patient directory assets use a single refreshed version for the redesigned controls', async () => {
   const html = await readFile(new URL('../../patient.html', import.meta.url), 'utf8');
-  assert.match(html, /js\\/patient\\.js\\?v=20261206-inline-filter-v1/);
-  assert.match(html, /css\\/patient\\.css\\?v=20261206-inline-filter-v1/);
+  assert.match(html, /js\/patient\.js\?v=20261206-inline-filter-v1/);
+  assert.match(html, /css\/patient\.css\?v=20261206-inline-filter-v1/);
 });
