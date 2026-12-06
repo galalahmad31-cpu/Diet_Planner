@@ -207,12 +207,15 @@ function openNew(){editingId=null;day={day_number:1,day_name:'اليوم',meals:
 async function openDiet(id,mode='preview'){const d=diets.find(x=>x.id===id);if(!d)return;await loadFoods();editingId=id;const canEdit=d.created_by===user.id||isAdmin;const readOnly=mode!=='edit'||!canEdit;$('editorTitle').textContent=readOnly?'معاينة القالب':'تعديل الدايت';$('dietName').value=d.name||'';$('description').value=d.description||'';$('notes').value=d.notes||'';$('visibility').value=d.visibility||'private';const {data:dr,error}=await supabase.from('diet_template_days').select('id,diet_id,day_number,day_name').eq('diet_id',id).order('day_number',{ascending:true}).limit(1);if(error){toast('تعذر تحميل اليوم',false);return}const drow=dr?.[0];if(!drow){day={day_number:1,day_name:'اليوم',meals:[]}}else{const {data:mr,error:me}=await supabase.from('diet_template_meals').select('id,day_id,meal_name,meal_order').eq('day_id',drow.id).order('meal_order',{ascending:true});if(me){toast('تعذر تحميل الوجبات: '+(me.message||me),false);return}const mids=(mr||[]).map(x=>x.id);let ir=[];if(mids.length){const r=await supabase.from('diet_template_items').select('id,meal_id,food_id,quantity_g,household_measure,notes,item_order').in('meal_id',mids).order('item_order',{ascending:true});if(r.error){toast('تعذر تحميل الأصناف',false);return}ir=r.data||[];}day={id:drow.id,day_number:1,day_name:drow.day_name||'اليوم',meals:(mr||[]).map(m=>({id:m.id,name:m.meal_name||'وجبة',items:ir.filter(i=>i.meal_id===m.id).map(i=>({id:i.id,food_id:String(i.food_id),quantity_g:num(i.quantity_g),household_measure:i.household_measure||'',notes:i.notes||'',}))}))} }renderDay();toggleEditor(true);setReadOnly(readOnly)}
 function buildDietPreview(){
  const d=diets.find(x=>x.id===editingId)||{};
+ const dietName=d.name||$('dietName').value||'دايت غذائي';
+ const description=d.description||$('description').value||'';
+ const visibilityLabel=$('visibility').selectedOptions?.[0]?.textContent?.trim()||'قالب غذائي';
  const t=calcTotals();
  const primary=[['السعرات',t.kcal.toFixed(0),'kcal'],['البروتين',t.protein.toFixed(1),'جم'],['الكربوهيدرات',t.carb.toFixed(1),'جم'],['الدهون',t.fat.toFixed(1),'جم']];
  const minerals=[['الصوديوم',t.sodium.toFixed(0),'mg'],['البوتاسيوم',t.potassium.toFixed(0),'mg'],['الفسفور',t.phosphorus.toFixed(0),'mg']];
  let h='<article class="diet-preview" dir="rtl">';
- h+='<header class="dp-cover"><div class="dp-brand"><span>DIET PLANNER</span><span class="dp-tag">خطة غذائية</span></div><h1>'+esc(d.name||$('dietName').value)+'</h1>';
- if(d.description||$('description').value)h+='<p>'+esc(d.description||$('description').value)+'</p>';
+ h+='<header class="dp-cover"><div class="dp-brand"><span>DIET PLANNER</span><span class="dp-tag">'+esc(visibilityLabel)+'</span></div><h1>'+esc(dietName)+'</h1>';
+ if(description)h+='<p class="dp-description">'+esc(description)+'</p>';
  h+='</header><section class="dp-summary"><h2 class="dp-section-title">ملخص القيم الغذائية اليومية</h2><div class="dp-macros dp-macros-primary">';
  primary.forEach(x=>h+='<div class="dp-macro"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></div>');
  h+='</div><details class="dp-minerals"><summary>عرض المعادن</summary><div class="dp-minerals-grid">';
@@ -318,7 +321,7 @@ function setReadOnly(ro){
   document.querySelectorAll('[data-meal-name],[data-dpb-field]').forEach(el=>{el.disabled=ro;el.readOnly=ro});
   document.querySelectorAll('[data-add-item],[data-remove-meal],[data-pick],[data-dpb-delete],[data-move-meal]').forEach(el=>el.classList.toggle('hidden',ro));
 }
-function toggleEditor(show){$('editor').classList.toggle('hidden',!show);$('editor').classList.toggle('flex',show)}
+function toggleEditor(show){const editor=$('editor');editor.classList.toggle('hidden',!show);editor.classList.toggle('flex',show);if(show){editor.scrollTop=0;const shell=editor.querySelector('.diet-editor-shell');if(shell)shell.scrollTop=0;}}
 function renderDay(){renderSummary();$('mealsEditor').innerHTML=day.meals.length?day.meals.map((m,mi)=>mealHTML(mi,m)).join(''):`<div class="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><i class="fa-solid fa-utensils text-xl"></i></div><p class="mt-3 font-extrabold text-slate-600">لم تتم إضافة أي وجبة</p><p class="mt-1 text-xs text-slate-400">ابدأ بإضافة وجبة ثم اختر الأصناف والكميات.</p></div>`;document.querySelectorAll('.food-name-text').forEach(el=>{const f=foods.find(x=>String(x.id)===String(el.dataset.foodId));el.textContent=f?.name_ar||'صنف غير موجود';if(f?.name_en){const en=document.createElement('span');en.className='food-name-en';en.textContent=f.name_en;el.appendChild(en)}});if($('saveDiet').classList.contains('hidden'))setReadOnly(true)}
 function mealHTML(mi,m){
  const rows=m.items.map((it,ii)=>{const f=foods.find(x=>String(x.id)===String(it.food_id));return {key:mi+':'+ii,pickKey:mi+':'+ii,name:f?.name_ar||'صنف غير موجود',nameEn:f?.name_en||'',grams:num(it.quantity_g),household:f?.household?scaleHouseholdMeasure(f.household,num(it.quantity_g)):(it.household_measure||'—'),notes:it.notes||''};});
