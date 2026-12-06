@@ -631,22 +631,13 @@ html.visit-embedded .text-slate-300{color:#64748b!important}
   width:100%;min-width:0;min-height:37px;padding:8px 10px;border:1px solid var(--dp-input-border);
   border-radius:9px;background:var(--dp-input);color:var(--dp-text);font-size:10px;
 }
-:is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .day-meals-list{display:grid;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:start;gap:8px}
-:is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-card{min-width:0;border:0;border-top:1px solid var(--dp-border);border-radius:0;background:transparent}
-:is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-card-header{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;
-  background:transparent;border:0;
-}
-:is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-title-wrap{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
-:is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-order{
-  display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:8px;
-  background:var(--dp-surface-3);color:var(--dp-primary);font-size:10px;font-weight:900;
-}
-:is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-title-input{
-  width:100%;min-width:70px;max-width:240px;border:0;background:transparent;color:var(--dp-text);
-  font-size:12px;font-weight:900;
-}
-:is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-card-actions{display:flex;align-items:center;gap:5px}
+
+
+
+
+
+
+
 :is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-card-actions button{
   display:inline-flex;align-items:center;justify-content:center;min-width:31px;height:31px;padding:0 9px;
   border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface);color:var(--dp-text-2);font-size:10px;
@@ -694,8 +685,8 @@ html.visit-embedded .text-slate-300{color:#64748b!important}
   :is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .day-card-actions button span{display:none}
   :is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .day-card-body{padding:9px}
 
-  :is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-card-header{align-items:flex-start;flex-direction:column;gap:8px}
-  :is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-card-actions{width:100%;justify-content:flex-start;flex-wrap:wrap}
+  
+  
   :is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .meal-card-actions .meal-add-food-btn{min-height:30px}
 }
 @media(max-width:360px){
