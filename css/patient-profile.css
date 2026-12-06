@@ -257,29 +257,29 @@ body.support-delete-modal-open{overflow:hidden}
 .patient-plan-workspace-panel{margin-top:13px;border:0;border-radius:0;background:transparent;overflow:visible}
 .patient-plan-workspace-panel[hidden]{display:none!important}
 
-/* Patient energy calculator — single source of compact responsive layout. */
+/* Patient energy calculator — one compact, mobile-first clinical workspace. */
 #patientEnergyPanel{
-  background:var(--dp-bg,var(--dp-bg))!important;
-  border-color:var(--dp-border,var(--dp-border))!important;
+  background:var(--dp-surface)!important;
+  border-color:var(--dp-border)!important;
 }
 #patientEnergyPanel .embedded-calculator{
-  width:100%;
   box-sizing:border-box;
-  padding:8px;
+  width:100%;
+  padding:12px 14px;
   background:transparent;
 }
 #patientEnergyPanel .energy-approval-status{
-  margin:0 0 8px;
+  margin:0 0 10px;
   padding:7px 10px;
-  border:1px solid var(--dp-border,var(--dp-border));
-  border-radius:9px;
-  background:var(--dp-surface,var(--dp-surface-2));
-  color:var(--dp-text,var(--dp-text-2));
-  font:700 10px var(--dp-font,Cairo,sans-serif);
+  border:1px solid var(--dp-border);
+  border-radius:8px;
+  background:var(--dp-surface-2);
+  color:var(--dp-text-2);
+  font:700 10px/1.5 var(--dp-font,Cairo,sans-serif);
 }
 #patientEnergyPanel .energy-approval-status.is-approved{
   border-color:color-mix(in srgb,var(--dp-success) 35%,var(--dp-border));
-  background:color-mix(in srgb,var(--dp-success) 9%,var(--dp-surface));
+  background:color-mix(in srgb,var(--dp-success) 8%,var(--dp-surface));
   color:var(--dp-success);
 }
 #patientEnergyPanel .energy-approval-status.is-error{
@@ -288,47 +288,45 @@ body.support-delete-modal-open{overflow:hidden}
   color:var(--dp-danger);
 }
 #patientEnergyPanel #calcTab{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  align-items:start;
-  gap:10px;
+  display:flex;
+  flex-direction:column;
+  gap:0;
   width:100%;
   min-width:0;
 }
 #patientEnergyPanel #calcTab .energy-workspace,
 #patientEnergyPanel #calcTab .macro-workspace{
   box-sizing:border-box;
+  width:100%;
   min-width:0;
-  height:100%;
-  padding:12px;
-  border:1px solid var(--dp-border,var(--dp-border));
-  border-top:2px solid var(--dp-primary);
-  border-radius:12px;
-  background:var(--dp-surface);
+  height:auto;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
   color:var(--dp-text);
-  box-shadow:0 1px 4px var(--dp-shadow);
+  box-shadow:none;
 }
-#patientEnergyPanel #calcTab .macro-workspace{border-top-color:var(--dp-accent)}
 #patientEnergyPanel #calcTab .workspace-heading{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
-  margin:0 0 9px;
+  gap:10px;
+  margin:0 0 12px;
 }
 #patientEnergyPanel #calcTab .workspace-step{
   display:block;
-  margin:0 0 2px;
+  margin:0 0 3px;
   color:var(--dp-muted);
-  font-size:8px;
+  font-size:9px;
   font-weight:800;
-  letter-spacing:.6px;
+  letter-spacing:.55px;
 }
 #patientEnergyPanel #calcTab .workspace-heading h3{
   margin:0;
-  color:var(--dp-text,var(--dp-text));
-  font-size:13px;
-  line-height:1.45;
+  color:var(--dp-text);
+  font-size:14px;
+  line-height:1.5;
   font-weight:900;
 }
 #patientEnergyPanel #calcTab .workspace-heading p{display:none}
@@ -337,299 +335,251 @@ body.support-delete-modal-open{overflow:hidden}
   flex:0 0 auto;
   gap:2px;
   padding:3px;
-  border:1px solid var(--dp-border,var(--dp-border));
-  border-radius:8px;
-  background:var(--dp-bg,var(--dp-surface-2));
+  border:1px solid var(--dp-border);
+  border-radius:9px;
+  background:var(--dp-surface-2);
 }
 #patientEnergyPanel #calcTab .equation-switch button{
-  min-height:29px;
-  padding:5px 8px;
+  min-height:30px;
+  padding:5px 9px;
   border:1px solid transparent;
-  border-radius:6px;
+  border-radius:7px;
   background:transparent;
-  color:var(--dp-muted,var(--dp-text-2));
-  font-size:9px;
-  font-weight:800;
+  color:var(--dp-muted);
+  font:800 9px/1.3 var(--dp-font,Cairo,sans-serif);
   white-space:nowrap;
 }
 #patientEnergyPanel #calcTab #eqBtnMifflin.bg-white,
 #patientEnergyPanel #calcTab #eqBtnSchofield.bg-white{
-  border-color:var(--dp-border,var(--dp-border))!important;
-  background:var(--dp-surface,var(--dp-surface))!important;
+  border-color:var(--dp-border)!important;
+  background:var(--dp-surface)!important;
   color:var(--dp-primary)!important;
-  box-shadow:0 1px 2px rgba(25,55,43,.06);
+  box-shadow:0 1px 2px var(--dp-shadow);
 }
 #patientEnergyPanel #calcTab .patient-inputs{
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:6px;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
 }
 #patientEnergyPanel #calcTab .patient-inputs>div{
   min-width:0;
-  padding:7px;
-  border:1px solid var(--dp-border,var(--dp-border));
-  border-radius:8px;
-  background:var(--dp-bg,var(--dp-surface-2));
+  padding:0;
+  border:0;
+  background:transparent;
 }
 #patientEnergyPanel #calcTab .patient-inputs label,
 #patientEnergyPanel #calcTab .activity-row label{
   display:block;
-  margin:0 0 3px;
-  color:var(--dp-muted,var(--dp-text-2));
-  font-size:9px;
+  margin:0 0 4px;
+  color:var(--dp-muted);
+  font-size:10px;
   font-weight:800;
 }
 #patientEnergyPanel #calcTab .patient-inputs input,
 #patientEnergyPanel #calcTab .patient-inputs select,
-#patientEnergyPanel #calcTab .activity-row select{
+#patientEnergyPanel #calcTab .activity-row select,
+#patientEnergyPanel #calcTab .target-adjustment input{
   box-sizing:border-box;
   width:100%;
   min-width:0;
-  height:35px;
-  padding:0 8px;
-  border:1px solid var(--dp-border,var(--dp-input-border));
-  border-radius:7px;
-  background:var(--dp-surface,var(--dp-surface));
-  color:var(--dp-text,var(--dp-text));
+  height:38px;
+  padding:0 9px;
+  border:1px solid var(--dp-input-border,var(--dp-border));
+  border-radius:8px;
+  background:var(--dp-surface);
+  color:var(--dp-text);
   font:700 11px var(--dp-font,Cairo,sans-serif);
 }
 #patientEnergyPanel #calcTab input:focus,
 #patientEnergyPanel #calcTab select:focus{
   outline:none;
   border-color:var(--dp-accent);
-  box-shadow:0 0 0 2px rgba(64,137,103,.10);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--dp-accent) 15%,transparent);
 }
 #patientEnergyPanel #calcTab .activity-row{
   display:grid;
-  grid-template-columns:minmax(85px,.65fr) minmax(0,1.5fr) auto;
-  align-items:center;
-  gap:7px;
-  margin-top:8px;
-  padding:8px;
-  border:1px solid var(--dp-border,var(--dp-border));
-  border-radius:8px;
-  background:var(--dp-bg,var(--dp-surface-2));
-}
-#patientEnergyPanel #calcTab .activity-row label{margin:0}
-#patientEnergyPanel #calcTab .activity-row button{
-  min-height:35px;
-  padding:0 10px;
+  grid-template-columns:minmax(0,1fr) minmax(180px,1.2fr) auto;
+  align-items:end;
+  gap:9px;
+  margin-top:10px;
+  padding:0;
   border:0;
-  border-radius:7px;
+  border-radius:0;
+  background:transparent;
+}
+#patientEnergyPanel #calcTab .activity-row label{margin:0 0 4px}
+#patientEnergyPanel #calcTab .activity-row button{
+  min-height:38px;
+  padding:0 16px;
+  border:0;
+  border-radius:8px;
   background:var(--dp-primary);
   color:var(--dp-on-primary);
-  font:800 10px var(--dp-font,Cairo,sans-serif);
+  font:800 11px var(--dp-font,Cairo,sans-serif);
   white-space:nowrap;
 }
 #patientEnergyPanel #calcTab .activity-row button:hover{background:var(--dp-primary-hover)}
 #patientEnergyPanel #calcTab .energy-results{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:6px;
-  margin-top:8px;
+  gap:8px;
+  margin-top:12px;
 }
 #patientEnergyPanel #calcTab .energy-results>div{
   display:flex;
   min-width:0;
+  min-height:64px;
   flex-direction:column;
   justify-content:center;
-  gap:3px;
-  padding:8px;
-  border:1px solid var(--dp-border,var(--dp-border));
-  border-radius:8px;
-  background:var(--dp-bg,var(--dp-surface-2));
+  gap:4px;
+  padding:9px 11px;
+  border:1px solid var(--dp-border);
+  border-radius:9px;
+  background:var(--dp-surface-2);
 }
 #patientEnergyPanel #calcTab .energy-results small{
-  color:var(--dp-muted,var(--dp-muted));
-  font-size:8px;
+  color:var(--dp-muted);
+  font-size:9px;
   line-height:1.4;
   font-weight:700;
 }
 #patientEnergyPanel #calcTab .energy-results strong{
   display:flex;
   align-items:baseline;
-  gap:3px;
+  gap:4px;
   flex-wrap:wrap;
-  color:var(--dp-text,var(--dp-text));
-  font-size:14px;
+  color:var(--dp-text);
+  font-size:16px;
   line-height:1.3;
   font-weight:900;
 }
 #patientEnergyPanel #calcTab .energy-results em{
-  color:var(--dp-muted,var(--dp-muted));
+  color:var(--dp-muted);
   font-size:8px;
   font-style:normal;
   font-weight:600;
 }
 #patientEnergyPanel #calcTab .energy-results .primary{
-  border-color:var(--dp-border);
-  background:var(--dp-surface,var(--dp-surface-2));
+  border-color:color-mix(in srgb,var(--dp-primary) 30%,var(--dp-border));
+  background:color-mix(in srgb,var(--dp-primary) 6%,var(--dp-surface));
 }
-#patientEnergyPanel #calcTab .energy-results .primary strong{
-  color:var(--dp-primary);
-  font-size:17px;
-}
+#patientEnergyPanel #calcTab .energy-results .primary strong{color:var(--dp-primary);font-size:19px}
 #patientEnergyPanel #calcTab .result-equation strong{
-  color:var(--dp-text,var(--dp-text-2));
-  font-size:10px;
+  color:var(--dp-text-2);
+  font-size:11px;
   line-height:1.4;
   overflow-wrap:anywhere;
 }
+#patientEnergyPanel #calcTab .macro-workspace{
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--dp-border);
+}
+#patientEnergyPanel #calcTab .macro-workspace .workspace-heading{margin-bottom:10px}
 #patientEnergyPanel #calcTab .target-energy{
   flex:0 0 auto;
-  padding:5px 9px;
-  border:1px solid var(--dp-border);
-  border-radius:8px;
-  background:var(--dp-surface,var(--dp-surface-2));
+  padding:5px 10px;
+  border:1px solid color-mix(in srgb,var(--dp-primary) 25%,var(--dp-border));
+  border-radius:9px;
+  background:color-mix(in srgb,var(--dp-primary) 6%,var(--dp-surface));
   text-align:center;
   white-space:nowrap;
 }
 #patientEnergyPanel #calcTab .target-energy small{
   display:block;
-  color:var(--dp-muted,var(--dp-text-2));
+  color:var(--dp-muted);
   font-size:8px;
   font-weight:800;
 }
 #patientEnergyPanel #calcTab .target-energy strong{
   display:block;
   color:var(--dp-primary);
-  font-size:18px;
+  font-size:19px;
   line-height:1.25;
   font-weight:900;
 }
-#patientEnergyPanel #calcTab .target-energy em{
-  font-size:9px;
-  font-style:normal;
-}
+#patientEnergyPanel #calcTab .target-energy em{font-size:9px;font-style:normal}
 #patientEnergyPanel #calcTab .target-adjustment{
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(90px,120px);
+  grid-template-columns:minmax(0,1fr) minmax(100px,140px);
   align-items:center;
-  gap:8px;
-  padding:8px;
-  border:1px solid var(--dp-border,var(--dp-border));
-  border-radius:8px;
-  background:var(--dp-bg,var(--dp-surface-2));
+  gap:10px;
+  padding:9px 0;
+  border-top:1px solid var(--dp-border);
+  border-bottom:1px solid var(--dp-border);
+  background:transparent;
 }
 #patientEnergyPanel #calcTab .target-adjustment label{
   min-width:0;
-  color:var(--dp-text,var(--dp-text-2));
+  color:var(--dp-text-2);
   font-size:10px;
-  font-weight:900;
+  font-weight:800;
 }
 #patientEnergyPanel #calcTab .target-adjustment label small{
   display:inline;
-  margin:0 3px;
-  color:var(--dp-muted,var(--dp-muted));
+  margin-inline-start:4px;
+  color:var(--dp-muted);
   font-size:8px;
   font-weight:600;
-}
-#patientEnergyPanel #calcTab .target-adjustment input{
-  box-sizing:border-box;
-  width:100%;
-  min-width:0;
-  height:35px;
-  padding:0 8px;
-  border:1px solid var(--dp-border,var(--dp-input-border));
-  border-radius:7px;
-  background:var(--dp-surface,var(--dp-surface));
-  color:var(--dp-text,var(--dp-text));
-  font:800 12px var(--dp-font,Cairo,sans-serif);
 }
 #patientEnergyPanel #calcTab .macro-section-label{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:6px;
-  margin:9px 0 6px;
-  color:var(--dp-text,var(--dp-text));
-  font-size:10px;
+  gap:8px;
+  margin:12px 0 8px;
+  color:var(--dp-text);
+  font-size:11px;
 }
-#patientEnergyPanel #calcTab .macro-section-label span{
-  color:var(--dp-muted,var(--dp-muted));
-  font-size:8px;
-}
+#patientEnergyPanel #calcTab .macro-section-label span{color:var(--dp-muted);font-size:9px}
 #patientEnergyPanel #calcTab .macro-cards{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:6px;
+  gap:8px;
 }
 #patientEnergyPanel #calcTab .macro-item{
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
-  gap:5px 4px;
+  gap:6px 8px;
   min-width:0;
-  padding:7px 5px;
-  border:1px solid var(--dp-border,var(--dp-border));
+  padding:9px 10px;
+  border:1px solid var(--dp-border);
   border-radius:9px;
-  background:var(--dp-bg,var(--dp-surface-2));
+  background:var(--dp-surface-2);
   box-shadow:none;
 }
 #patientEnergyPanel #calcTab .macro-name{
   display:flex;
   grid-column:1/-1;
   align-items:center;
-  justify-content:center;
+  justify-content:flex-start;
   min-width:0;
-  gap:4px;
-  color:var(--dp-text,var(--dp-text));
-  font-size:9px;
+  gap:6px;
+  color:var(--dp-text);
+  font-size:10px;
   font-weight:900;
   white-space:nowrap;
 }
-#patientEnergyPanel #calcTab .macro-label{
-  display:block;
-  min-width:0;
-  max-width:100%;
-  white-space:nowrap;
-  word-break:keep-all;
-  overflow-wrap:normal;
-  line-height:1.3;
-  text-align:center;
-}
-#patientEnergyPanel #calcTab .macro-dot{
-  width:7px;
-  height:7px;
-  flex:0 0 7px;
-  border-radius:50%;
-  background:var(--dp-primary);
-}
-#patientEnergyPanel #calcTab .macro-item.protein{
-  background:color-mix(in srgb,var(--dp-success) 7%,var(--dp-surface));
-  border-color:color-mix(in srgb,var(--dp-success) 28%,var(--dp-border));
-}
+#patientEnergyPanel #calcTab .macro-label{display:block;min-width:0;white-space:nowrap;line-height:1.3}
+#patientEnergyPanel #calcTab .macro-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--dp-primary)}
+#patientEnergyPanel #calcTab .macro-item.protein{background:color-mix(in srgb,var(--dp-success) 5%,var(--dp-surface));border-color:color-mix(in srgb,var(--dp-success) 25%,var(--dp-border))}
 #patientEnergyPanel #calcTab .macro-item.protein .macro-dot{background:var(--dp-success)}
-#patientEnergyPanel #calcTab .macro-item.carbs{
-  background:color-mix(in srgb,var(--dp-info) 7%,var(--dp-surface));
-  border-color:color-mix(in srgb,var(--dp-info) 26%,var(--dp-border));
-}
+#patientEnergyPanel #calcTab .macro-item.carbs{background:color-mix(in srgb,var(--dp-info) 5%,var(--dp-surface));border-color:color-mix(in srgb,var(--dp-info) 25%,var(--dp-border))}
 #patientEnergyPanel #calcTab .macro-item.carbs .macro-dot{background:var(--dp-info)}
-#patientEnergyPanel #calcTab .macro-item.fats{
-  background:color-mix(in srgb,var(--dp-warning) 9%,var(--dp-surface));
-  border-color:color-mix(in srgb,var(--dp-warning) 30%,var(--dp-border));
-}
+#patientEnergyPanel #calcTab .macro-item.fats{background:color-mix(in srgb,var(--dp-warning) 6%,var(--dp-surface));border-color:color-mix(in srgb,var(--dp-warning) 25%,var(--dp-border))}
 #patientEnergyPanel #calcTab .macro-item.fats .macro-dot{background:var(--dp-warning)}
-#patientEnergyPanel #calcTab .macro-percent{
-  display:flex;
-  grid-column:1;
-  align-items:center;
-  justify-content:center;
-  gap:2px;
-  color:var(--dp-muted,var(--dp-muted));
-  font-size:9px;
-  font-weight:800;
-}
+#patientEnergyPanel #calcTab .macro-percent{display:flex;align-items:center;justify-content:flex-start;gap:3px;color:var(--dp-muted);font-size:10px;font-weight:800}
 #patientEnergyPanel #calcTab .macro-percent input{
   box-sizing:border-box;
-  width:39px;
+  width:43px;
   min-width:0;
-  height:31px;
-  padding:0 2px;
-  border:1px solid var(--dp-border,var(--dp-input-border));
+  height:32px;
+  padding:0 3px;
+  border:1px solid var(--dp-input-border,var(--dp-border));
   border-radius:7px;
-  background:var(--dp-surface,var(--dp-surface));
-  color:var(--dp-text,var(--dp-text));
+  background:var(--dp-surface);
+  color:var(--dp-text);
   text-align:center;
   font:900 11px var(--dp-font,Cairo,sans-serif);
 }
@@ -637,104 +587,78 @@ body.support-delete-modal-open{overflow:hidden}
   display:flex;
   grid-column:2;
   align-items:baseline;
-  justify-content:center;
+  justify-content:flex-end;
   gap:3px;
   min-width:0;
   padding:0;
   border:0;
   white-space:nowrap;
 }
-#patientEnergyPanel #calcTab .macro-grams strong{
-  color:var(--dp-text,var(--dp-text));
-  font-size:15px;
-  line-height:1.2;
-  font-weight:900;
-}
-#patientEnergyPanel #calcTab .macro-grams small{
-  color:var(--dp-muted,var(--dp-muted));
-  font-size:7px;
-}
+#patientEnergyPanel #calcTab .macro-grams strong{color:var(--dp-text);font-size:16px;line-height:1.2;font-weight:900}
+#patientEnergyPanel #calcTab .macro-grams small{color:var(--dp-muted);font-size:8px}
 #patientEnergyPanel #calcTab .macro-alert{
-  margin-top:6px;
-  padding:6px;
+  margin-top:8px;
+  padding:7px 9px;
   border:1px solid color-mix(in srgb,var(--dp-danger) 30%,var(--dp-border));
-  border-radius:7px;
+  border-radius:8px;
   text-align:center;
-  font-size:9px;
+  font-size:10px;
   font-weight:800;
 }
 #patientEnergyPanel #calcTab .macro-footer{
   display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  gap:6px;
-  margin-top:9px;
-  padding-top:8px;
-  border-top:1px solid var(--dp-border,var(--dp-border));
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--dp-border);
 }
-#patientEnergyPanel #calcTab .macro-footer>span{
-  color:var(--dp-muted,var(--dp-muted));
-  font-size:8px;
-}
+#patientEnergyPanel #calcTab .macro-footer>span{color:var(--dp-muted);font-size:9px}
 #patientEnergyPanel #calcTab .macro-footer button{
   display:flex;
-  min-height:37px;
+  min-height:38px;
+  flex:0 0 auto;
   align-items:center;
   justify-content:center;
   gap:7px;
-  width:100%;
-  padding:0 10px;
+  padding:0 14px;
   border:0;
   border-radius:8px;
   background:var(--dp-primary);
-  color:var(--dp-surface);
+  color:var(--dp-on-primary);
   font:900 10px var(--dp-font,Cairo,sans-serif);
 }
-#patientEnergyPanel #calcTab .macro-footer button:disabled{
-  opacity:.55;
-  cursor:not-allowed;
-}
+#patientEnergyPanel #calcTab .macro-footer button:disabled{opacity:.55;cursor:not-allowed}
 #patientEnergyPanel #calcTab .macro-footer button:hover:not(:disabled){background:var(--dp-primary-hover)}
-#patientEnergyPanel #calcTab button:focus-visible{
-  outline:2px solid var(--dp-accent);
-  outline-offset:2px;
+#patientEnergyPanel #calcTab button:focus-visible{outline:2px solid var(--dp-accent);outline-offset:2px}
+@media(max-width:760px){
+  #patientEnergyPanel .embedded-calculator{padding:10px}
+  #patientEnergyPanel #calcTab .patient-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+  #patientEnergyPanel #calcTab .activity-row{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
+  #patientEnergyPanel #calcTab .activity-row label{grid-column:1/-1}
+  #patientEnergyPanel #calcTab .activity-row button{grid-column:1/-1;width:100%}
+  #patientEnergyPanel #calcTab .macro-footer{align-items:stretch;flex-direction:column}
+  #patientEnergyPanel #calcTab .macro-footer button{width:100%}
 }
-@media(max-width:700px){
-  #patientEnergyPanel .embedded-calculator{padding:6px}
-  #patientEnergyPanel #calcTab{grid-template-columns:minmax(0,1fr);gap:8px}
-  #patientEnergyPanel #calcTab .energy-workspace,
-  #patientEnergyPanel #calcTab .macro-workspace{height:auto;padding:10px}
-  #patientEnergyPanel #calcTab .workspace-heading{gap:7px;margin-bottom:7px}
+@media(max-width:390px){
+  #patientEnergyPanel #calcTab .workspace-heading{align-items:flex-start}
   #patientEnergyPanel #calcTab .workspace-heading h3{font-size:12px}
   #patientEnergyPanel #calcTab .equation-switch button{padding-inline:7px;font-size:8px}
-  #patientEnergyPanel #calcTab .activity-row{
-    grid-template-columns:minmax(75px,.65fr) minmax(0,1.5fr) auto;
-    gap:5px;
-    padding:7px;
-  }
-  #patientEnergyPanel #calcTab .activity-row button{padding-inline:8px;font-size:9px}
   #patientEnergyPanel #calcTab .energy-results{gap:5px}
-  #patientEnergyPanel #calcTab .energy-results>div{padding:7px}
-  #patientEnergyPanel #calcTab .macro-item{padding:7px 4px;gap:5px 2px}
-  #patientEnergyPanel #calcTab .macro-name{font-size:8.5px}
-  #patientEnergyPanel #calcTab .macro-percent input{width:35px;height:29px}
+  #patientEnergyPanel #calcTab .energy-results>div{min-height:58px;padding:7px}
+  #patientEnergyPanel #calcTab .energy-results small{font-size:8px}
+  #patientEnergyPanel #calcTab .energy-results strong{font-size:14px}
+  #patientEnergyPanel #calcTab .energy-results .primary strong{font-size:16px}
+  #patientEnergyPanel #calcTab .macro-cards{gap:5px}
+  #patientEnergyPanel #calcTab .macro-item{padding:8px 6px;gap:5px}
+  #patientEnergyPanel #calcTab .macro-name{font-size:9px}
+  #patientEnergyPanel #calcTab .macro-percent input{width:36px;height:30px}
   #patientEnergyPanel #calcTab .macro-grams strong{font-size:14px}
 }
-@media(max-width:380px){
-  #patientEnergyPanel #calcTab .workspace-heading{align-items:flex-start;flex-direction:column}
-  #patientEnergyPanel #calcTab .equation-switch{width:100%}
-  #patientEnergyPanel #calcTab .equation-switch button{flex:1}
-  #patientEnergyPanel #calcTab .activity-row{
-    grid-template-columns:minmax(0,1fr) auto;
-  }
-  #patientEnergyPanel #calcTab .activity-row label{grid-column:1/-1}
-  #patientEnergyPanel #calcTab .activity-row select{grid-column:1}
-  #patientEnergyPanel #calcTab .activity-row button{grid-column:2}
-  #patientEnergyPanel #calcTab .macro-name{font-size:8px}
-  #patientEnergyPanel #calcTab .macro-label{line-height:1.25}
-  #patientEnergyPanel #calcTab .macro-percent input{width:33px}
-  #patientEnergyPanel #calcTab .macro-grams{gap:2px}
-  #patientEnergyPanel #calcTab .macro-grams strong{font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+  #patientEnergyPanel #calcTab button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
 }
 
 /* Patient measurement summary: three compact cards above the history table. */
