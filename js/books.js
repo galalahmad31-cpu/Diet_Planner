@@ -4,7 +4,7 @@
   const sb = access?.supabaseClient;
   const $ = (id) => document.getElementById(id);
   const PAGE_SIZE = 20;
-  const state = { books: [], settings: null, user: null, activeBook: null, offset: 0, hasMore: false, loading: false, searchTimer: null, detailId: null };
+  const state = { books: [], settings: null, user: null, activeBook: null, appliedCoupon: null, offset: 0, hasMore: false, loading: false, searchTimer: null, detailId: null };
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[ch]));
   const money = value => Number(value || 0).toLocaleString("ar-EG",{maximumFractionDigits:2}) + " جنيه";
   const coverUrl = path => path ? sb.storage.from("book-covers").getPublicUrl(path).data.publicUrl : "";
@@ -36,6 +36,7 @@
     window.location.assign(destination.toString());
   }
   function renderBookDetails(book) {
+    if (state.activeBook?.id !== book.id) state.appliedCoupon = null;
     state.activeBook = book;
     const root = $("bookDetailPage");
     if (!root) return;
@@ -87,20 +88,29 @@
     renderPaymentForm(book, data?.status === "rejected");
   }
   function renderPaymentForm(book, rejected) {
-    const settings = state.settings || {};
-    const area = $("bookAccessArea");
-    if (!settings.payment_method || !settings.payment_details) {
-      area.innerHTML = '<div class="book-status">الشراء غير متاح مؤقتًا حتى تضيف الإدارة بيانات التحويل.</div>';
-      return;
-    }
-    area.innerHTML = '<div class="book-payment-panel"><h4><i class="fa-solid fa-money-bill-transfer"></i> بيانات التحويل</h4>' +
-      '<p><strong>' + esc(settings.payment_method || "طريقة التحويل") + '</strong></p><p>' + esc(settings.payment_details || "لم تُضف الإدارة بيانات التحويل بعد.") + '</p>' +
-      (settings.payment_instructions ? '<p>' + esc(settings.payment_instructions) + '</p>' : '') +
-      '<label for="bookPaymentProof">صورة إيصال التحويل</label><input id="bookPaymentProof" type="file" accept="image/jpeg,image/png,image/webp" required>' +
-      '<button class="book-primary-action" type="button" data-book-submit><i class="fa-solid fa-paper-plane"></i> ' + (rejected ? "إعادة إرسال الإيصال" : "إرسال طلب تأكيد الدفع") + '</button>' +
-      '<p class="book-secondary-note">بعد مراجعة الإيصال وتأكيد التحويل، سيظهر رابط الكتاب في هذه الصفحة.</p></div>';
+    const settings=state.settings||{},area=$("bookAccessArea"),coupon=state.appliedCoupon;
+    if(!settings.payment_method||!settings.payment_details){area.innerHTML='<div class="book-status">الشراء غير متاح مؤقتًا حتى تضيف الإدارة بيانات التحويل.</div>';return;}
+    area.innerHTML='<div class="book-payment-panel"><div class="book-coupon-panel"><label for="bookCouponCode">كود الخصم</label><div class="book-coupon-entry"><input id="bookCouponCode" type="text" maxlength="40" autocomplete="off" placeholder="أدخل كود الخصم" value="'+esc(coupon?.code||'')+'"><button type="button" data-book-coupon-apply>تطبيق</button></div>'+
+      (coupon?'<div class="book-coupon-summary"><span>السعر قبل الخصم: <s>'+esc(money(coupon.original_amount))+'</s></span><span>قيمة الخصم: '+esc(money(coupon.discount_amount))+'</span><strong>المطلوب تحويله: '+esc(money(coupon.final_amount))+'</strong></div>':'')+
+      '<p class="book-secondary-note" id="bookCouponMessage" role="status">'+(coupon?'تم تطبيق الكوبون. أرسل إيصال التحويل بالمبلغ النهائي.':'يمكنك إدخال كود الخصم قبل إرسال إيصال التحويل.')+'</p></div>'+
+      '<h4><i class="fa-solid fa-money-bill-transfer"></i> بيانات التحويل</h4><p><strong>'+esc(settings.payment_method)+'</strong></p><p>'+esc(settings.payment_details)+'</p>'+
+      (settings.payment_instructions?'<p>'+esc(settings.payment_instructions)+'</p>':'')+
+      '<div class="book-payment-amount">المبلغ المطلوب تحويله: <strong>'+esc(money(coupon?.final_amount??book.price))+'</strong></div>'+
+      '<label for="bookPaymentProof">صورة إيصال التحويل</label><input id="bookPaymentProof" type="file" accept="image/jpeg,image/png,image/webp" required>'+
+      '<button class="book-primary-action" type="button" data-book-submit><i class="fa-solid fa-paper-plane"></i> '+(rejected?'إعادة إرسال الإيصال':'إرسال طلب تأكيد الدفع')+'</button>'+
+      '<p class="book-secondary-note">لن يتاح الكتاب إلا بعد مراجعة الإيصال واعتماد الدفع من الإدارة.</p></div>';
+  }
+  async function applyBookCoupon(book,button){
+    const code=$("bookCouponCode")?.value?.trim(),message=$("bookCouponMessage");
+    if(!code){if(message)message.textContent="أدخل كود الخصم أولًا.";return;}
+    button.disabled=true;button.textContent="جارٍ التحقق...";
+    try{const {data,error}=await sb.rpc("preview_book_coupon",{p_book_id:book.id,p_code:code});if(error)throw error;if(!data||!data.final_amount)throw new Error("تعذر التحقق من الكوبون.");state.appliedCoupon=data;renderPaymentForm(book,false);}
+    catch(error){console.error("Book coupon validation failed:",error);if(message)message.textContent=({coupon_invalid_or_expired:"الكود غير صحيح أو انتهت صلاحيته.",coupon_not_applicable_to_book:"هذا الكوبون غير مخصص لهذا الكتاب.",coupon_usage_limit_reached:"اكتمل الحد الأقصى لاستخدام هذا الكوبون.",coupon_already_submitted:"تم إرسال طلب بهذا الكوبون بالفعل."})[error.message]||error.message||"تعذر التحقق من الكوبون.";button.disabled=false;button.textContent="تطبيق";}
   }
   async function submitPayment(book, button) {
+    if (state.appliedCoupon && $("bookCouponCode")?.value?.trim().toUpperCase() !== state.appliedCoupon.code) {
+      alert("غيّرت كود الخصم. اضغط «تطبيق» للتحقق منه مرة أخرى قبل إرسال الإيصال."); return;
+    }
     const file = $("bookPaymentProof")?.files?.[0];
     if (!file) { alert("اختر صورة إيصال التحويل أولًا."); return; }
     if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
@@ -113,12 +123,8 @@
     try {
       const { error: uploadError } = await sb.storage.from("book-payment-proofs").upload(path,file,{contentType:file.type,upsert:false});
       if (uploadError) throw uploadError;
-      const { error } = await sb.from("book_orders").insert({ user_id:state.user.id,book_id:book.id,amount:book.price,payment_proof_path:path,status:"pending" });
-      if (error) {
-        await sb.storage.from("book-payment-proofs").remove([path]);
-        if (error.code === "23505") throw new Error("لديك طلب شراء قائم لهذا الكتاب بالفعل.");
-        throw error;
-      }
+      const orderResult=state.appliedCoupon?await sb.rpc("submit_book_coupon_order",{p_book_id:book.id,p_code:state.appliedCoupon.code,p_payment_proof_path:path}):await sb.from("book_orders").insert({user_id:state.user.id,book_id:book.id,amount:book.price,payment_proof_path:path,status:"pending"});
+      if(orderResult.error){await sb.storage.from("book-payment-proofs").remove([path]);if(orderResult.error.code==="23505")throw new Error("لديك طلب شراء قائم لهذا الكتاب بالفعل.");throw orderResult.error;}
       renderBookDetails(book);
       const area = $("bookAccessArea");
       area.innerHTML = '<div class="book-status pending"><i class="fa-solid fa-clock"></i> تم إرسال طلبك بنجاح، وهو الآن قيد المراجعة. سيظهر رابط الكتاب بعد تأكيد الدفع.</div>';
@@ -260,6 +266,7 @@
       else if (target.hasAttribute("data-book-free") && state.activeBook) deliverBook(state.activeBook, target);
       else if (target.hasAttribute("data-book-delivery") && state.activeBook) deliverBook(state.activeBook, target);
       else if (target.hasAttribute("data-book-submit") && state.activeBook) submitPayment(state.activeBook, target);
+      else if (target.hasAttribute("data-book-coupon-apply") && state.activeBook) applyBookCoupon(state.activeBook, target);
     });
   }
   initialize();

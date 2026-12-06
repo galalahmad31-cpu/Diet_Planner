@@ -2,7 +2,7 @@
  "use strict";
  const access=window.DietPlannerAccess,sb=access?.supabaseClient;
  const $=id=>document.getElementById(id);
- const state={books:[],links:new Map(),orders:[],profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false};
+ const state={books:[],links:new Map(),orders:[],coupons:[],couponUses:[],profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
  const date=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
@@ -114,33 +114,62 @@
    const profile=state.profiles.get(order.user_id)||{};
    const linkReady=state.links.has(order.book_id);
    return '<article class="books-admin-order"><div class="books-admin-order-main"><strong>'+esc(order.books?.title||"كتاب محذوف")+'</strong>'+
-    '<p>المستخدم: '+esc(profile.full_name||"مستخدم")+' · '+esc(profile.email||"")+'</p><p>القيمة: '+esc(money(order.amount))+' · '+esc(date(order.created_at))+'</p>'+
+    '<p>المستخدم: '+esc(profile.full_name||"مستخدم")+' · '+esc(profile.email||"")+'</p>'+(order.coupon_code_snapshot?'<p>الكوبون: '+esc(order.coupon_code_snapshot)+' · الأصل: '+esc(money(order.original_amount))+' · الخصم: '+esc(money(order.discount_amount))+' · النهائي: '+esc(money(order.amount))+'</p>':'<p>القيمة: '+esc(money(order.amount))+'</p>')+'<p>'+esc(date(order.created_at))+'</p>'+
     '<span class="books-admin-status '+esc(order.status)+'">'+esc(statusLabel(order.status))+'</span></div><div class="books-admin-order-actions">'+
     '<button type="button" data-order-proof="'+esc(order.payment_proof_path)+'">عرض الإيصال</button>'+
     (order.status==="pending"?'<button type="button" data-order-approve="'+esc(order.id)+'" '+(!linkReady?'disabled title="أضف رابط تسليم الكتاب أولًا"':'')+'>تأكيد الدفع</button><button type="button" data-order-reject="'+esc(order.id)+'">رفض</button>':'')+
     '</div></article>';
   }).join("");
  }
+ function renderCoupons(){
+  const list=$("bookCouponsList");if(!state.coupons.length){list.hidden=true;setState("bookCouponsState","لا توجد كوبونات حتى الآن.");return}
+  setState("bookCouponsState","",true);list.hidden=false;
+  list.innerHTML=state.coupons.map(c=>'<article class="book-coupon-admin-item"><div><strong>'+esc(c.code)+'</strong><small>'+esc(c.title||"كوبون خصم")+' · '+esc(c.discount_type==="percent"?c.discount_value+"%":c.discount_type==="fixed"?c.discount_value+" ج.م خصم":"سعر نهائي "+c.discount_value+" ج.م")+' · '+(c.max_uses==null?"بلا حد استخدام":"الحد: "+c.max_uses)+'</small><small>'+(c.applies_to_all?"كل الكتب":"كتب محددة")+' · '+(c.is_active?"نشط":"موقوف")+'</small></div><button type="button" data-coupon-toggle="'+esc(c.id)+'" data-active="'+String(c.is_active)+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button></article>').join("");
+ }
+ function renderCouponUses(){
+  const list=$("bookCouponUsesList");if(!state.couponUses.length){list.hidden=true;setState("bookCouponUsesState","لم يُستخدم أي كوبون حتى الآن.");return}
+  setState("bookCouponUsesState","",true);list.hidden=false;
+  const labels={applied_not_submitted:"أدخل الكود ولم يرسل الإيصال",submitted:"أرسل الإيصال — قيد المراجعة",approved:"تم اعتماد الدفع",rejected:"مرفوض — يمكن إعادة الإرسال"};
+  list.innerHTML=state.couponUses.map(u=>{const p=state.profiles.get(u.user_id)||{},os=u.book_orders?.status,status=u.state==="submitted"&&os==="pending"?"أرسل الإيصال — قيد المراجعة":labels[u.state]||u.state;return '<article class="book-coupon-use-item"><div><strong>'+esc(u.code_snapshot)+' · '+esc(u.books?.title||"كتاب")+'</strong><small>'+esc(p.full_name||p.email||"مستخدم")+' · '+esc(date(u.applied_at))+'</small><small>الأصل: '+esc(money(u.original_amount))+' · الخصم: '+esc(money(u.discount_amount))+' · النهائي: '+esc(money(u.final_amount))+'</small></div><span class="book-coupon-use-state">'+esc(status)+'</span></article>'}).join("");
+ }
+ async function createCoupon(event){
+  event.preventDefault();if(state.busy)return;
+  const code=$("bookCouponAdminCode").value.trim().toUpperCase(),title=$("bookCouponAdminTitle").value.trim(),type=$("bookCouponAdminType").value,value=Number($("bookCouponAdminValue").value),all=$("bookCouponAdminAllBooks").checked,selected=[...$("bookCouponAdminBooks").selectedOptions].map(o=>o.value),limitRaw=$("bookCouponAdminLimit").value,start=$("bookCouponAdminStart").value,end=$("bookCouponAdminEnd").value;
+  if(!/^[A-Z0-9_-]{3,40}$/.test(code)){toast("الكود يجب أن يتكون من 3 إلى 40 حرفًا أو رقمًا.");return}
+  if(!Number.isFinite(value)||value<=0||(type==="percent"&&value>100)){toast("قيمة الخصم غير صحيحة.");return}
+  if(!all&&!selected.length){toast("اختر كتابًا واحدًا على الأقل أو فعّل خيار كل الكتب.");return}
+  if(start&&end&&new Date(end)<=new Date(start)){toast("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");return}
+  const max=limitRaw===""?null:Number(limitRaw);if(max!==null&&(!Number.isInteger(max)||max<1)){toast("الحد الأقصى يجب أن يكون عددًا صحيحًا موجبًا.");return}
+  const button=$("bookCouponAdminSave");button.disabled=true;
+  try{const {data,error}=await sb.from("book_coupons").insert({code,title,discount_type:type,discount_value:value,starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max,applies_to_all:all,is_active:true}).select("id").single();if(error)throw error;
+   if(!all){const m=await sb.from("book_coupon_books").insert(selected.map(book_id=>({coupon_id:data.id,book_id})));if(m.error){await sb.from("book_coupons").delete().eq("id",data.id);throw m.error}}
+   $("bookCouponAdminForm").reset();toast("تم إنشاء الكوبون.");state.loaded=false;await loadAll(true);
+  }catch(error){console.error(error);toast(error.message||"تعذر إنشاء الكوبون.")}finally{button.disabled=false}
+ }
+ async function toggleCoupon(id,active){const {error}=await sb.from("book_coupons").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(error.message||"تعذر تحديث الكوبون.");return}state.loaded=false;await loadAll(true)}
  async function loadAll(force=false){
   if(state.busy||state.loaded&&!force)return;
   state.busy=true;$("booksAdminState").hidden=false;$("booksAdminState").textContent="جاري تحميل الكتب...";
   $("booksOrdersState").hidden=false;$("booksOrdersState").textContent="جاري تحميل الطلبات...";
   try{
-   const [books,links,orders,settings]=await Promise.all([
+   const [books,links,orders,settings,coupons,couponUses]=await Promise.all([
     sb.from("books").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
     sb.from("book_delivery_links").select("book_id,delivery_url"),
-    sb.from("book_orders").select("id,user_id,book_id,amount,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false}),
-    sb.from("book_store_settings").select("*").eq("id",true).maybeSingle()
+    sb.from("book_orders").select("id,user_id,book_id,amount,original_amount,discount_amount,coupon_id,coupon_code_snapshot,coupon_use_id,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false}),
+    sb.from("book_store_settings").select("*").eq("id",true).maybeSingle(),
+    sb.from("book_coupons").select("*").order("created_at",{ascending:false}),
+    sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200)
    ]);
-   for(const result of [books,links,orders,settings])if(result.error)throw result.error;
-   state.books=books.data||[];state.links=new Map((links.data||[]).map(item=>[item.book_id,item.delivery_url]));state.orders=orders.data||[];state.settings=settings.data||{};
-   const ids=[...new Set(state.orders.map(order=>order.user_id))];
+   for(const result of [books,links,orders,settings,coupons,couponUses])if(result.error)throw result.error;
+   state.books=books.data||[];state.links=new Map((links.data||[]).map(item=>[item.book_id,item.delivery_url]));state.orders=orders.data||[];state.settings=settings.data||{};state.coupons=coupons.data||[];state.couponUses=couponUses.data||[];
+   $("bookCouponAdminBooks").innerHTML=state.books.filter(b=>!b.is_free).map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join("");$("bookCouponAdminBooks").disabled=$("bookCouponAdminAllBooks").checked;
+   const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id)])];
    state.profiles.clear();
    if(ids.length){const profiles=await sb.from("profiles").select("id,full_name,email").in("id",ids);if(profiles.error)throw profiles.error;(profiles.data||[]).forEach(profile=>state.profiles.set(profile.id,profile))}
    $("booksPaymentMethod").value=state.settings.payment_method||"";
    $("booksPaymentDetails").value=state.settings.payment_details||"";
    $("booksPaymentInstructions").value=state.settings.payment_instructions||"";
-   renderBooks();renderOrders();state.loaded=true;
+   renderBooks();renderOrders();renderCoupons();renderCouponUses();state.loaded=true;
   }catch(error){console.error("Books admin load failed:",error);setState("booksAdminState","تعذر تحميل بيانات الكتب: "+(error.message||"خطأ غير معروف"));setState("booksOrdersState","تعذر تحميل طلبات الشراء.");}
   finally{state.busy=false}
  }
@@ -248,7 +277,7 @@
   const approved=status==="approved";
   const confirmed=await confirmDialog({title:approved?"تأكيد الدفع وإتاحة الكتاب":"تأكيد رفض الطلب",message:approved?"سيتم تسجيل استلام التحويل وإتاحة رابط الكتاب للمستخدم. هل تريد المتابعة؟":"سيتم رفض طلب الشراء ولن يتم إتاحة رابط الكتاب. هل تريد المتابعة؟",confirmText:approved?"تأكيد الدفع":"تأكيد الرفض",danger:!approved});
   if(!confirmed)return;
-  try{const user=await access.getCurrentUser();const {error}=await sb.from("book_orders").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");if(error)throw error;toast(status==="approved"?"تم تأكيد الدفع وإتاحة رابط الكتاب.":"تم رفض الطلب.");state.loaded=false;await loadAll(true)}
+  try{const {error}=await sb.rpc("review_book_order",{p_order_id:id,p_status:status});if(error)throw error;toast(status==="approved"?"تم تأكيد الدفع وإتاحة رابط الكتاب.":"تم رفض الطلب.");state.loaded=false;await loadAll(true)}
   catch(error){console.error(error);toast(error.message||"تعذر تحديث حالة الطلب.")}
  }
  async function openProof(path,button){
@@ -269,6 +298,9 @@
   if(!status.authenticated||!status.isAdmin)return;
   await loadAll(true);
   $("booksNewBtn").addEventListener("click",()=>openForm());
+  $("bookCouponAdminForm").addEventListener("submit",createCoupon);
+  $("bookCouponAdminAllBooks").addEventListener("change",e=>{$("bookCouponAdminBooks").disabled=e.target.checked});
+  $("bookCouponsList").addEventListener("click",e=>{const b=e.target.closest("[data-coupon-toggle]");if(b)toggleCoupon(b.dataset.couponToggle,b.dataset.active==="true")});
   $("booksAdminClose").addEventListener("click",closeForm);$("booksAdminCancel").addEventListener("click",closeForm);
   $("booksAdminModal").addEventListener("click",event=>{if(event.target===$("booksAdminModal"))closeForm()});
   $("booksAdminForm").addEventListener("submit",saveBook);
