@@ -836,18 +836,24 @@ body.support-delete-modal-open{overflow:hidden}
 .patient-finance-details[open] .patient-finance-chevron{transform:rotate(180deg);color:var(--dp-accent)}
 .patient-finance-details[open]>.patient-finance-summary{background:var(--dp-surface-2)}
 .patient-finance-content{padding:14px 2px 4px;border-top:1px solid var(--dp-border);color:var(--dp-text)}
-.patient-finance-fields{display:flex;flex-direction:column;gap:12px}
+.patient-finance-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 .patient-finance-fields[hidden]{display:none!important}
-.patient-finance-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.patient-finance-row>div{min-width:0}
-.patient-finance-fields label{color:var(--dp-text-2)}
+.patient-finance-fields>div{min-width:0}
+.patient-finance-fields label{display:block;margin:0 0 4px;color:var(--dp-text-2);font-size:10px;line-height:1.4}
 .patient-finance-fields input,.patient-finance-fields select{
-  box-sizing:border-box;width:100%;min-width:0;
-  background:var(--dp-input);color:var(--dp-text);border-color:var(--dp-input-border)
+  box-sizing:border-box;width:100%;min-width:0;min-height:38px;height:38px;padding:6px 9px;
+  border:1px solid var(--dp-input-border);border-radius:8px;
+  background:var(--dp-input);color:var(--dp-text);font:600 11px Cairo,sans-serif
 }
 .patient-finance-fields input:disabled,.patient-finance-fields select:disabled{background:var(--dp-surface-2);color:var(--dp-text-2);border-color:var(--dp-border);opacity:1}
-.patient-finance-discounted output{display:flex;align-items:center;min-height:35px;padding:8px 10px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);color:var(--dp-primary);font-size:12px;font-weight:900}
-.patient-finance-readonly output{display:flex;align-items:center;min-height:35px;padding:8px 10px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);color:var(--dp-text-2);font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.patient-finance-discounted output,.patient-finance-readonly output{
+  display:flex;align-items:center;box-sizing:border-box;width:100%;min-width:0;min-height:38px;height:38px;padding:6px 9px;
+  border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);
+  font-size:11px;font-weight:900;font-variant-numeric:tabular-nums
+}
+.patient-finance-discounted output{color:var(--dp-primary)}
+.patient-finance-readonly output{color:var(--dp-text-2)}
+.patient-finance-next-follow-up{grid-column:1/-1}
 .patient-finance-empty{margin-bottom:12px;padding:10px 12px;border:1px dashed var(--dp-border);border-radius:9px;color:var(--dp-text-2);background:var(--dp-surface-2);font-size:10px;font-weight:700}
 .patient-finance-error{margin-top:12px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--dp-danger) 28%,var(--dp-border));border-radius:9px;background:color-mix(in srgb,var(--dp-danger) 10%,var(--dp-surface));color:var(--dp-danger);font-size:11px;font-weight:700}
  .patient-finance-access-note{display:block;margin-top:10px;color:var(--dp-text-2);font-size:9px;font-weight:700}
@@ -861,11 +867,9 @@ body.support-delete-modal-open{overflow:hidden}
   transition:opacity .2s ease,transform .2s ease;
 }
 .patient-finance-success-toast.is-visible{opacity:1;transform:translate(-50%,0)}
-@media(max-width:900px){.patient-finance-row{gap:10px}}
 @media(max-width:520px){
   .patient-finance-content{padding-inline:0}
-  .patient-finance-row{grid-template-columns:1fr}
-  .patient-finance-fields label{min-height:30px;display:flex;align-items:flex-end;line-height:1.35}
+  .patient-finance-fields{gap:9px 10px}
 }
 .patient-finance-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .patient-finance-action{min-height:38px;padding:8px 14px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2);color:var(--dp-text);font-size:11px;font-weight:800}
