@@ -243,3 +243,28 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#178f84;box-sh
  .diet-page-header .quick-access-card{min-height:33px!important;padding:5px 9px!important;border-radius:9px!important;font-size:9px!important;gap:5px!important}
  .diet-page-header .quick-access-card i{font-size:11px!important}
 }
+
+
+/* Diet template metadata: compact paired fields and persistent form actions. */
+#editor .diet-editor-shell{max-width:960px!important;border-radius:18px!important}
+#editor .diet-template-meta{padding:12px 14px;border:1px solid var(--dp-border);border-radius:14px;background:var(--dp-surface)}
+#editor .diet-template-meta-heading{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--dp-text)}
+#editor .diet-template-meta-heading h3{margin:0;font-size:14px;font-weight:900}
+#editor .diet-template-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:end}
+#editor .diet-template-fields>label{display:grid;gap:5px;min-width:0;color:var(--dp-text-2);font-size:11px;font-weight:800}
+#editor .diet-template-fields input,#editor .diet-template-fields select{width:100%;min-width:0;height:40px;min-height:40px;padding:7px 10px!important;border-radius:9px;font:600 12px var(--dp-font)}
+#editor .diet-template-fields textarea{width:100%;min-width:0;min-height:40px;height:40px;resize:vertical;padding:8px 10px!important;border-radius:9px;font:500 12px var(--dp-font);line-height:1.5}
+#editor .diet-template-form-actions{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--dp-border)}
+#editor .diet-template-form-actions button{min-height:36px;padding:7px 16px;border-radius:9px;font:800 11px var(--dp-font);cursor:pointer}
+#editor .diet-editor-cancel{border:1px solid var(--dp-border);background:var(--dp-surface-2);color:var(--dp-text-2)}
+#editor .diet-editor-save{border:1px solid var(--dp-primary);background:var(--dp-primary);color:#fff}
+#editor .diet-template-form-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:420px){
+ #editor .diet-template-meta{padding:10px;border-radius:11px}
+ #editor .diet-template-fields{gap:8px}
+ #editor .diet-template-fields>label{font-size:10px}
+ #editor .diet-template-fields input,#editor .diet-template-fields select,#editor .diet-template-fields textarea{height:38px;min-height:38px;padding:6px 7px!important;font-size:11px}
+ #editor .diet-template-form-actions{margin-top:9px;padding-top:8px}
+}
+@media(max-width:340px){#editor .diet-template-fields{grid-template-columns:minmax(0,1fr)}}
+#editor.is-viewing .diet-template-form-actions{display:none}
