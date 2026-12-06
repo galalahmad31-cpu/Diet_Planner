@@ -193,7 +193,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:1}
   .detail-patient-area{padding:5px 10px 0}
   .detail-top{margin:5px 6px 8px;align-items:center}
   .detail-top h2{font-size:20px}
-  .support-days{margin:7px 10px 0;padding:9px 10px}
+  .support-days{margin:6px 10px 0;padding:8px 9px}
   .days-toolbar{align-items:center;flex-direction:row;gap:8px}
   .days-toolbar h3{font-size:13px}
   .days-add{width:auto;gap:5px}
