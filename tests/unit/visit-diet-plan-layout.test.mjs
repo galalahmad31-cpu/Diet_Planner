@@ -9,29 +9,37 @@ const [editor, styles, profile, html] = await Promise.all([
   readFile(new URL('../../patient-profile.html', import.meta.url), 'utf8')
 ]);
 
-test('diet days use a horizontal selector and render the selected day inline', () => {
+test('diet plan renders one selected day with a compact, semantic day selector', () => {
   assert.match(editor, /className='day-active-content'/);
   assert.match(editor, /class="day-list-open/);
-  assert.doesNotMatch(editor, /day-list-status|day-list-calories|وجبات · .*أصناف/);
   assert.match(editor, /aria-pressed=/);
-  assert.match(editor, /renderActiveDayDetails\(\);/);
   assert.match(editor, /container\.innerHTML=renderDayCard\(day,dayIndex\)/);
-  assert.doesNotMatch(editor, /dayDetailsModal|day-details-modal|day-details-dialog|aria-haspopup="dialog"/);
-  assert.match(styles, /#daysContainer \.day-list\{[\s\S]*?display:flex;[\s\S]*?overflow-x:auto/);
-  assert.match(styles, /#daysContainer \.day-active-content/);
+  assert.doesNotMatch(editor, /day-list-status|day-list-calories|وجبات · .*أصناف/);
+  assert.doesNotMatch(editor, /class="meal-rename-btn"/);
+  assert.match(editor, /class="meal-more-menu"/);
+  assert.match(editor, /class="day-more-menu/);
+  assert.match(editor, /class="day-notes-disclosure/);
 });
 
-test('day selection keeps the existing save/edit lifecycle and refreshes selected status', () => {
-  assert.doesNotMatch(editor, /day-list-status|day-list-calories|وجبات · .*أصناف/);
+test('day edit, save, duplicate, delete and food workflows remain connected', () => {
   assert.match(editor, /function saveDay\(id\)[\s\S]*?saveDayNow\(id\)/);
   assert.match(editor, /save_nutrition_plan_day/);
+  assert.match(editor, /delete_nutrition_plan_day/);
   assert.match(editor, /order\('item_order',\{ascending:true\}\)/);
-  assert.match(editor, /toggleMealNameEditor/);
   assert.match(editor, /function duplicateDay\(id\)/);
   assert.match(editor, /function deleteDay\(id\)/);
+  assert.match(editor, /function openFoodModal\(dayId,mealId\)/);
+  assert.match(editor, /updateMealItemGrams/);
+  assert.match(editor, /updateMealItemNotes/);
   assert.match(editor, /activeDayDetailsId=String\(day\.id\)/);
   assert.match(profile, /window\.dietPlan\.openPlan\(planId, !planId\)/);
-  assert.match(html, /css\/diet-plan\.css\?v=20261207-compact-root-cleanup-v1/);
-  assert.match(profile, /js\/visit-diet-plan\.js\?v=20261207-compact-root-cleanup-v1/);
-  assert.match(profile, /meta\.textContent = planType;/);
+  assert.match(html, /id="daysContainer"/);
+});
+
+test('diet plan styles have a single compact layout definition without appended override layers', () => {
+  assert.equal((styles.match(/Diet-plan editor — single source of layout rules/g)||[]).length, 1);
+  assert.equal((styles.match(/#daysContainer \.day-list\{/g)||[]).length, 1);
+  assert.equal((styles.match(/#daysContainer \.day-meal-heading\{/g)||[]).length, 1);
+  assert.match(styles, /\.dpn-ring\{display:none\}/);
+  assert.match(styles, /\.day-notes-disclosure/);
 });
