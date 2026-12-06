@@ -138,6 +138,7 @@
         root.textContent = "تعذر تحميل سجل التحاليل. تحقق من الاتصال والصلاحيات.";
       }
     };
+    state.refresh = render;
     return state;
   }
   async function init({container,patientId,canAdd=()=>false,canEditRow=()=>false}={}) {
@@ -147,5 +148,9 @@
     state.patientId=patientId; state.canAdd=canAdd; state.canEditRow=canEditRow; state.rows=[];
     await state.load();
   }
-  window.DietPlannerLabResults = Object.freeze({init});
+  function refreshAccess(container) {
+    const state = container ? instances.get(container) : null;
+    state?.refresh?.();
+  }
+  window.DietPlannerLabResults = Object.freeze({init,refreshAccess});
 })();
