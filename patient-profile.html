@@ -17,7 +17,7 @@
   <script src="js/weight-logs-table.js?v=20261122-clean-measurement-headings-v1" defer></script>
   <script src="js/patient-lab-results.js?v=20261206-permission-refresh-v1" defer></script>
   <script src="js/dp-utils.js?v=20261122-central-utils-v1"></script>
-  <script src="js/patient-profile.js?v=20261206-lab-permission-refresh-v1" defer></script>
+  <script src="js/patient-profile.js?v=20261206-clinical-workspace-nav-v1" defer></script>
   
   <script src="js/patient-portal-link.js?v=20261123-code-only-v1" defer></script>
   <script src="js/patient-messages.js?v=20261123-direct-file-messaging-v2" defer></script>
@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="css/diet-plan.css?v=20261206-stacked-meal-layout-v1">
   <link rel="stylesheet" href="css/diet-builder.css?v=20261206-compact-meal-row-fix-v1">
   <link rel="stylesheet" href="css/nutrition-summary.css?v=20261123-central-summary-v2">
-  <link rel="stylesheet" href="css/patient-profile.css?v=20261206-patient-care-compact-grid-v1">
+  <link rel="stylesheet" href="css/patient-profile.css?v=20261206-energy-workspace-v1">
   
   <link rel="stylesheet" href="css/weight-logs-table.css?v=20261124-inline-measurement-actions-v1">
   <link rel="stylesheet" href="css/patient-lab-results.css?v=20261124-clean-lab-spacing-v2">
@@ -61,8 +61,28 @@
         </div>
       </div>
 
+
+
+    </div>
+    <div id="errorState" class="hidden text-center py-8">
+      <div class="text-3xl mb-3">⚠️</div><p id="errorText" class="text-sm font-bold text-red-600"></p>
+      <a href="patient.html" class="inline-block mt-4 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold">العودة لقائمة المرضى</a>
+    </div>
+  </section>
+
+  <section id="modulesSection" class="hidden patient-dashboard patient-module-workspace mt-3">
+    <nav class="patient-module-tabs" role="tablist" aria-label="أقسام ملف المريض">
+      <button type="button" class="patient-module-tab is-active" id="patientDataTab" role="tab" aria-selected="true" aria-controls="patientDataPanel" data-module="patient-data" tabindex="0"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="patient-module-tab-copy"><strong>البيانات</strong></span></button>
+      <button type="button" class="patient-module-tab" id="measurementsTab" role="tab" aria-selected="false" aria-controls="measurementsPanel" data-module="measurements" tabindex="-1"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span class="patient-module-tab-copy"><strong>القياسات</strong></span></button>
+      <button type="button" class="patient-module-tab" id="energyTab" role="tab" aria-selected="false" aria-controls="patientEnergyPanel" data-module="energy" tabindex="-1"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span class="patient-module-tab-copy"><strong>الطاقة</strong></span></button>
+      <button type="button" class="patient-module-tab" id="plansTab" role="tab" aria-selected="false" aria-controls="plansPanel" data-module="plans" tabindex="-1"><i class="fa-solid fa-utensils" aria-hidden="true"></i><span class="patient-module-tab-copy"><strong>الخطة الغذائية</strong></span></button>
+      <button type="button" class="patient-module-tab" id="nutritionSupportTab" role="tab" aria-selected="false" aria-controls="nutritionSupportPanel" data-module="nutrition-support" tabindex="-1"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span class="patient-module-tab-copy"><strong>الدعم الغذائي</strong></span></button>
+      <button type="button" class="patient-module-tab" id="patientCareTab" role="tab" aria-selected="false" aria-controls="patientCarePanel" data-module="patient-care" tabindex="-1"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span class="patient-module-tab-copy"><strong>اشتراك ومتابعة</strong></span></button>
+    </nav>
+
+    <section id="patientDataPanel" class="patient-module-panel patient-data-module-panel" role="tabpanel" aria-labelledby="patientDataTab">
       <div class="patient-data-heading">
-        <details id="patientDataDetails" class="patient-data-details">
+        <details id="patientDataDetails" class="patient-data-details" open>
           <summary class="patient-data-summary">
             <span class="dashboard-icon teal" aria-hidden="true">👤</span>
             <span class="patient-data-title"><strong>البيانات الأساسية</strong><small>عرض أو تعديل بيانات الملف</small></span>
@@ -91,22 +111,7 @@
           </div>
         </details>
       </div>
-
-    </div>
-    <div id="errorState" class="hidden text-center py-8">
-      <div class="text-3xl mb-3">⚠️</div><p id="errorText" class="text-sm font-bold text-red-600"></p>
-      <a href="patient.html" class="inline-block mt-4 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold">العودة لقائمة المرضى</a>
-    </div>
-  </section>
-
-  <section id="modulesSection" class="hidden patient-dashboard patient-module-workspace mt-3">
-    <div class="patient-module-tabs" role="tablist" aria-label="أقسام ملف المريض">
-      <button type="button" class="patient-module-tab is-active" id="measurementsTab" role="tab" aria-selected="true" aria-controls="measurementsPanel" data-module="measurements"><span class="patient-module-tab-copy"><strong>متابعة القياسات والتحاليل</strong></span></button>
-      <button type="button" class="patient-module-tab" id="energyTab" role="tab" aria-selected="false" aria-controls="patientEnergyPanel" data-module="energy"><span class="patient-module-tab-copy"><strong>حساب الطاقة</strong></span></button>
-      <button type="button" class="patient-module-tab" id="plansTab" role="tab" aria-selected="false" aria-controls="plansPanel" data-module="plans"><span class="patient-module-tab-copy"><strong>الخطة الغذائية</strong></span></button>
-      <button type="button" class="patient-module-tab" id="nutritionSupportTab" role="tab" aria-selected="false" aria-controls="nutritionSupportPanel" data-module="nutrition-support"><span class="patient-module-tab-copy"><strong>الدعم الغذائي</strong></span></button>
-      <button type="button" class="patient-module-tab" id="patientCareTab" role="tab" aria-selected="false" aria-controls="patientCarePanel" data-module="patient-care"><span class="patient-module-tab-copy"><strong>اشتراك ومتابعة المريض</strong></span></button>
-    </div>
+    </section>
 
     <section id="patientCarePanel" class="patient-module-panel patient-care-module-panel" role="tabpanel" aria-labelledby="patientCareTab" hidden>
       <div class="patient-care-content">

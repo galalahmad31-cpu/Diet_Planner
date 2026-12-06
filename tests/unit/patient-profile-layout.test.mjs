@@ -11,9 +11,11 @@ const [html, css, linkCss, js] = await Promise.all([
 
 test('patient profile opens the first real workspace after its patient record loads', () => {
   const reveal = js.indexOf("$('modulesSection')?.classList.remove('hidden');");
-  const activate = js.indexOf("activatePatientModule('measurements');", reveal);
+  const activate = js.indexOf("activatePatientModule('patient-data');", reveal);
   assert.ok(reveal >= 0 && activate > reveal);
   assert.doesNotMatch(js, /activatePatientModule\(null\)/);
+  assert.match(html, /id="patientDataTab"[^>]*data-module="patient-data"/);
+  assert.match(html, /id="patientDataPanel"[^>]*role="tabpanel"/);
   assert.match(html, /id="measurementsPanel"[^>]*role="tabpanel"/);
   assert.match(js, /if \(moduleName === 'measurements'\)\s*\{\s*void loadMeasurements\(\)/);
 });
@@ -29,7 +31,7 @@ test('patient identity and portal link stay compact on narrow screens', () => {
 
 test('patient module navigation remains a compact horizontally scrollable strip', () => {
   assert.match(css, /\.patient-module-tabs\{[\s\S]*?overflow-x:auto/);
-  assert.match(css, /\.patient-module-tab\{[\s\S]*?min-height:42px/);
+  assert.match(css, /\.patient-module-tab\{[\s\S]*?min-height:36px/);
   assert.match(css, /@media\(max-width:680px\)[\s\S]*?\.patient-module-tab\{[^}]*min-height:34px/);
 });
 
@@ -107,5 +109,5 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
-  assert.ok(html.includes('css/patient-profile.css?v=20261206-patient-care-compact-grid-v1'));
+  assert.ok(html.includes('css/patient-profile.css?v=20261206-energy-workspace-v1'));
 });

@@ -225,7 +225,7 @@
     $('errorState')?.classList.add('hidden');
     $('patientContent')?.classList.remove('hidden');
     $('modulesSection')?.classList.remove('hidden');
-    activatePatientModule('measurements');
+    activatePatientModule('patient-data');
 
     updateWriteControls();
     await loadNutritionPlans();
@@ -1305,6 +1305,7 @@
 
   function activatePatientModule(moduleName) {
     const modules = {
+      'patient-data': { tab: 'patientDataTab', panel: 'patientDataPanel' },
       measurements: { tab: 'measurementsTab', panel: 'measurementsPanel' },
       energy: { tab: 'energyTab', panel: 'patientEnergyPanel' },
       plans: { tab: 'plansTab', panel: 'plansPanel' },
