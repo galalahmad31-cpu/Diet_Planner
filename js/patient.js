@@ -267,7 +267,9 @@
         String(patient.name || '').toLocaleLowerCase('ar-EG').includes(query) ||
         String(patient.diagnosis || '').toLocaleLowerCase('ar-EG').includes(query);
       const matchesStatus = state.statusFilter === 'all' ||
-        getPatientSubscriptionStatus(patient) === state.statusFilter;
+        (state.statusFilter === 'linked'
+          ? patient.isLinked
+          : getPatientSubscriptionStatus(patient) === state.statusFilter);
       return matchesQuery && matchesStatus;
     });
 
@@ -306,23 +308,26 @@
             </button>`;
 
       return `
-        <article class="patient-row" ${patient.isArchived ? '' : `role="link" tabindex="0" data-action="open-patient" data-patient-id="${escapeHtml(patient.id)}"`}
-          aria-label="${patient.isArchived ? 'ملف مؤرشف' : 'فتح ملف المريض'} ${escapeHtml(patient.name || 'بدون اسم')}">
-          <div class="patient-row-main">
-            <h3 class="patient-name">${escapeHtml(patient.name || 'بدون اسم')}</h3>
-            <div class="patient-row-meta">
-              <span class="patient-diagnosis" title="التشخيص">${diagnosis}</span>
-              ${patient.isArchived ? '<span class="patient-follow-up">ملف مؤرشف</span>' : `<span class="patient-follow-up">
-                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                <span>${followUpLabel}: ${escapeHtml(followUp)}</span>
-              </span>`}
-            </div>
-          </div>
+        <article class="patient-row">
+          <button type="button" class="patient-row-open" data-action="open-patient" data-patient-id="${escapeHtml(patient.id)}"
+            aria-label="فتح ملف المريض ${escapeHtml(patient.name || 'بدون اسم')}">
+            <span class="patient-row-main">
+              <strong class="patient-name">${escapeHtml(patient.name || 'بدون اسم')}</strong>
+              <span class="patient-row-meta">
+                <span class="patient-diagnosis" title="التشخيص">${diagnosis}</span>
+                ${patient.isArchived ? '<span class="patient-follow-up">ملف مؤرشف</span>' : `<span class="patient-follow-up">
+                  <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                  <span>${followUpLabel}: ${escapeHtml(followUp)}</span>
+                </span>`}
+              </span>
+            </span>
+            <i class="fa-solid fa-chevron-left patient-row-chevron" aria-hidden="true"></i>
+          </button>
           <div class="patient-row-actions">
             <span class="patient-status patient-status--${status}">${patient.isArchived ? 'مؤرشف' : statusLabels[status]}</span>
             ${actionButton}
           </div>
-        </article>`;
+        </article>`
     }).join('');
   }
 
@@ -475,19 +480,8 @@
     }
   }
 
-  function handleCardKeydown(event) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    if (event.target !== event.currentTarget) return;
-    event.preventDefault();
-    openPatient(event.currentTarget.dataset.patientId);
-  }
-
   function bindEvents() {
     document.addEventListener('click', handleClick);
-    $('patientsList')?.addEventListener('keydown', (event) => {
-      const card = event.target.closest('.patient-row[role="link"]');
-      if (card) handleCardKeydown({ key: event.key, target: event.target, currentTarget: card, preventDefault: () => event.preventDefault() });
-    });
     $('searchInput')?.addEventListener('input', renderPatients);
     $('loadMorePatientsBtn')?.addEventListener('click', () => {
       if (state.hasMorePatients && !state.isLoadingPatients) void loadPatients({ reset: false });
