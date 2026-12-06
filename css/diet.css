@@ -71,6 +71,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#178f84;box-sh
 }
 
 
+/* Preview isolation: render only the read-only preview, close and optional print controls. */
+#editor.is-viewing .diet-editor-shell>.flex.items-center button:not(#cancelEditor):not(#printDietPreview){display:none!important}
+#editor.is-viewing .diet-preview-source-hidden{display:none!important}
+#editor.is-viewing .diet-preview-host{display:block!important}
+
 /* Read-only template preview: one focused presentation surface and explicit close action. */
 #editor.is-viewing{align-items:flex-start!important;padding:clamp(8px,2vw,22px)!important}
 #editor.is-viewing>div{width:min(100%,1050px)!important;max-width:1050px!important;margin:0 auto!important;overflow:hidden;background:var(--dp-bg,#f7fafb)!important;border:1px solid var(--dp-border,#dce7e5);border-radius:18px!important;box-shadow:0 20px 60px rgba(10,35,42,.2)!important}
