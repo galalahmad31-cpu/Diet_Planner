@@ -88,17 +88,44 @@
     renderPaymentForm(book, data?.status === "rejected");
   }
   function renderPaymentForm(book, rejected) {
-    const settings=state.settings||{},area=$("bookAccessArea"),coupon=state.appliedCoupon;
-    if(!settings.payment_method||!settings.payment_details){area.innerHTML='<div class="book-status">الشراء غير متاح مؤقتًا حتى تضيف الإدارة بيانات التحويل.</div>';return;}
-    area.innerHTML='<div class="book-payment-panel"><div class="book-coupon-panel"><label for="bookCouponCode">كود الخصم</label><div class="book-coupon-entry"><input id="bookCouponCode" type="text" maxlength="40" autocomplete="off" placeholder="أدخل كود الخصم" value="'+esc(coupon?.code||'')+'"><button type="button" data-book-coupon-apply>تطبيق</button></div>'+
-      (coupon?'<div class="book-coupon-summary"><span>السعر قبل الخصم: <s>'+esc(money(coupon.original_amount))+'</s></span><span>قيمة الخصم: '+esc(money(coupon.discount_amount))+'</span><strong>المطلوب تحويله: '+esc(money(coupon.final_amount))+'</strong></div>':'')+
-      '<p class="book-secondary-note" id="bookCouponMessage" role="status">'+(coupon?'تم تطبيق الكوبون. أرسل إيصال التحويل بالمبلغ النهائي.':'يمكنك إدخال كود الخصم قبل إرسال إيصال التحويل.')+'</p></div>'+
-      '<h4><i class="fa-solid fa-money-bill-transfer"></i> بيانات التحويل</h4><p><strong>'+esc(settings.payment_method)+'</strong></p><p>'+esc(settings.payment_details)+'</p>'+
-      (settings.payment_instructions?'<p>'+esc(settings.payment_instructions)+'</p>':'')+
-      '<div class="book-payment-amount">المبلغ المطلوب تحويله: <strong>'+esc(money(coupon?.final_amount??book.price))+'</strong></div>'+
-      '<label for="bookPaymentProof">صورة إيصال التحويل</label><input id="bookPaymentProof" type="file" accept="image/jpeg,image/png,image/webp" required>'+
-      '<button class="book-primary-action" type="button" data-book-submit><i class="fa-solid fa-paper-plane"></i> '+(rejected?'إعادة إرسال الإيصال':'إرسال طلب تأكيد الدفع')+'</button>'+
-      '<p class="book-secondary-note">لن يتاح الكتاب إلا بعد مراجعة الإيصال واعتماد الدفع من الإدارة.</p></div>';
+    const settings = state.settings || {};
+    const area = $("bookAccessArea");
+    const coupon = state.appliedCoupon;
+    if (!settings.payment_method || !settings.payment_details) {
+      area.innerHTML = '<div class="book-status">الشراء غير متاح مؤقتًا حتى تضيف الإدارة بيانات التحويل.</div>';
+      return;
+    }
+
+    area.innerHTML =
+      '<section class="book-payment-panel" aria-label="إتمام شراء الكتاب">' +
+        '<div class="book-coupon-panel">' +
+          '<div class="book-field-heading"><label for="bookCouponCode">كود الخصم</label><span>اختياري</span></div>' +
+          '<div class="book-coupon-entry">' +
+            '<input id="bookCouponCode" type="text" maxlength="40" autocomplete="off" spellcheck="false" dir="ltr" placeholder="أدخل الكود" value="' + esc(coupon?.code || '') + '">' +
+            '<button type="button" data-book-coupon-apply>تطبيق</button>' +
+          '</div>' +
+          (coupon
+            ? '<div class="book-coupon-summary"><span>السعر الأصلي: <s>' + esc(money(coupon.original_amount)) + '</s></span><span>الخصم: <strong>' + esc(money(coupon.discount_amount)) + '</strong></span></div>'
+            : '') +
+          '<p class="book-secondary-note" id="bookCouponMessage" role="status" aria-live="polite">' +
+            (coupon ? 'تم تطبيق الكوبون. حوّل المبلغ النهائي الموضح أدناه.' : 'أدخل الكود واضغط تطبيق للتحقق من الخصم.') +
+          '</p>' +
+        '</div>' +
+        '<section class="book-transfer-block" aria-label="بيانات التحويل">' +
+          '<h4>بيانات التحويل</h4>' +
+          '<div class="book-transfer-details"><strong>' + esc(settings.payment_method) + '</strong><span>' + esc(settings.payment_details) + '</span></div>' +
+          (settings.payment_instructions ? '<p class="book-transfer-instructions">' + esc(settings.payment_instructions) + '</p>' : '') +
+          '<div class="book-payment-amount"><span>المبلغ المطلوب تحويله</span><strong>' + esc(money(coupon?.final_amount ?? book.price)) + '</strong></div>' +
+        '</section>' +
+        '<div class="book-proof-block">' +
+          '<label for="bookPaymentProof">صورة إيصال التحويل</label>' +
+          '<input id="bookPaymentProof" type="file" accept="image/jpeg,image/png,image/webp" required aria-required="true">' +
+        '</div>' +
+        '<button class="book-primary-action" type="button" data-book-submit><i class="fa-solid fa-paper-plane"></i> ' +
+          (rejected ? 'إعادة إرسال الإيصال' : 'تأكيد طلب الدفع') +
+        '</button>' +
+        '<p class="book-secondary-note book-payment-note">يُتاح الكتاب بعد مراجعة الإيصال واعتماد الدفع من الإدارة.</p>' +
+      '</section>';
   }
   async function applyBookCoupon(book,button){
     const code=$("bookCouponCode")?.value?.trim(),message=$("bookCouponMessage");
