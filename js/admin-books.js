@@ -114,7 +114,7 @@
    const profile=state.profiles.get(order.user_id)||{};
    const linkReady=state.links.has(order.book_id);
    return '<article class="books-admin-order"><div class="books-admin-order-main"><strong>'+esc(order.books?.title||"كتاب محذوف")+'</strong>'+
-    '<p>المستخدم: '+esc(profile.full_name||"مستخدم")+' · '+esc(profile.email||"")+'</p><p>القيمة: '+esc(money(order.amount))+' · '+esc(date(order.created_at))+'</p>'+
+    '<p>المستخدم: '+esc(profile.full_name||"مستخدم")+' · '+esc(profile.email||"")+'</p>'+(order.coupon_code_snapshot?'<p>الكوبون: '+esc(order.coupon_code_snapshot)+' · الأصل: '+esc(money(order.original_amount))+' · الخصم: '+esc(money(order.discount_amount))+' · النهائي: '+esc(money(order.amount))+'</p>':'<p>القيمة: '+esc(money(order.amount))+'</p>')+'<p>'+esc(date(order.created_at))+'</p>'+
     '<span class="books-admin-status '+esc(order.status)+'">'+esc(statusLabel(order.status))+'</span></div><div class="books-admin-order-actions">'+
     '<button type="button" data-order-proof="'+esc(order.payment_proof_path)+'">عرض الإيصال</button>'+
     (order.status==="pending"?'<button type="button" data-order-approve="'+esc(order.id)+'" '+(!linkReady?'disabled title="أضف رابط تسليم الكتاب أولًا"':'')+'>تأكيد الدفع</button><button type="button" data-order-reject="'+esc(order.id)+'">رفض</button>':'')+
