@@ -83,3 +83,12 @@ test('patient directory assets use a single refreshed version for the redesigned
   assert.match(html, /js\/patient\.js\?v=20261206-inline-filter-v2/);
   assert.match(html, /css\/patient\.css\?v=20261206-inline-filter-v2/);
 });
+
+
+test('lab results refresh their controls when professional permissions finish loading', async () => {
+  const lab = await readFile(new URL('../../js/patient-lab-results.js', import.meta.url), 'utf8');
+  assert.match(lab, /state\.refresh = render/);
+  assert.match(lab, /function refreshAccess\(container\)[\s\S]*?state\?\.refresh\?\.\(\)/);
+  assert.match(lab, /Object\.freeze\(\{init,refreshAccess\}\)/);
+  assert.match(js, /function updateWriteControls\(\)[\s\S]*?DietPlannerLabResults\?\.refreshAccess\?\.\(\$\('patientLabResults'\)\)/);
+});
