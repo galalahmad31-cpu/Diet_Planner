@@ -56,9 +56,9 @@ test('read-only preview starts at the top and always renders template identity',
 
 
 test('read-only preview stays above the fixed app header, centered, and exposes its close action', () => {
-  assert.match(css, /#editor\\.is-viewing\\{[\\s\\S]*?z-index:10050!important/);
-  assert.match(css, /#editor\\.is-viewing\\{[\\s\\S]*?align-items:center!important/);
-  assert.match(css, /#editor\\.is-viewing>\\.diet-editor-shell\\{[\\s\\S]*?max-height:calc\\(100dvh/);
-  assert.match(css, /#editor\\.is-viewing #cancelEditor\\{[\\s\\S]*?visibility:visible!important/);
-  assert.match(css, /#editor\\.is-viewing>\\.diet-editor-shell>\\.p-3,[\\s\\S]*?overflow-y:auto!important/);
+  assert.match(css, /#editor\.is-viewing\{[\s\S]*?z-index:10050!important/);
+  assert.match(css, /#editor\.is-viewing\{[\s\S]*?align-items:center!important/);
+  assert.match(css, /#editor\.is-viewing>\.diet-editor-shell\{[\s\S]*?max-height:calc\(100dvh/);
+  assert.match(css, /#editor\.is-viewing #cancelEditor\{[\s\S]*?visibility:visible!important/);
+  assert.match(css, /#editor\.is-viewing>\.diet-editor-shell>\.p-3,[\s\S]*?overflow-y:auto!important/);
 });
