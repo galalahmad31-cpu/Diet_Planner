@@ -107,4 +107,5 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
+  assert.match(html, /css\/patient-profile\.css\\?v=20261206-patient-care-compact-grid-v1/);
 });
