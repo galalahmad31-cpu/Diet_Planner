@@ -158,7 +158,7 @@
     sb.from("book_orders").select("id,user_id,book_id,amount,original_amount,discount_amount,coupon_id,coupon_code_snapshot,coupon_use_id,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false}),
     sb.from("book_store_settings").select("*").eq("id",true).maybeSingle(),
     sb.from("book_coupons").select("*").order("created_at",{ascending:false}),
-    sb.from("book_coupon_uses").select("*,books(title),book_orders(status)").order("applied_at",{ascending:false}).limit(200)
+    sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200)
    ]);
    for(const result of [books,links,orders,settings,coupons,couponUses])if(result.error)throw result.error;
    state.books=books.data||[];state.links=new Map((links.data||[]).map(item=>[item.book_id,item.delivery_url]));state.orders=orders.data||[];state.settings=settings.data||{};state.coupons=coupons.data||[];state.couponUses=couponUses.data||[];
