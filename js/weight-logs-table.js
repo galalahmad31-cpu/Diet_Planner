@@ -19,16 +19,16 @@
     row.className = "measurement-entry-row";
     row.dataset.measurementEditor = "true";
     if (log?.id) row.dataset.measurementEditorId = String(log.id);
-    row.innerHTML = '<td><input data-field="date" type="date" required aria-label="تاريخ القياس"></td>' +
-      '<td><input data-field="weight" type="number" min="0.1" step="0.1" required aria-label="الوزن بالكيلوجرام"></td>' +
-      '<td><input data-field="bodyFat" type="number" min="0" max="100" step="0.1" aria-label="نسبة الدهون"></td>' +
-      '<td><input data-field="muscle" type="number" min="0" max="100" step="0.1" aria-label="نسبة العضلات"></td>' +
-      '<td><input data-field="water" type="number" min="0" max="100" step="0.1" aria-label="نسبة الماء"></td>' +
-      '<td><input data-field="waist" type="number" min="0.1" step="0.1" aria-label="محيط الوسط"></td>' +
-      '<td><input data-field="hip" type="number" min="0.1" step="0.1" aria-label="محيط الأرداف"></td>' +
-      '<td><select data-field="adherence" aria-label="الالتزام الغذائي"><option value="">لم يحدد</option><option value="excellent">ممتاز</option><option value="good">جيد</option><option value="fair">متوسط</option><option value="poor">ضعيف</option></select></td>' +
-      '<td><textarea data-field="notes" rows="2" aria-label="ملاحظات المريض"></textarea></td>' +
-      '<td class="measurement-entry-actions"><button type="button" class="measurement-save-button" data-measurement-save>حفظ</button><button type="button" class="measurement-cancel-button" data-measurement-cancel>إلغاء</button></td>';
+    row.innerHTML = '<td data-label="التاريخ"><input data-field="date" type="date" required aria-label="تاريخ القياس"></td>' +
+      '<td data-label="الوزن (كجم)"><input data-field="weight" type="number" min="0.1" step="0.1" required aria-label="الوزن بالكيلوجرام"></td>' +
+      '<td data-label="نسبة الدهون"><input data-field="bodyFat" type="number" min="0" max="100" step="0.1" aria-label="نسبة الدهون"></td>' +
+      '<td data-label="نسبة العضلات"><input data-field="muscle" type="number" min="0" max="100" step="0.1" aria-label="نسبة العضلات"></td>' +
+      '<td data-label="نسبة الماء"><input data-field="water" type="number" min="0" max="100" step="0.1" aria-label="نسبة الماء"></td>' +
+      '<td data-label="محيط الوسط (سم)"><input data-field="waist" type="number" min="0.1" step="0.1" aria-label="محيط الوسط"></td>' +
+      '<td data-label="محيط الأرداف (سم)"><input data-field="hip" type="number" min="0.1" step="0.1" aria-label="محيط الأرداف"></td>' +
+      '<td data-label="الالتزام الغذائي"><select data-field="adherence" aria-label="الالتزام الغذائي"><option value="">لم يحدد</option><option value="excellent">ممتاز</option><option value="good">جيد</option><option value="fair">متوسط</option><option value="poor">ضعيف</option></select></td>' +
+      '<td data-label="ملاحظات المريض"><textarea data-field="notes" rows="2" aria-label="ملاحظات المريض"></textarea></td>' +
+      '<td class="measurement-entry-actions" data-label="إجراء"><button type="button" class="measurement-save-button" data-measurement-save>حفظ</button><button type="button" class="measurement-cancel-button" data-measurement-cancel>إلغاء</button></td>';
     const values = {date:log?.date || localDate,weight:log?.weight ?? "",bodyFat:log?.bodyFat ?? "",muscle:log?.muscle ?? "",water:log?.water ?? "",waist:log?.waist ?? "",hip:log?.hip ?? "",adherence:log?.adherence || "",notes:log?.notes || ""};
     Object.entries(values).forEach(([key,value]) => { const field=row.querySelector('[data-field="'+key+'"]'); if(field) field.value=String(value); });
     return row;
