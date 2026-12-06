@@ -32,12 +32,14 @@ test('template preview is a separate read-only action from editing', () => {
   assert.match(js, /openDiet\(edit\.dataset\.edit,'edit'\)/);
   assert.match(js, /closeButton\.innerHTML=ro\?/);
   assert.match(js, /إغلاق المعاينة/);
-  assert.match(js, /:scope > \.diet-template-meta, :scope > section/);
+  assert.match(js, /diet-preview-source-hidden/);
+  assert.match(js, /Array\.from\(content\.children\)/);
   assert.doesNotMatch(js, /data-open="\$\{d\.id\}"/);
 });
 
 test('preview styling hides editor metadata and keeps a compact close control', () => {
-  assert.match(css, /#editor\.is-viewing \.diet-template-meta,#editor\.is-viewing \.p-4>section\{display:none!important\}/);
+  assert.match(css, /#editor\.is-viewing \.diet-preview-source-hidden\{display:none!important\}/);
+  assert.match(css, /button:not\(#cancelEditor\):not\(#printDietPreview\)\{display:none!important\}/);
   assert.match(css, /#editor\.is-viewing #cancelEditor\{display:inline-grid/);
   assert.match(css, /\.diet-preview-host\{display:block!important;width:100%/);
 });
