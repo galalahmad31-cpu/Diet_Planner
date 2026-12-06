@@ -14,9 +14,9 @@
   <script src="js/dp-confirm.js?v=20261122-simple-confirm-v1" defer></script>
   <script src="js/dp-utils.js?v=20261122-central-utils-v1"></script>
   <script src="js/dp-date.js?v=20261122-central-date-v1"></script>
-  <script src="js/patient.js?v=20261123-active-subscription-only-v2" defer></script>
+  <script src="js/patient.js?v=20261206-compact-directory-v1" defer></script>
 
-  <link rel="stylesheet" href="css/patient.css?v=20261123-patient-archive-v2">
+  <link rel="stylesheet" href="css/patient.css?v=20261206-compact-directory-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
@@ -27,30 +27,30 @@
 <link rel="stylesheet" href="css/app-header.css?v=20261202-topbar-drawer-1100-v1">
 </head>
 
-<body class="min-h-screen">
+<body class="min-h-screen patient-directory-page">
 
 <div data-dp-app-header data-page-title="قائمة المرضى"></div>
 
-<main class="w-full max-w-none mx-0 px-3 sm:px-4 py-4">
+<main class="patient-directory-main">
 
-  <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+  <section class="patient-directory-shell" aria-labelledby="patientDirectoryTitle">
 
-    <div class="p-5 border-b border-slate-100">
+    <div class="patient-directory-header">
       <div class="patient-list-heading">
         <div>
-          <h2 class="font-black text-slate-800 text-xl">ملفات المرضى</h2>
+          <h1 id="patientDirectoryTitle">ملفات المرضى</h1>
         </div>
       </div>
 
       <div class="patient-toolbar" role="group" aria-label="إضافة مريض والبحث">
         <button id="addPatientBtn" type="button" data-action="open-add-patient"
-          class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition shadow-sm">
+          class="patient-add-button">
           + إضافة مريض
         </button>
         <input id="searchInput" type="search"
           placeholder="البحث باسم المريض..."
           aria-label="البحث باسم المريض"
-          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-emerald-500">
+          class="patient-search-input">
       </div>
 
       <div class="patient-record-views" role="group" aria-label="عرض ملفات المرضى">
@@ -82,14 +82,14 @@
       </button>
     </div>
 
-    <div id="statusBox" class="px-5 pt-3"></div>
+    <div id="statusBox" class="patient-status-message"></div>
     <div id="patientsList" class="patient-list" aria-live="polite">
       <div class="loading text-center text-sm text-slate-400 py-10">جاري تحميل المرضى...</div>
     </div>
-    <div id="patientsPagination" class="flex flex-col items-center gap-2 px-4 py-4" style="display:none">
-      <p id="patientsLoadSummary" class="text-xs text-slate-500" aria-live="polite"></p>
+    <div id="patientsPagination" class="patient-pagination" style="display:none">
+      <p id="patientsLoadSummary" class="patient-load-summary" aria-live="polite"></p>
       <button id="loadMorePatientsBtn" type="button"
-        class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold px-6 py-2.5 rounded-xl transition">
+        class="patient-load-more">
         عرض المزيد
       </button>
     </div>
