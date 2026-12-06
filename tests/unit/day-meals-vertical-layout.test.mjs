@@ -5,7 +5,8 @@ import { join } from "node:path";
 
 test("day meals use one shared vertical column inside the inline day workspace", async () => {
   const css = await readFile(join(process.cwd(), "css/diet-plan.css"), "utf8");
-  const selector = ":is(.visit-main-shell .embedded-diet-plan #daysContainer, .visit-main-shell .embedded-diet-plan #daysContainer .day-active-content) .day-meals-list";
+  const js = await readFile(join(process.cwd(), "js/visit-diet-plan.js"), "utf8");
+  const selector = ".visit-main-shell .embedded-diet-plan #daysContainer .day-active-content .day-meals-list";
   const marker = selector + "{";
   const start = css.indexOf(marker);
   assert.notEqual(start, -1, "the shared meal-list selector must exist");
@@ -13,8 +14,9 @@ test("day meals use one shared vertical column inside the inline day workspace",
   const end = css.indexOf("}", start);
   const rule = css.slice(start, end);
   assert.match(rule, /display:grid/);
-  assert.match(rule, /grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(rule, /grid-auto-flow:row!important/);
-  assert.match(css, /#daysContainer \.day-active-content \.day-meal-accordion\{grid-column:1\/-1;width:100%;min-width:0/);
-  assert.doesNotMatch(css, /body \.day-details-content|body \.day-active-content/);
+  assert.match(rule, /grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(rule, /grid-auto-flow:row/);
+  assert.match(css, /\.day-meal-heading\{display:grid/);
+  assert.match(js, /class="meal-rename-btn"/);
+  assert.doesNotMatch(js, /<span class="day-meal-meta">/);
 });

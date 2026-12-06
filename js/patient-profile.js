@@ -531,10 +531,8 @@
 
       const meta = document.createElement('small');
       meta.className = 'followup-day-meta';
-      const planDate = plan.start_date || plan.created_at;
-      const dateLabel = planDate ? new Date(planDate).toLocaleDateString('en-GB') : 'بدون تاريخ';
       const planType = String(plan.plan_name || '').includes('البدائل') ? 'خطة بالبدائل' : 'خطة بالجرامات';
-      meta.textContent = `${planType} · ${dateLabel}`;
+      meta.textContent = planType;
 
       copy.append(title, meta);
       openButton.append(number, copy);
@@ -581,7 +579,7 @@
       ['js/diet-builder.js?v=20261125-bilingual-food-names-v1', 'تعذر تحميل محرك بناء الوجبات.'],
       ['js/nutrition-summary.js?v=20261123-central-summary-v2', 'تعذر تحميل ملخص القيم الغذائية.'],
       ['js/food-picker.js?v=20261125-bilingual-food-names-v1', 'تعذر تحميل مكوّن اختيار الأغذية.'],
-      ['js/visit-diet-plan.js?v=20261207-inline-day-workspace-v1', 'تعذر تحميل وحدة خطة الجرامات.']
+      ['js/visit-diet-plan.js?v=20261207-compact-root-cleanup-v1', 'تعذر تحميل وحدة خطة الجرامات.']
     ];
 
     dietPlanModulePromise = (async () => {
