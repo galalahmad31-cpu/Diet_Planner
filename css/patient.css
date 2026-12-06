@@ -86,9 +86,10 @@
 .patient-toolbar #addPatientBtn:active:not(:disabled){transform:translateY(1px)}
 .patient-toolbar #addPatientBtn:disabled{opacity:.48;cursor:not-allowed}
 .patient-record-views{
-  display:flex;
-  align-items:center;
-  gap:4px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:5px;
   width:100%;
   margin-top:11px;
   padding:3px;
@@ -97,15 +98,19 @@
   background:var(--dp-surface-2);
 }
 .patient-record-view{
-  flex:1 1 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   min-width:0;
-  min-height:32px;
-  padding:5px 10px;
+  min-height:34px;
+  padding:5px 8px;
   border:1px solid transparent;
   border-radius:8px;
   background:transparent;
   color:var(--dp-text-2);
   font:800 11px var(--dp-font,'Cairo',sans-serif);
+  text-align:center;
+  white-space:nowrap;
   cursor:pointer;
   transition:background .15s ease,color .15s ease,border-color .15s ease;
 }
@@ -117,57 +122,81 @@
   box-shadow:0 1px 2px var(--dp-shadow);
 }
 .patient-record-view:disabled{opacity:.55;cursor:wait}
-.patient-stats[hidden]{display:none!important}
-.patient-stats{
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:7px;
-  padding:12px 18px 8px;
+.patient-filter-dropdown{position:relative;min-width:0}
+.patient-filter-trigger{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:34px;
+  width:100%;
+  padding:5px 7px;
+  border:1px solid transparent;
+  border-radius:8px;
+  color:var(--dp-text-2);
+  font:800 11px var(--dp-font,'Cairo',sans-serif);
+  white-space:nowrap;
+  list-style:none;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
 }
-.patient-stat{
+.patient-filter-trigger::-webkit-details-marker{display:none}
+.patient-filter-trigger::marker{content:""}
+.patient-filter-trigger:hover,.patient-filter-dropdown[open] .patient-filter-trigger{
+  border-color:var(--dp-border);
+  background:var(--dp-surface);
+  color:var(--dp-primary);
+}
+.patient-filter-trigger-meta{display:inline-flex;align-items:center;gap:5px;color:var(--dp-primary)}
+.patient-filter-trigger-meta strong{font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+.patient-filter-trigger-meta i{font-size:9px;transition:transform .15s ease}
+.patient-filter-dropdown[open] .patient-filter-trigger-meta i{transform:rotate(180deg)}
+.patient-filter-menu{
+  position:absolute;
+  z-index:30;
+  top:calc(100% + 7px);
+  inset-inline-end:0;
+  width:min(230px,calc(100vw - 48px));
+  padding:5px;
+  border:1px solid var(--dp-border);
+  border-radius:11px;
+  background:var(--dp-surface);
+  box-shadow:0 10px 28px var(--dp-shadow);
+}
+.patient-filter-option{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:7px;
-  min-width:0;
-  min-height:42px;
-  padding:7px 10px;
-  border:1px solid var(--dp-border);
-  border-radius:10px;
-  background:var(--dp-surface);
+  gap:12px;
+  width:100%;
+  min-height:36px;
+  padding:7px 9px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
   color:var(--dp-text-2);
-  text-align:right;
+  font:700 11px var(--dp-font,'Cairo',sans-serif);
+  text-align:start;
   cursor:pointer;
-  transition:border-color .15s ease,background .15s ease;
 }
-.patient-stat:hover{border-color:var(--dp-primary)}
-.patient-stat.is-selected{
-  border-color:var(--dp-primary);
-  background:var(--dp-brand-subtle);
-}
-.patient-stat-label{
-  min-width:0;
-  overflow:hidden;
-  color:var(--dp-text-2);
-  font-size:10px;
-  font-weight:800;
-  line-height:1.35;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.patient-stat strong{
-  flex:0 0 auto;
+.patient-filter-option:hover{background:var(--dp-surface-2);color:var(--dp-primary)}
+.patient-filter-option.is-selected{background:var(--dp-brand-subtle);color:var(--dp-primary);font-weight:900}
+.patient-filter-option strong{
+  min-width:22px;
   color:var(--dp-text);
-  font-size:16px;
+  font-size:11px;
   font-weight:900;
-  line-height:1;
+  text-align:center;
   font-variant-numeric:tabular-nums;
 }
-.patient-stat[data-status-filter="active"] strong{color:var(--dp-success)}
-.patient-stat[data-status-filter="expired"] strong{color:var(--dp-danger)}
-.patient-stat[data-status-filter="unknown"] strong{color:var(--dp-warning)}
-.patient-stat[data-status-filter="linked"] strong{color:var(--dp-info)}
-.patient-stats-note{margin:-2px 18px 5px;color:var(--dp-muted);font-size:9px;font-weight:600;text-align:start}
+.patient-filter-note{
+  margin:3px 0 0;
+  padding:7px 9px 3px;
+  border-top:1px solid var(--dp-border);
+  color:var(--dp-muted);
+  font-size:9px;
+  font-weight:600;
+}
 .patient-status-message{padding:0 18px}
 .patient-status-message:empty{display:none}
 .patient-status-message>div{border-radius:9px;padding:8px 11px;font-size:11px}
@@ -328,13 +357,10 @@
   .patient-directory-header h1{font-size:17px}
   .patient-toolbar #addPatientBtn{min-width:104px;min-height:36px;padding:0 10px;font-size:10px}
   .patient-toolbar #searchInput{height:38px;font-size:11px}
-  .patient-record-views{margin-top:9px}
-  .patient-record-view{min-height:31px;padding:4px 8px;font-size:10px}
-  .patient-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 12px 6px}
-  .patient-stat{min-height:38px;padding:6px 8px;gap:5px;border-radius:9px}
-  .patient-stat-label{font-size:9px}
-  .patient-stat strong{font-size:15px}
-  .patient-stats-note{margin:-2px 12px 5px;font-size:8px}
+  .patient-record-views{margin-top:9px;gap:3px}
+  .patient-record-view,.patient-filter-trigger{min-height:32px;padding:4px 5px;font-size:10px}
+  .patient-filter-trigger-meta{gap:3px}
+  .patient-filter-trigger-meta strong{font-size:9px}
   .patient-status-message{padding:0 12px}
   #patientsList.patient-list{padding:4px 12px 8px}
   .patient-row{min-height:55px;padding:5px 3px;gap:6px}
@@ -348,8 +374,6 @@
   .patient-row-chevron{font-size:9px}
 }
 @media(max-width:360px){
-  .patient-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .patient-stat{min-height:36px}
   .patient-toolbar #addPatientBtn{min-width:96px}
 }
 @media(prefers-reduced-motion:reduce){

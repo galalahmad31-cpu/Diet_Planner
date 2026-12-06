@@ -14,9 +14,9 @@
   <script src="js/dp-confirm.js?v=20261122-simple-confirm-v1" defer></script>
   <script src="js/dp-utils.js?v=20261122-central-utils-v1"></script>
   <script src="js/dp-date.js?v=20261122-central-date-v1"></script>
-  <script src="js/patient.js?v=20261206-compact-directory-v1" defer></script>
+  <script src="js/patient.js?v=20261206-inline-filter-v1" defer></script>
 
-  <link rel="stylesheet" href="css/patient.css?v=20261206-compact-directory-v1">
+  <link rel="stylesheet" href="css/patient.css?v=20261206-inline-filter-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
@@ -53,35 +53,38 @@
           class="patient-search-input">
       </div>
 
-      <div class="patient-record-views" role="group" aria-label="عرض ملفات المرضى">
+      <div class="patient-record-views" role="group" aria-label="عرض وتصنيف ملفات المرضى">
         <button type="button" class="patient-record-view is-selected" data-record-view="active" aria-pressed="true">الملفات النشطة</button>
         <button type="button" class="patient-record-view" data-record-view="archived" aria-pressed="false">الأرشيف</button>
+        <details class="patient-filter-dropdown" id="patientFilterDropdown">
+          <summary class="patient-filter-trigger" aria-label="تصنيف المرضى">
+            <span id="patientFilterLabel">تصنيف المرضى</span>
+            <span class="patient-filter-trigger-meta">
+              <strong id="patientFilterCount">—</strong>
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </span>
+          </summary>
+          <div class="patient-filter-menu" role="group" aria-label="تصنيفات المرضى">
+            <button type="button" class="patient-filter-option is-selected" data-status-filter="all" aria-pressed="true">
+              <span>إجمالي المرضى</span><strong id="totalPatientsCount">—</strong>
+            </button>
+            <button type="button" class="patient-filter-option" data-status-filter="active" aria-pressed="false">
+              <span>الملفات النشطة</span><strong id="activePatientsCount">—</strong>
+            </button>
+            <button type="button" class="patient-filter-option" data-status-filter="expired" aria-pressed="false">
+              <span>ملفات منتهية</span><strong id="expiredPatientsCount">—</strong>
+            </button>
+            <button type="button" class="patient-filter-option" data-status-filter="unknown" aria-pressed="false">
+              <span>اشتراك غير محدد</span><strong id="unknownPatientsCount">—</strong>
+            </button>
+            <button type="button" class="patient-filter-option" data-status-filter="linked" aria-pressed="false">
+              <span>مرضى مرتبطون</span><strong id="linkedPatientsCount">—</strong>
+            </button>
+            <p class="patient-filter-note">الأعداد حسب الملفات المحمّلة</p>
+          </div>
+        </details>
       </div>
     </div>
-
-    <div id="patientStats" class="patient-stats" aria-label="إحصائيات المرضى">
-      <button type="button" class="patient-stat is-selected" data-status-filter="all" aria-pressed="true">
-        <span class="patient-stat-label">إجمالي المرضى</span>
-        <strong id="totalPatientsCount">—</strong>
-      </button>
-      <button type="button" class="patient-stat" data-status-filter="active" aria-pressed="false">
-        <span class="patient-stat-label">ملفات نشطة</span>
-        <strong id="activePatientsCount">—</strong>
-      </button>
-      <button type="button" class="patient-stat" data-status-filter="expired" aria-pressed="false">
-        <span class="patient-stat-label">ملفات منتهية</span>
-        <strong id="expiredPatientsCount">—</strong>
-      </button>
-      <button type="button" class="patient-stat" data-status-filter="unknown" aria-pressed="false">
-        <span class="patient-stat-label">اشتراك غير محدد</span>
-        <strong id="unknownPatientsCount">—</strong>
-      </button>
-      <button type="button" class="patient-stat" data-status-filter="linked" aria-pressed="false">
-        <span class="patient-stat-label">مرضى مرتبطون</span>
-        <strong id="linkedPatientsCount">—</strong>
-      </button>
-    </div>
-    <p class="patient-stats-note">تصنيفات الاشتراك حسب الملفات المحمّلة</p>
 
     <div id="statusBox" class="patient-status-message"></div>
     <div id="patientsList" class="patient-list" aria-live="polite">
