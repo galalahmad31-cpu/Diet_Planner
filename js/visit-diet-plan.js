@@ -732,7 +732,7 @@ function renderDayCard(d,di){
     deleteAction:`onclick="window.dietPlan.deleteFoodItemFromMeal('${escapeHtml(d.id)}','${escapeHtml(m.id)}','${escapeHtml(it.itemId)}')"`};
   }).filter(Boolean);
   const title=escapeHtml(m.name||`وجبة ${mi+1}`),icon=['🍳','🍎','🍽️','🥜','🥣'][mi%5];
-  const table=window.DietPlannerDietBuilder.renderTable(rows,{caption:'أصناف '+(m.name||'الوجبة'),compact:true});
+  const table=window.DietPlannerDietBuilder.renderTable(rows,{caption:'الأصناف',compact:true});
   return `<details class="day-meal-accordion" data-meal-id="${escapeHtml(m.id)}">
    <summary class="day-meal-heading"><span class="day-meal-icon" aria-hidden="true">${icon}</span><span class="day-meal-title">${title}</span><span class="day-meal-order">${String(mi+1).padStart(2,'0')}</span><i class="fa-solid fa-chevron-down day-meal-chevron" aria-hidden="true"></i></summary>
    <div class="day-meal-content"><div class="day-meal-toolbar no-print">
