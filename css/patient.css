@@ -167,6 +167,7 @@
 .patient-stat[data-status-filter="expired"] strong{color:var(--dp-danger)}
 .patient-stat[data-status-filter="unknown"] strong{color:var(--dp-warning)}
 .patient-stat[data-status-filter="linked"] strong{color:var(--dp-info)}
+.patient-stats-note{margin:-2px 18px 5px;color:var(--dp-muted);font-size:9px;font-weight:600;text-align:start}
 .patient-status-message{padding:0 18px}
 .patient-status-message:empty{display:none}
 .patient-status-message>div{border-radius:9px;padding:8px 11px;font-size:11px}
@@ -333,6 +334,7 @@
   .patient-stat{min-height:38px;padding:6px 8px;gap:5px;border-radius:9px}
   .patient-stat-label{font-size:9px}
   .patient-stat strong{font-size:15px}
+  .patient-stats-note{margin:-2px 12px 5px;font-size:8px}
   .patient-status-message{padding:0 12px}
   #patientsList.patient-list{padding:4px 12px 8px}
   .patient-row{min-height:55px;padding:5px 3px;gap:6px}
