@@ -277,7 +277,7 @@
   const approved=status==="approved";
   const confirmed=await confirmDialog({title:approved?"تأكيد الدفع وإتاحة الكتاب":"تأكيد رفض الطلب",message:approved?"سيتم تسجيل استلام التحويل وإتاحة رابط الكتاب للمستخدم. هل تريد المتابعة؟":"سيتم رفض طلب الشراء ولن يتم إتاحة رابط الكتاب. هل تريد المتابعة؟",confirmText:approved?"تأكيد الدفع":"تأكيد الرفض",danger:!approved});
   if(!confirmed)return;
-  try{const user=await access.getCurrentUser();const {error}=await sb.from("book_orders").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");if(error)throw error;if(order.coupon_use_id){const u=await sb.from("book_coupon_uses").update({state:status==="approved"?"approved":"rejected",updated_at:new Date().toISOString()}).eq("id",order.coupon_use_id);if(u.error)throw u.error}toast(status==="approved"?"تم تأكيد الدفع وإتاحة رابط الكتاب.":"تم رفض الطلب.");state.loaded=false;await loadAll(true)}
+  try{const {error}=await sb.rpc("review_book_order",{p_order_id:id,p_status:status});if(error)throw error;toast(status==="approved"?"تم تأكيد الدفع وإتاحة رابط الكتاب.":"تم رفض الطلب.");state.loaded=false;await loadAll(true)}
   catch(error){console.error(error);toast(error.message||"تعذر تحديث حالة الطلب.")}
  }
  async function openProof(path,button){
