@@ -81,35 +81,38 @@
     </nav>
 
     <section id="patientDataPanel" class="patient-module-panel patient-data-module-panel" role="tabpanel" aria-labelledby="patientDataTab">
-      <div class="patient-data-heading">
-        <details id="patientDataDetails" class="patient-data-details" open>
-          <summary class="patient-data-summary">
-            <span class="dashboard-icon teal" aria-hidden="true">👤</span>
-            <span class="patient-data-title"><strong>البيانات الأساسية</strong><small>عرض أو تعديل بيانات الملف</small></span>
-            <span class="patient-data-actions" id="patientDataActions">
-              <button type="button" id="editButton" class="patient-edit-button">✏️ تعديل</button>
-              <span id="saveArea" class="patient-save-actions" hidden>
-                <button type="button" id="savePatientButton">حفظ التعديلات</button>
-                <button type="button" id="cancelEditButton">إلغاء</button>
-              </span>
-            </span>
-            <i class="fa-solid fa-chevron-down patient-data-chevron" aria-hidden="true"></i>
-          </summary>
-          <div class="patient-data-content">
-            <div class="patient-fields patient-data-fields">
-              <div><label>اسم المريض</label><input id="nameInput" disabled></div>
-              <div><label>رقم الهاتف</label><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="أدخل رقم الهاتف" dir="ltr" disabled></div>
-              <div><label>النوع</label><select id="genderInput" disabled><option value="">اختياري — غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
-              <div><label>تاريخ الميلاد</label><input id="birthDateInput" type="date" disabled></div>
-              <div><label>العمر (محسوب تلقائيًا)</label><input id="ageInput" type="number" disabled readonly aria-readonly="true"></div>
-              <div><label>الطول (سم)</label><input id="heightInput" type="number" disabled></div>
-              <div><label>التشخيص الطبي</label><textarea id="diagnosisInput" rows="2" maxlength="4000" disabled></textarea></div>
-              <div><label>شكوى / أعراض</label><textarea id="complaintsInput" rows="2" maxlength="4000" disabled></textarea></div>
-              <div><label>ملاحظات سريرية</label><textarea id="notesInput" rows="2" disabled></textarea></div>
-            </div>
-
+      <div class="patient-data-content">
+        <section class="patient-data-group" aria-labelledby="patientPersonalHeading">
+          <h3 id="patientPersonalHeading">المعلومات الشخصية</h3>
+          <div class="patient-fields patient-data-fields">
+            <div><label for="nameInput">اسم المريض</label><input id="nameInput" autocomplete="name" disabled></div>
+            <div><label for="phoneInput">رقم الهاتف</label><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="أدخل رقم الهاتف" dir="ltr" disabled></div>
+            <div><label for="genderInput">النوع</label><select id="genderInput" disabled><option value="">اختياري — غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+            <div><label for="birthDateInput">تاريخ الميلاد</label><input id="birthDateInput" type="date" disabled></div>
           </div>
-        </details>
+        </section>
+        <section class="patient-data-group" aria-labelledby="patientBodyHeading">
+          <h3 id="patientBodyHeading">البيانات الجسمانية</h3>
+          <div class="patient-fields patient-data-fields">
+            <div><label for="ageInput">العمر (محسوب تلقائيًا)</label><input id="ageInput" type="number" disabled readonly aria-readonly="true"></div>
+            <div><label for="heightInput">الطول (سم)</label><input id="heightInput" type="number" disabled></div>
+          </div>
+        </section>
+        <section class="patient-data-group patient-data-clinical" aria-labelledby="patientClinicalHeading">
+          <h3 id="patientClinicalHeading">المعلومات السريرية</h3>
+          <div class="patient-fields patient-data-fields">
+            <div><label for="diagnosisInput">التشخيص الطبي</label><textarea id="diagnosisInput" rows="2" maxlength="4000" disabled></textarea></div>
+            <div><label for="complaintsInput">شكوى / أعراض</label><textarea id="complaintsInput" rows="2" maxlength="4000" disabled></textarea></div>
+            <div class="patient-data-notes"><label for="notesInput">ملاحظات سريرية</label><textarea id="notesInput" rows="2" disabled></textarea></div>
+          </div>
+        </section>
+        <div class="patient-data-footer">
+          <button type="button" id="editButton" class="patient-edit-button">✏️ تعديل البيانات</button>
+          <span id="saveArea" class="patient-save-actions" hidden>
+            <button type="button" id="savePatientButton">حفظ التعديلات</button>
+            <button type="button" id="cancelEditButton">إلغاء</button>
+          </span>
+        </div>
       </div>
     </section>
 
