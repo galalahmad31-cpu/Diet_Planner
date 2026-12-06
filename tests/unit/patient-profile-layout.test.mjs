@@ -92,3 +92,19 @@ test('lab results refresh their controls when professional permissions finish lo
   assert.match(lab, /Object\.freeze\(\{init,refreshAccess\}\)/);
   assert.match(js, /function updateWriteControls\(\)[\s\S]*?DietPlannerLabResults\?\.refreshAccess\?\.\(\$\('patientLabResults'\)\)/);
 });
+
+test('patient care subscription fields use one compact two-column grid without nested row wrappers', () => {
+  const formStart = html.indexOf('<div id="patientFinanceForm"');
+  const formEnd = html.indexOf('</div>', html.indexOf('class="patient-finance-next-follow-up"', formStart));
+  const form = html.slice(formStart, formEnd);
+  assert.ok(formStart >= 0 && formEnd > formStart);
+  assert.doesNotMatch(form, /patient-finance-row/);
+  for (const id of ['pfInputStart', 'pfInputMonths', 'pfInputEndDate', 'pfInputAmount', 'pfInputDiscount', 'pfInputDiscountedPreview', 'pfInputPaid', 'pfInputLastVisit', 'pfInputNextFollowUp']) {
+    assert.match(form, new RegExp('id="' + id + '"'));
+  }
+  assert.match(form, /class="patient-finance-next-follow-up"/);
+  assert.match(css, /\.patient-finance-fields\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
+  assert.doesNotMatch(css, /\.patient-finance-row/);
+  assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
+});
