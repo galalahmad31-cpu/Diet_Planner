@@ -333,7 +333,7 @@ function duplicateDay(id){
  copy.meals=(copy.meals||[]).map((m,mi)=>({...m,id:'m_'+stamp+'_'+mi,items:(m.items||[]).map((it,ii)=>({...it,itemId:'it_'+stamp+'_'+mi+'_'+ii}))}));
  daysData.push(copy);dayEditModes[String(copy.id)]=true;renderDays();openDayDetails(copy.id);showToast('تم نسخ اليوم. عدّل النسخة ثم اضغط حفظ');
 }
-function updateDayTitle(id,v){const d=daysData.find(x=>String(x.id)===String(id));if(!d||!isDayEditing(id))return;d.title=v;const row=document.querySelector(`[data-day-row="${CSS.escape(String(id))}"] .day-list-title`);if(row)row.textContent=v;const title=document.getElementById('dayDetailsTitle');if(title&&activeDayDetailsId===String(id))title.textContent=v;}
+function updateDayTitle(id,v){const d=daysData.find(x=>String(x.id)===String(id));if(!d||!isDayEditing(id))return;d.title=v;const title=document.querySelector(`[data-day-open="${CSS.escape(String(id))}"] .day-list-title`);if(title)title.textContent=v;}
 function updateDayNotes(id,v){const d=daysData.find(x=>String(x.id)===String(id));if(d&&isDayEditing(id))d.notes=v;}
 function updateMealName(did,mid,v){const d=daysData.find(x=>x.id===did),m=d?.meals.find(x=>x.id===mid);if(!m||!isDayEditing(did))return;if(!String(v).trim()){showToast('اسم الوجبة لا يمكن أن يكون فارغًا','error');renderDays();return}if(window.DietPlannerDietBuilder.renameMeal(d.meals,d.meals.indexOf(m),v)){const card=document.querySelector('.day-meal-accordion[data-meal-id="'+CSS.escape(String(mid))+'"]');const title=card?.querySelector('.day-meal-title');if(title)title.textContent=m.name;}}
 
