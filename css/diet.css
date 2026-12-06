@@ -273,3 +273,46 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#178f84;box-sh
 }
 @media(max-width:340px){#editor .diet-template-fields{grid-template-columns:minmax(0,1fr)}}
 #editor.is-viewing .diet-template-form-actions{display:none}
+
+/* Read-only preview: keep the modal above the fixed app header and center it. */
+#editor.is-viewing{
+  z-index:10050!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))!important;
+}
+#editor.is-viewing>.diet-editor-shell{
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(100%,1050px)!important;
+  max-height:calc(100dvh - max(32px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px))!important;
+  min-height:0!important;
+  margin:auto!important;
+}
+#editor.is-viewing>.diet-editor-shell>.sticky{
+  position:sticky!important;
+  top:0!important;
+  z-index:30!important;
+  flex:0 0 auto!important;
+}
+#editor.is-viewing>.diet-editor-shell>.p-3,
+#editor.is-viewing>.diet-editor-shell>.p-4{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#editor.is-viewing #cancelEditor{
+  display:inline-grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:31!important;
+}
+@media(max-width:640px){
+  #editor.is-viewing{padding:max(12px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom))!important}
+  #editor.is-viewing>.diet-editor-shell{
+    max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 16px))!important;
+  }
+}
