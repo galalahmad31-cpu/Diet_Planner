@@ -332,53 +332,39 @@ html.nsp-embedded .monitoring-container-shared-tpn{display:none!important}
 html.nsp-embedded .detail-top{display:none!important}
 
 
-/* Monitoring workspace — page-scoped styles loaded after shared theme styles. */
-.nsp-monitoring{display:grid;gap:10px;width:100%;min-width:0;margin:10px 0 2px;padding:11px;border:1px solid var(--dp-border,#dce5e2);border-radius:12px;background:var(--dp-bg,#f1f5f4);color:var(--dp-text,#263238)}
-.nsp-monitoring-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 8px;border-bottom:1px solid var(--dp-border,#dce5e2)}
-.nsp-monitoring-heading{min-width:0}
-.nsp-monitoring-kicker{display:block;margin-bottom:4px;color:var(--dp-primary,#087f6b);font-size:9px;font-weight:900;letter-spacing:1.1px}
-.nsp-monitoring-heading h2{margin:0;color:var(--dp-text,#263238);font:900 16px/1.4 var(--dp-font,var(--nsp-font),sans-serif)}
-.nsp-monitoring-heading p{margin:4px 0 0;color:var(--dp-muted,#52636a);font:500 10px/1.7 var(--dp-font,var(--nsp-font),sans-serif)}
-.nsp-monitoring-status{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--dp-border,#dce5e2);border-radius:999px;background:var(--dp-surface,#fff);color:var(--dp-text-2,#52636a);font:800 9px var(--dp-font,var(--nsp-font),sans-serif);white-space:nowrap}
-.nsp-monitoring-status i{color:var(--dp-primary,#087f6b)}
-.nsp-monitoring-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
-.nsp-monitoring-card{display:flex;min-width:0;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--dp-border,#dce5e2);border-radius:10px;background:var(--dp-surface,#fff);box-shadow:0 2px 8px var(--dp-shadow,rgba(23,77,67,.05))}
-.nsp-monitoring-card-heading{display:flex;align-items:center;gap:10px;min-width:0}
-.nsp-monitoring-card-heading>div{min-width:0}
-.nsp-monitoring-card-heading label{display:block;margin:0;color:var(--dp-text,#263238);font:900 12px/1.5 var(--dp-font,var(--nsp-font),sans-serif)}
-.nsp-monitoring-card-heading p{margin:3px 0 0;color:var(--dp-muted,#52636a);font:500 9px/1.55 var(--dp-font,var(--nsp-font),sans-serif)}
-.nsp-monitoring-icon{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;border-radius:9px;font-size:12px}
-.nsp-monitoring-icon-labs{background:#e7f2fb;color:#3977a7}
-.nsp-monitoring-icon-clinical{background:#e6f5ef;color:#16845b}
-.nsp-monitoring-icon-plan{background:#fff3df;color:#a8751d}
-.nsp-monitoring-card textarea{display:block;width:100%;min-width:0;min-height:82px;height:82px;resize:vertical;box-sizing:border-box;padding:8px 10px;border:1px solid var(--dp-input-border,#cbd9d5);border-radius:10px;background:var(--dp-input,#fff);color:var(--dp-text,#263238);font:500 10px/1.7 var(--dp-font,var(--nsp-font),sans-serif);text-align:start;direction:auto;box-shadow:none}
-.nsp-monitoring-card textarea::placeholder{color:var(--dp-muted,#87958f);opacity:.85}
-.nsp-monitoring-card textarea:focus{border-color:var(--dp-primary,#087f6b);outline:0;box-shadow:0 0 0 3px rgba(8,127,107,.12)}
+/* Monitoring: one compact form, paired fields on mobile and desktop. */
+.nsp-monitoring{
+  width:100%;min-width:0;margin:8px 0 0;padding:10px;
+  border:1px solid var(--dp-border,#dce5e2);border-radius:11px;
+  background:var(--dp-surface,#fff);color:var(--dp-text,#263238);
+}
+.nsp-monitoring-title{margin:0 0 8px;color:var(--dp-text,#263238);font:800 13px/1.4 var(--dp-font,var(--nsp-font),sans-serif)}
+.nsp-monitoring-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.nsp-monitoring-field{display:grid;min-width:0;gap:4px}
+.nsp-monitoring-field label{display:block;margin:0;color:var(--dp-text-2,#52636a);font:700 10px/1.5 var(--dp-font,var(--nsp-font),sans-serif)}
+.nsp-monitoring-field textarea{
+  display:block;width:100%;min-width:0;min-height:64px;height:64px;box-sizing:border-box;resize:vertical;
+  padding:7px 8px;border:1px solid var(--dp-input-border,#cbd9d5);border-radius:8px;
+  background:var(--dp-input,#fff);color:var(--dp-text,#263238);
+  font:500 10px/1.6 var(--dp-font,var(--nsp-font),sans-serif);text-align:start;direction:auto;box-shadow:none;
+}
+.nsp-monitoring-field textarea::placeholder{color:var(--dp-muted,#87958f);opacity:.85}
+.nsp-monitoring-field textarea:focus{border-color:var(--dp-primary,#087f6b);outline:0;box-shadow:0 0 0 2px rgba(8,127,107,.10)}
 .nsp-monitoring-plan{grid-column:1/-1}
-.nsp-monitoring-plan textarea{min-height:72px;height:72px}
-html[data-theme="dark"] .nsp-monitoring-icon-labs{background:#203b50;color:#9bcdf0}
-html[data-theme="dark"] .nsp-monitoring-icon-clinical{background:#1e4035;color:#8bd5b1}
-html[data-theme="dark"] .nsp-monitoring-icon-plan{background:#493a21;color:#f1ca7e}
-@media(max-width:700px){
-  .nsp-monitoring{gap:9px;margin-top:9px;padding:10px}
-  .nsp-monitoring-header{align-items:center;flex-direction:row;gap:8px}
-  .nsp-monitoring-heading h2{font-size:15px}
-  .nsp-monitoring-status{white-space:normal}
-  .nsp-monitoring-grid{grid-template-columns:minmax(0,1fr);gap:8px}
-  .nsp-monitoring-card{padding:9px;gap:7px}
-  .nsp-monitoring-card textarea{min-height:76px;height:76px}
-  .nsp-monitoring-plan{grid-column:auto}
-  .nsp-monitoring-plan textarea{min-height:68px;height:68px}
+.nsp-monitoring-plan textarea{min-height:58px;height:58px}
+html[data-theme="dark"] .nsp-monitoring-field textarea{background:var(--dp-input,#182522);color:var(--dp-text,#e6eeeb)}
+@media(max-width:380px){
+  .nsp-monitoring{padding:8px}
+  .nsp-monitoring-grid{gap:6px}
+  .nsp-monitoring-field textarea{min-height:60px;height:60px;padding:6px}
 }
 @media print{
-.nsp-monitoring{display:block;margin:10px 0;padding:0;border:0;background:#fff}
-.nsp-monitoring-header{margin-bottom:8px}
-.nsp-monitoring-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.nsp-monitoring-card{break-inside:avoid;padding:8px;border:1px solid #d5d5d5;box-shadow:none}
-.nsp-monitoring-card textarea{min-height:55px;height:auto;border:1px solid #ddd;background:#fff;color:#111}
-.nsp-monitoring-plan{grid-column:1/-1}
+  .nsp-monitoring{margin:8px 0;padding:0;border:0;background:#fff}
+  .nsp-monitoring-grid{grid-template-columns:1fr 1fr;gap:7px}
+  .nsp-monitoring-field{break-inside:avoid}
+  .nsp-monitoring-field textarea{min-height:48px;height:auto;border:1px solid #ddd;background:#fff;color:#111}
+  .nsp-monitoring-plan{grid-column:1/-1}
 }
-
 
 /* TPN analysis + glucose mixing: paired cards with safe narrow-screen fallback. */
 #section-tpn .nsp-tpn-analysis-grid{

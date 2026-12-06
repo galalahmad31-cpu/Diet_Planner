@@ -899,43 +899,22 @@
              ===================================================== -->
 <div class="hidden" id="section-monitoring-hidden">
   <div id="monitoring-content-actual" class="nsp-monitoring">
-    <header class="nsp-monitoring-header">
-      <div class="nsp-monitoring-heading">
-        <span class="nsp-monitoring-kicker">CLINICAL FOLLOW-UP</span>
-        <h2>Monitoring</h2>
-      </div>
-      <span class="nsp-monitoring-status"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Follow-up record</span>
-    </header>
-    <div class="nsp-monitoring-grid">
-      <section class="nsp-monitoring-card" aria-labelledby="monitoringLabsLabel">
-        <div class="nsp-monitoring-card-heading">
-          <span class="nsp-monitoring-icon nsp-monitoring-icon-labs"><i class="fa-solid fa-flask" aria-hidden="true"></i></span>
-          <div>
-            <label id="monitoringLabsLabel" for="monitoring-labs">Lab Values &amp; Monitoring</label>
-          </div>
-        </div>
-        <textarea id="monitoring-labs" placeholder="RBS, electrolytes, urea, creatinine..." rows="4"></textarea>
-      </section>
-      <section class="nsp-monitoring-card" aria-labelledby="monitoringClinicalLabel">
-        <div class="nsp-monitoring-card-heading">
-          <span class="nsp-monitoring-icon nsp-monitoring-icon-clinical"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
-          <div>
-            <label id="monitoringClinicalLabel" for="monitoring-clinical">Clinical Observations</label>
-          </div>
-        </div>
-        <textarea id="monitoring-clinical" placeholder="Weight, fluid balance, feeding tolerance, residuals..." rows="4"></textarea>
-      </section>
-      <section class="nsp-monitoring-card nsp-monitoring-plan" aria-labelledby="monitoringPlanLabel">
-        <div class="nsp-monitoring-card-heading">
-          <span class="nsp-monitoring-icon nsp-monitoring-icon-plan"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
-          <div>
-            <label id="monitoringPlanLabel" for="monitoring-plan">Recommendations &amp; Plan</label>
-          </div>
-        </div>
-        <textarea id="monitoring-plan" placeholder="Next steps, nutrition intervention, monitoring targets..." rows="3"></textarea>
-      </section>
+  <h2 class="nsp-monitoring-title">Monitoring</h2>
+  <div class="nsp-monitoring-grid">
+    <div class="nsp-monitoring-field">
+      <label for="monitoring-labs">Lab Values &amp; Monitoring</label>
+      <textarea id="monitoring-labs" placeholder="RBS, electrolytes, urea, creatinine..." rows="2"></textarea>
+    </div>
+    <div class="nsp-monitoring-field">
+      <label for="monitoring-clinical">Clinical Observations</label>
+      <textarea id="monitoring-clinical" placeholder="Weight, fluid balance, feeding tolerance, residuals..." rows="2"></textarea>
+    </div>
+    <div class="nsp-monitoring-field nsp-monitoring-plan">
+      <label for="monitoring-plan">Recommendations &amp; Plan</label>
+      <textarea id="monitoring-plan" placeholder="Next steps, nutrition intervention, monitoring targets..." rows="2"></textarea>
     </div>
   </div>
+</div>
 </div>
 <!-- =====================================================
              FOOTER BUTTONS

@@ -66,8 +66,10 @@ test('monitoring remains shared between EN and TPN and has compact mobile fields
   assert.match(html, /id="monitoring-content-actual"/);
   assert.match(js, /document\.querySelector\('\.monitoring-container-shared-en'\)/);
   assert.match(js, /document\.querySelector\('\.monitoring-container-shared-tpn'\)/);
-  assert.match(css, /\.nsp-monitoring-card textarea\{[^}]*min-height:82px;height:82px/);
-  assert.match(css, /@media\(max-width:700px\)[\s\S]*?\.nsp-monitoring-card textarea\{min-height:76px;height:76px/);
+  assert.match(css, /\.nsp-monitoring-grid\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.nsp-monitoring-field textarea\{[\s\S]*?min-height:64px/);
+  assert.match(css, /\.nsp-monitoring-plan\{grid-column:1\/-1\}/);
+  assert.doesNotMatch(css, /\.nsp-monitoring-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
 
 test('nutrition support data persistence and calculator controllers remain in the existing JS module', () => {
