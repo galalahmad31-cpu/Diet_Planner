@@ -504,14 +504,14 @@
     empty.hidden = true;
     list.replaceChildren();
     try {
-      const { data, error } = await supabase.rpc("get_patient_published_nutrition_plans", { p_patient_id: patientId });
+      const { data, error } = await supabase.rpc("get_patient_nutrition_plans", { p_patient_id: patientId });
       if (error) throw error;
       if (contextVersion !== state.contextVersion || patientId !== state.patientId) return;
       const orderedPlans = Array.isArray(data) ? data : [];
       if (!orderedPlans.length) { empty.hidden = false; return; }
       list.innerHTML = orderedPlans.map(plan => {
         const planDays = Array.isArray(plan.days) ? plan.days.slice().sort((a,b)=>Number(a.day_number||0)-Number(b.day_number||0)) : [];
-        const planDate = plan.start_date ? "تاريخ البداية: " + escapeHtml(formatDate(plan.start_date)) : "تمت مشاركتها معك";
+        const planDate = plan.start_date ? "تاريخ البداية: " + escapeHtml(formatDate(plan.start_date)) : "متاحة في ملفك الصحي";
         const dayMarkup = planDays.map(day => {
           const dayMeals = Array.isArray(day.meals) ? day.meals.slice().sort((a,b)=>Number(a.meal_order||0)-Number(b.meal_order||0)) : [];
           const mealsMarkup = dayMeals.map(meal => {
@@ -526,7 +526,7 @@
         }).join("");
         const fallbackNotes = plan.notes ? '<p class="portal-plan-note">' + escapeHtml(plan.notes).replace(/\\n/g, "<br>") + '</p>' : "";
         const content = planDays.length ? dayMarkup : '<p class="portal-plan-empty-meal">لا توجد أيام مسجلة في هذه الخطة.</p>';
-        return `<details class="portal-plan-card"><summary class="portal-plan-summary"><span class="portal-plan-summary-copy"><strong>${escapeHtml(plan.plan_name || "الخطة الغذائية")}</strong><small>${planDate}</small></span><span class="portal-plan-summary-meta"><span class="portal-plan-status">منشورة</span><span class="portal-plan-toggle" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><div class="portal-plan-content">${fallbackNotes}${content}</div></details>`;
+        return `<details class="portal-plan-card"><summary class="portal-plan-summary"><span class="portal-plan-summary-copy"><strong>${escapeHtml(plan.plan_name || "الخطة الغذائية")}</strong><small>${planDate}</small></span><span class="portal-plan-summary-meta"><span class="portal-plan-status">متاحة</span><span class="portal-plan-toggle" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><div class="portal-plan-content">${fallbackNotes}${content}</div></details>`;
       }).join("");
     } catch (error) {
       if (contextVersion === state.contextVersion && patientId === state.patientId) { list.replaceChildren(); throw error; }
