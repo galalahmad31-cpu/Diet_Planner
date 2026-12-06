@@ -92,35 +92,62 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
 #loadingState.hidden,#patientContent.hidden,#errorState.hidden{display:none!important}
 
 
-/* Patient identity and compact editable details disclosure */
+/* Patient data profile — compact read view with a dedicated edit state. */
 #patientContent{display:block;min-width:0}
-.patient-data-heading{display:block;margin:0!important;padding:0!important;border:0!important}
-.patient-data-details{display:block;width:100%;min-width:0}
-.patient-data-summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:34px;cursor:pointer;user-select:none}
-.patient-data-summary::-webkit-details-marker{display:none}
-.patient-data-summary .dashboard-icon{width:27px;height:27px;flex:0 0 27px;font-size:12px;background:#e8f5f1!important;color:#176b63!important;border-radius:8px}
-.patient-data-title{display:flex;flex-direction:column;gap:1px;min-width:0}
-.patient-data-title strong{font-size:10px;font-weight:900;color:#176b63}
-.patient-data-title small{font-size:8px;color:#82919a}
-.patient-data-actions{display:flex;align-items:center;gap:5px;margin-inline-start:auto!important;flex:0 0 auto}
-.patient-data-actions #editButton{margin:0!important}
-.patient-data-actions .patient-save-actions{display:inline-flex;align-items:center;gap:5px;margin:0!important}
-.patient-data-chevron{margin-inline-start:0;color:#80939b;font-size:10px;transition:transform .18s ease}
-.patient-data-details[open] .patient-data-chevron{transform:rotate(180deg);color:#176b63}
-.patient-data-content{padding:12px 2px 2px;margin-top:6px;border-top:1px solid var(--dp-line)}
-.patient-edit-button,.patient-save-actions button{min-height:29px;padding:5px 9px;border-radius:8px;font:800 9px Cairo,sans-serif;white-space:nowrap;cursor:pointer}
-.patient-edit-button{border:1px solid #d7e9e3;background:#eaf5f2;color:#176b63}
-.patient-edit-button:disabled{opacity:.45;cursor:not-allowed}
-.patient-save-actions button{border:0}
-.patient-save-actions #savePatientButton{background:#16834a;color:#fff}
-.patient-save-actions #cancelEditButton{background:#edf2f5;color:#53636d}
-.patient-data-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.patient-data-module-panel{padding:0}
+.patient-data-module-panel>.patient-data-content{display:grid;gap:15px;padding:15px 16px 13px}
+.patient-data-group{min-width:0}
+.patient-data-group>h3{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--dp-border);color:var(--dp-text-2);font:800 10px/1.5 Cairo,sans-serif}
+.patient-data-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}
 .patient-data-fields>div{min-width:0}
-.patient-data-fields input,.patient-data-fields select,.patient-data-fields textarea{width:100%;min-width:0;box-sizing:border-box;min-height:37px;padding:7px 9px;background:#f8fbfc;border-color:#e0e9ed;font-size:11px}
-.patient-data-fields textarea{min-height:62px;resize:vertical}
+.patient-data-fields label{display:block;margin:0 0 3px;color:var(--dp-muted);font:700 9px/1.5 Cairo,sans-serif}
+.patient-data-fields input,.patient-data-fields select,.patient-data-fields textarea{
+  display:block;width:100%;min-width:0;box-sizing:border-box;min-height:32px;padding:3px 0;
+  border:1px solid transparent;border-radius:6px;background:transparent;color:var(--dp-text);
+  font:700 11px/1.65 Cairo,sans-serif;box-shadow:none;outline:none
+}
+.patient-data-fields input:disabled,.patient-data-fields select:disabled,.patient-data-fields textarea:disabled{
+  opacity:1;color:var(--dp-text);-webkit-text-fill-color:var(--dp-text);cursor:default
+}
+.patient-data-fields textarea{min-height:43px;resize:vertical;line-height:1.7}
+.patient-data-notes{grid-column:1/-1}
+.patient-data-module-panel.is-editing .patient-data-fields input:not([readonly]),
+.patient-data-module-panel.is-editing .patient-data-fields select,
+.patient-data-module-panel.is-editing .patient-data-fields textarea{
+  min-height:38px;padding:7px 9px;border-color:var(--dp-input-border);border-radius:8px;background:var(--dp-input);font-size:10px
+}
+.patient-data-module-panel.is-editing .patient-data-fields textarea{min-height:58px}
+.patient-data-module-panel.is-editing .patient-data-fields input:focus,
+.patient-data-module-panel.is-editing .patient-data-fields select:focus,
+.patient-data-module-panel.is-editing .patient-data-fields textarea:focus{
+  border-color:var(--dp-focus-ring-strong);box-shadow:0 0 0 2px color-mix(in srgb,var(--dp-focus-ring-strong) 15%,transparent)
+}
+.patient-data-footer{display:flex;justify-content:flex-start;align-items:center;gap:7px;padding-top:10px;border-top:1px solid var(--dp-border)}
+.patient-edit-button,.patient-save-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 12px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);color:var(--dp-text);font:800 10px Cairo,sans-serif;white-space:nowrap;cursor:pointer}
+.patient-edit-button{border-color:color-mix(in srgb,var(--dp-primary) 30%,var(--dp-border));background:color-mix(in srgb,var(--dp-primary) 10%,var(--dp-surface));color:var(--dp-primary)}
+.patient-edit-button:disabled{opacity:.45;cursor:not-allowed}
+.patient-save-actions{display:inline-flex;align-items:center;gap:6px}
+.patient-save-actions #savePatientButton{border-color:var(--dp-primary);background:var(--dp-primary);color:var(--dp-on-primary)}
+.patient-save-actions #cancelEditButton{background:var(--dp-surface-2);color:var(--dp-text-2)}
 #saveArea[hidden],#editButton[hidden]{display:none!important}
-@media(max-width:760px){.patient-data-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.patient-name-bar{padding:11px 12px}.patient-data-summary{min-height:32px;gap:5px}.patient-data-title strong{font-size:9px}.patient-data-title small{font-size:7px}.patient-data-actions,.patient-data-actions .patient-save-actions{gap:3px!important}.patient-data-actions button{min-height:27px;padding:4px 6px;font-size:8px}.patient-data-fields{gap:8px}.patient-data-fields input,.patient-data-fields select,.patient-data-fields textarea{font-size:10px;padding:6px}.patient-data-fields textarea{min-height:58px}}
+.patient-module-tab.is-active{
+  border-color:var(--dp-primary);
+  background:color-mix(in srgb,var(--dp-primary) 13%,var(--dp-surface));
+  color:var(--dp-primary);
+  box-shadow:none;
+}
+.patient-module-tab.is-active>i{color:var(--dp-primary);opacity:1}
+@media(max-width:680px){
+  .patient-data-module-panel>.patient-data-content{gap:12px;padding:12px 12px 11px}
+  .patient-data-fields{gap:8px 10px}
+  .patient-data-fields label{font-size:8px}
+  .patient-data-fields input,.patient-data-fields select,.patient-data-fields textarea{font-size:10px}
+  .patient-data-footer{padding-top:9px}
+}
+@media(max-width:380px){
+  .patient-data-module-panel>.patient-data-content{padding-inline:10px}
+  .patient-data-fields{gap:7px 8px}
+}
 /* Patient profile navigation — one compact, scrollable clinical section bar. */
 .patient-module-tabs{
   display:flex;
