@@ -108,6 +108,9 @@
     catch(error){console.error("Book coupon validation failed:",error);if(message)message.textContent=({coupon_invalid_or_expired:"الكود غير صحيح أو انتهت صلاحيته.",coupon_not_applicable_to_book:"هذا الكوبون غير مخصص لهذا الكتاب.",coupon_usage_limit_reached:"اكتمل الحد الأقصى لاستخدام هذا الكوبون.",coupon_already_submitted:"تم إرسال طلب بهذا الكوبون بالفعل."})[error.message]||error.message||"تعذر التحقق من الكوبون.";button.disabled=false;button.textContent="تطبيق";}
   }
   async function submitPayment(book, button) {
+    if (state.appliedCoupon && $("bookCouponCode")?.value?.trim().toUpperCase() !== state.appliedCoupon.code) {
+      alert("غيّرت كود الخصم. اضغط «تطبيق» للتحقق منه مرة أخرى قبل إرسال الإيصال."); return;
+    }
     const file = $("bookPaymentProof")?.files?.[0];
     if (!file) { alert("اختر صورة إيصال التحويل أولًا."); return; }
     if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
