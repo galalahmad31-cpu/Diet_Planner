@@ -233,18 +233,33 @@
       linkedPatientsCount: counts.linked
     };
 
-    const stats = $('patientStats');
-    if (stats) stats.hidden = state.showArchived;
+    const filterLabels = {
+      all: 'إجمالي المرضى',
+      active: 'الملفات النشطة',
+      expired: 'ملفات منتهية',
+      unknown: 'اشتراك غير محدد',
+      linked: 'مرضى مرتبطون'
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      const element = $(id);
+      if (element) element.textContent = String(value);
+    });
+
+    const selectedLabel = $('patientFilterLabel');
+    const selectedCount = $('patientFilterCount');
+    if (selectedLabel) selectedLabel.textContent = filterLabels[state.statusFilter] || filterLabels.all;
+    if (selectedCount) selectedCount.textContent = String(values[{
+      all: 'totalPatientsCount',
+      active: 'activePatientsCount',
+      expired: 'expiredPatientsCount',
+      unknown: 'unknownPatientsCount',
+      linked: 'linkedPatientsCount'
+    }[state.statusFilter] || 'totalPatientsCount']);
 
     document.querySelectorAll('[data-record-view]').forEach((button) => {
       const selected = button.dataset.recordView === (state.showArchived ? 'archived' : 'active');
       button.classList.toggle('is-selected', selected);
       button.setAttribute('aria-pressed', String(selected));
-    });
-
-    Object.entries(values).forEach(([id, value]) => {
-      const element = $(id);
-      if (element) element.textContent = String(value);
     });
 
     document.querySelectorAll('[data-status-filter]').forEach((button) => {
@@ -452,6 +467,7 @@
     const filterButton = event.target.closest('[data-status-filter]');
     if (filterButton) {
       state.statusFilter = filterButton.dataset.statusFilter || 'all';
+      filterButton.closest('details')?.removeAttribute('open');
       renderPatients();
       return;
     }
