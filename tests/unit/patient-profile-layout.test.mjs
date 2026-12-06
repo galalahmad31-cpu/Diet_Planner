@@ -32,3 +32,14 @@ test('patient module navigation remains a compact horizontally scrollable strip'
   assert.match(css, /\.patient-module-tab\{[\s\S]*?min-height:42px/);
   assert.match(css, /@media\(max-width:680px\)[\s\S]*?\.patient-module-tab\{[^}]*min-height:34px/);
 });
+
+
+test('nutrition plan manager is compact and has no publish or hide workflow', async () => {
+  const portalJs = await readFile(new URL('../../js/patient-portal.js', import.meta.url), 'utf8');
+  const planCss = css.slice(css.indexOf('.followup-days-list'), css.indexOf('.patient-plan-workspace-panel'));
+  assert.doesNotMatch(js, /patient_plan_publications|publish_patient_nutrition_plan|revoke_patient_nutrition_plan|setPatientPlanPublication|نشر للمريض|إخفاء عن المريض/);
+  assert.doesNotMatch(portalJs, /get_patient_published_nutrition_plans|منشورة/);
+  assert.match(js, /row\.append\(openButton, deleteButton\)/);
+  assert.match(planCss, /display:grid;grid-template-columns/);
+  assert.doesNotMatch(planCss, /followup-day-publish/);
+});
