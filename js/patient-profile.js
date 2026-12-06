@@ -547,7 +547,7 @@
       deleteButton.addEventListener('click', () => void deleteNutritionPlan(plan));
 
       row.append(openButton, deleteButton);
-
+      list.appendChild(row);
     });
 
     const activePanel = $('planWorkspacePanel');
