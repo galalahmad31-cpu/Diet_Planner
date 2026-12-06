@@ -909,6 +909,7 @@
   ];
   function setEditing(enabled) {
     state.isEditing = Boolean(enabled);
+    $('patientDataPanel')?.classList.toggle('is-editing', state.isEditing);
     const canEditPrivate = state.isEditing && canEditPatientPrivateFields() && !state.isSaving;
     const canEditShared = state.isEditing && canEditSharedHealth() && !state.isSaving;
     patientFieldIds.forEach(id => { const field = $(id); if (field) field.disabled = !canEditPrivate; });
