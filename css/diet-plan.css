@@ -687,7 +687,6 @@ html body #addMealModal.hidden,html body #fixedMealsModal.hidden{display:none!im
  .visit-main-shell .embedded-diet-plan #daysContainer .dpn-ring-card{display:grid;gap:3px;padding:5px 2px}
  .visit-main-shell .embedded-diet-plan #daysContainer .dpn-ring-label{font-size:8px}
  .visit-main-shell .embedded-diet-plan #daysContainer .dpn-ring-meta strong{font-size:12px}
- .visit-main-shell .embedded-diet-plan #daysContainer .day-meal-heading{min-height:43px;padding:5px 8px}
  .visit-main-shell .embedded-diet-plan #daysContainer .day-meal-content{padding:0 7px 8px}
  .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table th:nth-child(3),.visit-main-shell .embedded-diet-plan #daysContainer .dpb-table td:nth-child(3){display:none}
  .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table th,.visit-main-shell .embedded-diet-plan #daysContainer .dpb-table td{padding:5px 4px}
