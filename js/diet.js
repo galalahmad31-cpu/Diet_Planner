@@ -302,23 +302,51 @@ function setReadOnly(ro){
   closeButton.innerHTML=ro?'<i class="fa-solid fa-xmark" aria-hidden="true"></i>':'إلغاء';
   closeButton.setAttribute('aria-label',ro?'إغلاق المعاينة':'إلغاء التعديل');
   closeButton.title=ro?'إغلاق المعاينة':'إلغاء التعديل';
+
   let printBtn=$('printDietPreview');
-  if(ro&&isAdmin){if(!printBtn){printBtn=document.createElement('button');printBtn.id='printDietPreview';printBtn.type='button';printBtn.className='diet-preview-print';printBtn.innerHTML='<i class="fa-solid fa-print ml-1" aria-hidden="true"></i> طباعة';printBtn.onclick=()=>{prepareDietPrint();window.print();};closeButton.before(printBtn)}}else if(printBtn)printBtn.remove();
-  const content=editor.querySelector(':scope > div > .p-4');
+  if(ro&&isAdmin){
+    if(!printBtn){
+      printBtn=document.createElement('button');
+      printBtn.id='printDietPreview';
+      printBtn.type='button';
+      printBtn.className='diet-preview-print';
+      printBtn.innerHTML='<i class="fa-solid fa-print ml-1" aria-hidden="true"></i> طباعة';
+      printBtn.onclick=()=>{prepareDietPrint();window.print();};
+      closeButton.before(printBtn);
+    }
+  }else if(printBtn)printBtn.remove();
+
+  const content=editor.querySelector(':scope > .diet-editor-shell > .p-3, :scope > .diet-editor-shell > .p-4');
   if(content){
-    let host=content.querySelector('.diet-preview-host');
+    let host=content.querySelector(':scope > .diet-preview-host');
     if(ro){
-      if(!host){host=document.createElement('div');host.className='diet-preview-host';content.appendChild(host)}
-      host.innerHTML=buildDietPreview();host.classList.remove('hidden');
-      content.querySelectorAll(':scope > .diet-template-meta, :scope > section').forEach(section=>section.classList.add('hidden'));
+      if(!host){
+        host=document.createElement('div');
+        host.className='diet-preview-host';
+        content.appendChild(host);
+      }
+      host.innerHTML=buildDietPreview();
+      host.classList.remove('hidden');
+      Array.from(content.children).forEach(child=>{
+        child.classList.toggle('diet-preview-source-hidden',child!==host);
+      });
     }else{
+      Array.from(content.children).forEach(child=>child.classList.remove('diet-preview-source-hidden'));
       host?.remove();
       content.querySelectorAll(':scope > .diet-template-meta, :scope > section').forEach(section=>section.classList.remove('hidden'));
     }
   }
-  ['dietName','description','notes','visibility','addMeal','saveDiet','saveDietBottom'].forEach(id=>{const el=$(id);if(el)el.disabled=ro});
-  $('saveDiet').classList.toggle('hidden',ro);$('addMeal').classList.toggle('hidden',ro);
-  document.querySelectorAll('[data-meal-name],[data-dpb-field]').forEach(el=>{el.disabled=ro;el.readOnly=ro});
+
+  ['dietName','description','notes','visibility','addMeal','saveDiet','saveDietBottom'].forEach(id=>{
+    const el=$(id);
+    if(el)el.disabled=ro;
+  });
+  $('saveDiet').classList.toggle('hidden',ro);
+  $('addMeal').classList.toggle('hidden',ro);
+  document.querySelectorAll('[data-meal-name],[data-dpb-field]').forEach(el=>{
+    el.disabled=ro;
+    el.readOnly=ro;
+  });
   document.querySelectorAll('[data-add-item],[data-remove-meal],[data-pick],[data-dpb-delete],[data-move-meal]').forEach(el=>el.classList.toggle('hidden',ro));
 }
 function toggleEditor(show){const editor=$('editor');editor.classList.toggle('hidden',!show);editor.classList.toggle('flex',show);if(show){editor.scrollTop=0;const shell=editor.querySelector('.diet-editor-shell');if(shell)shell.scrollTop=0;}}
