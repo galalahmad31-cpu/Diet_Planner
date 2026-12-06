@@ -175,9 +175,9 @@ function renderDiets(){
         <p class="diet-list-publisher">نشر بواسطة <strong>${publisher}</strong></p>
       </div>
       <div class="diet-list-actions">
-        <button type="button" data-open="${d.id}" class="diet-list-btn diet-list-view"><i class="fa-solid fa-eye" aria-hidden="true"></i><span>عرض الدايت</span></button>
+        <button type="button" data-preview="${d.id}" class="diet-list-btn diet-list-view"><i class="fa-solid fa-eye" aria-hidden="true"></i><span>عرض الدايت</span></button>
         <button type="button" data-duplicate="${d.id}" class="diet-list-btn diet-list-copy"><i class="fa-solid fa-copy" aria-hidden="true"></i><span>نسخ</span></button>
-        ${canEdit?`<button type="button" data-open="${d.id}" class="diet-list-btn diet-list-edit"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>تعديل</span></button><button type="button" data-del="${d.id}" class="diet-list-icon-btn" aria-label="حذف الدايت" title="حذف"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>`:''}
+        ${canEdit?`<button type="button" data-edit="${d.id}" class="diet-list-btn diet-list-edit"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>تعديل</span></button><button type="button" data-del="${d.id}" class="diet-list-icon-btn" aria-label="حذف الدايت" title="حذف"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>`:''}
       </div>
     </article>`;
   }).join('');
@@ -204,7 +204,7 @@ function scaleHouseholdMeasure(measure,grams){return window.DietPlannerDietBuild
 function calcTotals(){return window.DietPlannerDietBuilder.calculateTotals(day.meals,foods)}
 function renderSummary(){const t=calcTotals();$('dailySummary').innerHTML=window.DietPlannerNutritionSummary.renderTotals(t,{title:'إجمالي اليوم',subtitle:'إجمالي القيم الغذائية المحسوبة من الأصناف والكميات'});}
 function openNew(){editingId=null;day={day_number:1,day_name:'اليوم',meals:[]};$('editorTitle').textContent='إنشاء دايت جديد';$('dietName').value='';$('description').value='';$('notes').value='';$('visibility').value='private';setReadOnly(false);renderDay();toggleEditor(true)}
-async function openDiet(id){const d=diets.find(x=>x.id===id);if(!d)return;await loadFoods();editingId=id;$('editorTitle').textContent=d.created_by===user.id?'تعديل الدايت':'معاينة الدايت';$('dietName').value=d.name||'';$('description').value=d.description||'';$('notes').value=d.notes||'';$('visibility').value=d.visibility||'private';const {data:dr,error}=await supabase.from('diet_template_days').select('id,diet_id,day_number,day_name').eq('diet_id',id).order('day_number',{ascending:true}).limit(1);if(error){toast('تعذر تحميل اليوم',false);return}const drow=dr?.[0];if(!drow){day={day_number:1,day_name:'اليوم',meals:[]}}else{const {data:mr,error:me}=await supabase.from('diet_template_meals').select('id,day_id,meal_name,meal_order').eq('day_id',drow.id).order('meal_order',{ascending:true});if(me){toast('تعذر تحميل الوجبات: '+(me.message||me),false);return}const mids=(mr||[]).map(x=>x.id);let ir=[];if(mids.length){const r=await supabase.from('diet_template_items').select('id,meal_id,food_id,quantity_g,household_measure,notes,item_order').in('meal_id',mids).order('item_order',{ascending:true});if(r.error){toast('تعذر تحميل الأصناف',false);return}ir=r.data||[];}day={id:drow.id,day_number:1,day_name:drow.day_name||'اليوم',meals:(mr||[]).map(m=>({id:m.id,name:m.meal_name||'وجبة',items:ir.filter(i=>i.meal_id===m.id).map(i=>({id:i.id,food_id:String(i.food_id),quantity_g:num(i.quantity_g),household_measure:i.household_measure||'',notes:i.notes||'',}))}))} }const canEdit=d.created_by===user.id||isAdmin;renderDay();toggleEditor(true);setReadOnly(!canEdit);if(!canEdit)toast('هذا قالب منشور — وضع العرض فقط')}
+async function openDiet(id,mode='preview'){const d=diets.find(x=>x.id===id);if(!d)return;await loadFoods();editingId=id;const canEdit=d.created_by===user.id||isAdmin;const readOnly=mode!=='edit'||!canEdit;$('editorTitle').textContent=readOnly?'معاينة القالب':'تعديل الدايت';$('dietName').value=d.name||'';$('description').value=d.description||'';$('notes').value=d.notes||'';$('visibility').value=d.visibility||'private';const {data:dr,error}=await supabase.from('diet_template_days').select('id,diet_id,day_number,day_name').eq('diet_id',id).order('day_number',{ascending:true}).limit(1);if(error){toast('تعذر تحميل اليوم',false);return}const drow=dr?.[0];if(!drow){day={day_number:1,day_name:'اليوم',meals:[]}}else{const {data:mr,error:me}=await supabase.from('diet_template_meals').select('id,day_id,meal_name,meal_order').eq('day_id',drow.id).order('meal_order',{ascending:true});if(me){toast('تعذر تحميل الوجبات: '+(me.message||me),false);return}const mids=(mr||[]).map(x=>x.id);let ir=[];if(mids.length){const r=await supabase.from('diet_template_items').select('id,meal_id,food_id,quantity_g,household_measure,notes,item_order').in('meal_id',mids).order('item_order',{ascending:true});if(r.error){toast('تعذر تحميل الأصناف',false);return}ir=r.data||[];}day={id:drow.id,day_number:1,day_name:drow.day_name||'اليوم',meals:(mr||[]).map(m=>({id:m.id,name:m.meal_name||'وجبة',items:ir.filter(i=>i.meal_id===m.id).map(i=>({id:i.id,food_id:String(i.food_id),quantity_g:num(i.quantity_g),household_measure:i.household_measure||'',notes:i.notes||'',}))}))} }renderDay();toggleEditor(true);setReadOnly(readOnly)}
 function buildDietPreview(){
  const d=diets.find(x=>x.id===editingId)||{};
  const t=calcTotals();
@@ -294,13 +294,29 @@ function prepareDietPrint(){
   }`;
 }
 function setReadOnly(ro){
-  $('editor').classList.toggle('is-viewing',ro);
-  let printBtn=$('printDietPreview');if(ro&&isAdmin){if(!printBtn){printBtn=document.createElement('button');printBtn.id='printDietPreview';printBtn.type='button';printBtn.className='rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white';printBtn.innerHTML='<i class="fa-solid fa-print ml-1"></i> طباعة';printBtn.onclick=()=>{prepareDietPrint();window.print();};$('cancelEditor').before(printBtn)}}else if(printBtn)printBtn.remove();
-  const content=$('editor').querySelector(':scope > div > .p-4');if(content){let host=content.querySelector('.diet-preview-host');if(ro){if(!host){host=document.createElement('div');host.className='diet-preview-host';content.appendChild(host)}host.innerHTML=buildDietPreview();host.classList.remove('hidden');content.querySelectorAll(':scope > section').forEach(s=>s.classList.add('hidden'))}else{host?.classList.add('hidden');content.querySelectorAll(':scope > section').forEach(s=>s.classList.remove('hidden'))}}
+  const editor=$('editor'),closeButton=$('cancelEditor');
+  editor.classList.toggle('is-viewing',ro);
+  closeButton.innerHTML=ro?'<i class="fa-solid fa-xmark" aria-hidden="true"></i>':'إلغاء';
+  closeButton.setAttribute('aria-label',ro?'إغلاق المعاينة':'إلغاء التعديل');
+  closeButton.title=ro?'إغلاق المعاينة':'إلغاء التعديل';
+  let printBtn=$('printDietPreview');
+  if(ro&&isAdmin){if(!printBtn){printBtn=document.createElement('button');printBtn.id='printDietPreview';printBtn.type='button';printBtn.className='diet-preview-print';printBtn.innerHTML='<i class="fa-solid fa-print ml-1" aria-hidden="true"></i> طباعة';printBtn.onclick=()=>{prepareDietPrint();window.print();};closeButton.before(printBtn)}}else if(printBtn)printBtn.remove();
+  const content=editor.querySelector(':scope > div > .p-4');
+  if(content){
+    let host=content.querySelector('.diet-preview-host');
+    if(ro){
+      if(!host){host=document.createElement('div');host.className='diet-preview-host';content.appendChild(host)}
+      host.innerHTML=buildDietPreview();host.classList.remove('hidden');
+      content.querySelectorAll(':scope > .diet-template-meta, :scope > section').forEach(section=>section.classList.add('hidden'));
+    }else{
+      host?.remove();
+      content.querySelectorAll(':scope > .diet-template-meta, :scope > section').forEach(section=>section.classList.remove('hidden'));
+    }
+  }
   ['dietName','description','notes','visibility','addMeal','saveDiet','saveDietBottom'].forEach(id=>{const el=$(id);if(el)el.disabled=ro});
   $('saveDiet').classList.toggle('hidden',ro);$('addMeal').classList.toggle('hidden',ro);
-  document.querySelectorAll('[data-meal-name],[data-dpb-field]').forEach(e=>{e.disabled=ro;e.readOnly=ro});
-  document.querySelectorAll('[data-add-item],[data-remove-meal],[data-pick],[data-dpb-delete],[data-move-meal]').forEach(e=>e.classList.toggle('hidden',ro));
+  document.querySelectorAll('[data-meal-name],[data-dpb-field]').forEach(el=>{el.disabled=ro;el.readOnly=ro});
+  document.querySelectorAll('[data-add-item],[data-remove-meal],[data-pick],[data-dpb-delete],[data-move-meal]').forEach(el=>el.classList.toggle('hidden',ro));
 }
 function toggleEditor(show){$('editor').classList.toggle('hidden',!show);$('editor').classList.toggle('flex',show)}
 function renderDay(){renderSummary();$('mealsEditor').innerHTML=day.meals.length?day.meals.map((m,mi)=>mealHTML(mi,m)).join(''):`<div class="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><i class="fa-solid fa-utensils text-xl"></i></div><p class="mt-3 font-extrabold text-slate-600">لم تتم إضافة أي وجبة</p><p class="mt-1 text-xs text-slate-400">ابدأ بإضافة وجبة ثم اختر الأصناف والكميات.</p></div>`;document.querySelectorAll('.food-name-text').forEach(el=>{const f=foods.find(x=>String(x.id)===String(el.dataset.foodId));el.textContent=f?.name_ar||'صنف غير موجود';if(f?.name_en){const en=document.createElement('span');en.className='food-name-en';en.textContent=f.name_en;el.appendChild(en)}});if($('saveDiet').classList.contains('hidden'))setReadOnly(true)}
@@ -359,7 +375,7 @@ async function openDeleteConfirm(diet){
   clearCache('diets');await loadDiets(true);toast('تم حذف الدايت');
  }catch(error){toast('فشل التنفيذ: '+(error.message||error),false)}
 }
-$('dietGrid').onclick=async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),cp=e.target.closest('[data-duplicate]');if(o){await openDiet(o.dataset.open);return}if(d){const x=diets.find(a=>a.id===d.dataset.del);if(x)openDeleteConfirm(x);return}if(cp)await duplicateDiet(cp.dataset.duplicate)};
+$('dietGrid').onclick=async e=>{const preview=e.target.closest('[data-preview]'),edit=e.target.closest('[data-edit]'),d=e.target.closest('[data-del]'),cp=e.target.closest('[data-duplicate]');if(preview){await openDiet(preview.dataset.preview,'preview');return}if(edit){await openDiet(edit.dataset.edit,'edit');return}if(d){const x=diets.find(a=>a.id===d.dataset.del);if(x)openDeleteConfirm(x);return}if(cp)await duplicateDiet(cp.dataset.duplicate)};
 async function duplicateDiet(id){const source=diets.find(x=>x.id===id);if(!source)return;try{await loadFoods();const {data:dr,error:de}=await supabase.from('diet_template_days').select('id,day_number,day_name').eq('diet_id',id).order('day_number',{ascending:true}).limit(1);if(de)throw de;const drow=dr&&dr[0];let meals=[];if(drow){const {data:mr,error:me}=await supabase.from('diet_template_meals').select('id,meal_name,meal_order').eq('day_id',drow.id).order('meal_order',{ascending:true});if(me)throw me;const mids=(mr||[]).map(x=>x.id);let ir=[];if(mids.length){const r=await supabase.from('diet_template_items').select('meal_id,food_id,quantity_g,household_measure,notes,item_order').in('meal_id',mids).order('item_order',{ascending:true});if(r.error)throw r.error;ir=r.data||[]}meals=(mr||[]).map(m=>({name:m.meal_name||'وجبة',items:ir.filter(i=>i.meal_id===m.id).map(i=>({food_id:String(i.food_id),quantity_g:num(i.quantity_g),household_measure:i.household_measure||'',notes:i.notes||'',}))}))}editingId=null;$('editorTitle').textContent='إنشاء نسخة من الدايت';$('dietName').value=(source.name||'دايت')+' - نسخة';$('description').value=source.description||'';$('notes').value=source.notes||'';$('visibility').value='private';day={day_number:1,day_name:'اليوم',meals};setReadOnly(false);renderDay();toggleEditor(true);toast('تم إنشاء نسخة قابلة للتعديل — اضغط حفظ لحفظها')}catch(error){toast('تعذر نسخ الدايت: '+(error.message||error),false)}}
 function buildDietPayload(visibility, totals){
   const currentDiet=editingId?diets.find(d=>d.id===editingId):null;
