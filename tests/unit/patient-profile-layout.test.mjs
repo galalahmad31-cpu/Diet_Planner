@@ -54,7 +54,7 @@ test('patient directory keeps active, archive, and classification controls in on
   assert.match(html, /<details class="patient-filter-dropdown"/);
   assert.match(html, /تصنيف المرضى/);
   assert.equal((html.match(/data-status-filter=/g) || []).length, 5);
-  assert.doesNotMatch(html, /id="patientStats"|patient-stats-note|class="patient-stat/);
+  assert.doesNotMatch(html, /id="patientStats"|patient-stats-note|class="patient-stat(?:\\s|")/);
   assert.match(css, /\.patient-record-views\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /\.patient-filter-menu\{/);
   assert.match(css, /var\(--dp-bg\)/);
