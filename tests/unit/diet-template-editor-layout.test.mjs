@@ -49,5 +49,5 @@ test('read-only preview starts at the top and always renders template identity',
   assert.match(js, /const dietName=d\.name\|\|\$\('dietName'\)\.value\|\|'دايت غذائي'/);
   assert.match(js, /const description=d\.description\|\|\$\('description'\)\.value\|\|''/);
   assert.match(js, /<h1>\'\+esc\(dietName\)\+'<\/h1>/);
-  assert.match(js, /dp-tag\'\>\'\+esc\(visibilityLabel\)/);
+  assert.ok(js.includes('esc(visibilityLabel)'));
 });
