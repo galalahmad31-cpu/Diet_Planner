@@ -224,6 +224,7 @@
     $('errorState')?.classList.add('hidden');
     $('patientContent')?.classList.remove('hidden');
     $('modulesSection')?.classList.remove('hidden');
+    activatePatientModule('measurements');
 
     updateWriteControls();
     await loadNutritionPlans();
@@ -1482,8 +1483,7 @@
         });
       }
     });
-    // Keep the workspace compact on first load; open a module only after an explicit selection.
-    activatePatientModule(null);
+    // The first module is opened after the patient record is loaded.
   }
 
   async function loadPatientRelationshipActions() {
