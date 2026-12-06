@@ -180,8 +180,8 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
 .patient-support-panel{padding:0}
 #nutritionSupportFrame{display:block;width:100%;height:1px;min-height:0!important;border:0;background:var(--dp-bg)}
 @media(max-width:680px){
-  .patient-module-tabs{gap:2px;padding:4px;margin-bottom:9px;border-radius:9px}
-  .patient-module-tab{flex:0 0 auto;min-width:max-content;min-height:38px;padding:7px 11px;border-radius:6px}
+  .patient-module-tabs{gap:2px;padding:3px;margin-bottom:8px;border-radius:8px}
+  .patient-module-tab{flex:0 0 auto;min-width:max-content;min-height:34px;padding:5px 9px;border-radius:6px}
   .patient-module-tab-copy strong{font-size:10px}
   .patient-module-panel .dashboard-panel,.patient-module-panel .measurements-panel{padding:11px 9px}
 }
@@ -813,18 +813,18 @@ body.support-delete-modal-open{overflow:hidden}
 .patient-profile-actions button:disabled{opacity:.55;cursor:wait}
 
 @media(max-width:680px){
- /* Compact patient identity: prevent the name row from stretching and pushing actions down. */
- .patient-name-bar{display:block;height:auto!important;min-height:0!important;padding:12px!important}
+ .patient-name-bar{display:block;height:auto!important;min-height:0!important;padding:10px 12px!important}
  #patientContent{display:block;height:auto!important;min-height:0!important}
- .patient-profile-identity{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start!important;gap:8px;height:auto!important;min-height:0!important}
- .patient-profile-identity #patientName{display:block;flex:0 1 auto!important;width:100%;max-width:100%;min-height:0!important;margin:0!important;line-height:1.45;overflow-wrap:anywhere}
- .patient-profile-actions{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px}
- .patient-profile-actions>button{width:100%;min-width:0;min-height:44px;padding:8px 5px;white-space:normal;line-height:1.4;font-size:10px;gap:4px}
- .patient-data-heading{margin-top:8px!important}
- .patient-data-summary{min-height:40px;gap:6px}
+ .patient-profile-identity{display:flex;flex-direction:row;align-items:center;justify-content:space-between!important;gap:8px;height:auto!important;min-height:0!important}
+ .patient-profile-identity #patientName{display:block;flex:1 1 auto!important;width:auto;max-width:100%;min-width:0;min-height:0!important;margin:0!important;font-size:clamp(15px,4vw,19px)!important;line-height:1.4;overflow-wrap:anywhere}
+ .patient-profile-actions{display:flex;width:auto;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:5px}
+ .patient-profile-actions>button{width:auto;min-width:0;min-height:32px;padding:5px 8px;white-space:nowrap;line-height:1.3;font-size:9px;gap:5px}
+ .patient-profile-actions .patient-portal-invite-toolbar{margin:0}
+ .patient-profile-actions .patient-portal-invite-button{width:auto;min-height:32px;padding:5px 8px;font-size:9px}
+ .patient-data-heading{margin-top:7px!important}
+ .patient-data-summary{min-height:34px;gap:6px}
  .patient-data-actions,.patient-data-actions .patient-save-actions{gap:4px!important}
- .patient-data-actions button{min-height:30px;padding:5px 7px;font-size:9px}
-
+ .patient-data-actions button{min-height:28px;padding:4px 7px;font-size:9px}
 }
 
 
