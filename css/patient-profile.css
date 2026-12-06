@@ -130,13 +130,6 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
 .patient-save-actions #savePatientButton{border-color:var(--dp-primary);background:var(--dp-primary);color:var(--dp-on-primary)}
 .patient-save-actions #cancelEditButton{background:var(--dp-surface-2);color:var(--dp-text-2)}
 #saveArea[hidden],#editButton[hidden]{display:none!important}
-.patient-module-tab.is-active{
-  border-color:var(--dp-primary);
-  background:color-mix(in srgb,var(--dp-primary) 13%,var(--dp-surface));
-  color:var(--dp-primary);
-  box-shadow:none;
-}
-.patient-module-tab.is-active>i{color:var(--dp-primary);opacity:1}
 @media(max-width:680px){
   .patient-data-module-panel>.patient-data-content{gap:12px;padding:12px 12px 11px}
   .patient-data-fields{gap:8px 10px}
@@ -1027,3 +1020,7 @@ body.support-delete-modal-open{overflow:hidden}
   .fixed-diets-panel{animation:none}
   .fixed-diet-apply{transition:none}
 }
+
+/* Active tab contrast override — intentionally last in this page stylesheet. */
+.patient-module-tabs .patient-module-tab.is-active{border-color:var(--dp-primary);background:color-mix(in srgb,var(--dp-primary) 13%,var(--dp-surface));color:var(--dp-primary);box-shadow:none}
+.patient-module-tabs .patient-module-tab.is-active>i{color:var(--dp-primary);opacity:1}
