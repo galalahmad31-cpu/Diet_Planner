@@ -19,9 +19,9 @@
       tr.className = "lab-entry-row";
       tr.dataset.labEditor = "true";
       if (row?.id) tr.dataset.labId = row.id;
-      tr.innerHTML = '<td><input type="date" data-lab-field="test_date" required aria-label="تاريخ التحليل"></td>' +
-        fields.map(([key,label,type,max]) => '<td><input type="'+type+'" data-lab-field="'+key+'" maxlength="'+max+'" aria-label="'+label+'" '+(key==="test_name"||key==="result_value"?"required":"")+'></td>').join("") +
-        '<td class="no-print lab-actions"><button type="button" data-lab-save>حفظ</button><button type="button" data-lab-cancel>إلغاء</button></td>';
+      tr.innerHTML = '<td data-label="التاريخ"><input type="date" data-lab-field="test_date" required aria-label="تاريخ التحليل"></td>' +
+        fields.map(([key,label,type,max]) => '<td data-label="'+label+'"><input type="'+type+'" data-lab-field="'+key+'" maxlength="'+max+'" aria-label="'+label+'" '+(key==="test_name"||key==="result_value"?"required":"")+'></td>').join("") +
+        '<td class="no-print lab-actions" data-label="إجراء"><button type="button" data-lab-save>حفظ</button><button type="button" data-lab-cancel>إلغاء</button></td>';
       tr.querySelector('[data-lab-field="test_date"]').value = row?.test_date || today();
       fields.forEach(([key]) => { tr.querySelector('[data-lab-field="'+key+'"]').value = row?.[key] || ""; });
       return tr;
