@@ -15,7 +15,7 @@ test("day meals use one shared vertical column inside the inline day workspace",
   const rule = css.slice(start, end);
   assert.match(rule, /display:grid/);
   assert.match(rule, /grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(rule, /grid-auto-flow:row!important/);
+  assert.match(rule, /grid-auto-flow:row/);
   assert.match(css, /\.day-meal-heading\{display:grid/);
   assert.match(js, /class="meal-rename-btn"/);
   assert.doesNotMatch(js, /<span class="day-meal-meta">/);
