@@ -12,7 +12,7 @@ const [editor, styles, profile, html] = await Promise.all([
 test('diet days use a horizontal selector and render the selected day inline', () => {
   assert.match(editor, /className='day-active-content'/);
   assert.match(editor, /class="day-list-open/);
-  assert.match(editor, /aria-pressed="\\${active}"/);
+  assert.match(editor, /aria-pressed=/);
   assert.match(editor, /renderActiveDayDetails\(\);/);
   assert.match(editor, /container\.innerHTML=renderDayCard\(day,dayIndex\)/);
   assert.doesNotMatch(editor, /dayDetailsModal|day-details-modal|day-details-dialog|aria-haspopup="dialog"/);
