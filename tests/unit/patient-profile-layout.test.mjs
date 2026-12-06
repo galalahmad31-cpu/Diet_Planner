@@ -55,7 +55,11 @@ test('patient directory keeps active, archive, and classification controls in on
   assert.match(html, /تصنيف المرضى/);
   assert.equal((html.match(/data-status-filter=/g) || []).length, 5);
   assert.doesNotMatch(html, /id="patientStats"|patient-stats-note|class="patient-stat(?:\\s|")/);
-  assert.match(css, /\.patient-record-views\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.patient-record-views\{[\s\S]*?grid-column:1 \/ -1;[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.patient-record-views\{[\s\S]*?min-width:0;[\s\S]*?box-sizing:border-box/);
+  assert.match(html, /<span>تصنيف المرضى<\/span>/);
+  assert.doesNotMatch(html, /patientFilterCount|patientFilterLabel/);
+  assert.doesNotMatch(css, /patient-filter-trigger-meta/);
   assert.match(css, /\.patient-filter-menu\{/);
   assert.match(css, /var\(--dp-bg\)/);
   assert.doesNotMatch(css, /\.patient-stats|\.patient-stat\{/);
@@ -67,8 +71,6 @@ test('patient directory classification reuses existing status filters and displa
   const js = await readFile(new URL('../../js/patient.js', import.meta.url), 'utf8');
   assert.match(js, /state.statusFilter === 'linked'[\s\S]*?patient.isLinked/);
   assert.match(js, /data-status-filter/);
-  assert.match(js, /patientFilterLabel/);
-  assert.match(js, /patientFilterCount/);
   assert.match(js, /filterButton\.closest\('details'\)\?\.removeAttribute\('open'\)/);
   assert.match(js, /set_patient_archive_status/);
   assert.match(js, /create_professional_patient/);
@@ -78,6 +80,6 @@ test('patient directory classification reuses existing status filters and displa
 
 test('patient directory assets use a single refreshed version for the redesigned controls', async () => {
   const html = await readFile(new URL('../../patient.html', import.meta.url), 'utf8');
-  assert.match(html, /js\/patient\.js\?v=20261206-inline-filter-v1/);
-  assert.match(html, /css\/patient\.css\?v=20261206-inline-filter-v1/);
+  assert.match(html, /js\/patient\.js\?v=20261206-inline-filter-v2/);
+  assert.match(html, /css\/patient\.css\?v=20261206-inline-filter-v2/);
 });
