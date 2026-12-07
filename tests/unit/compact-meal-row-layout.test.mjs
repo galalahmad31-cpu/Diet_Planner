@@ -11,8 +11,9 @@ test("compact food rows keep every field on one horizontal row at phone widths",
  assert.match(builder,/class="dpb-empty-row"/);
  const phoneBlock=styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1]||"";
  assert.ok(phoneBlock.includes(".dpb-table--compact tr{display:grid;grid-template-columns:4fr 2fr 2fr 3fr 1fr"));
+ assert.match(phoneBlock,/\.dpb-table--compact td\{[^}]*grid-row:1/);
  for (const field of ["food","grams","household","notes","actions"]) {
-  assert.match(phoneBlock,new RegExp("td\\.dpb-"+field+"\\{[^}]*grid-row:1"),field+" must remain on the same row");
+  assert.match(phoneBlock,new RegExp("td\\.dpb-"+field+"\\{[^}]*grid-column:"),field+" must have a single horizontal column");
  }
  assert.doesNotMatch(phoneBlock,/grid-template-rows:auto auto/);
  assert.doesNotMatch(styles.slice(0,styles.indexOf("/* Phone compact rows:")),/dpb-table--compact/);
