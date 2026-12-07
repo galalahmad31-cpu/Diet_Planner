@@ -39,7 +39,7 @@ test('day edit, save, duplicate, delete and food workflows remain connected', ()
 
 test('diet plan styles have a single compact layout definition without appended override layers', () => {
   assert.equal((styles.match(/Diet-plan editor — single source of layout rules/g)||[]).length, 1);
-  assert.equal((styles.match(/#daysContainer \.day-list\{/g)||[]).length, 1);
+  assert.equal((styles.match(/#daysContainer \.day-toolbar-row\{/g)||[]).length, 1);
   assert.equal((styles.match(/#daysContainer \.day-meal-heading\{/g)||[]).length, 1);
   assert.match(styles, /\.dpn-ring\{display:none\}/);
   assert.match(styles, /\.day-notes-disclosure/);
