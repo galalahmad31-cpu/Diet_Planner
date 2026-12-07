@@ -110,7 +110,7 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
-  assert.ok(html.includes('css/patient-profile.css?v=20261207-restored-segmented-tabs-v1'));
+  assert.ok(html.includes('css/patient-profile.css?v=20261207-plan-dropdowns-v1'));
 });
 
 test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
@@ -133,4 +133,14 @@ test('active patient module tab uses the restored filled segmented state', () =>
   assert.match(css, /\.patient-module-tab\.is-active\{[\s\S]*?background:var\(--dp-primary\)[\s\S]*?color:var\(--dp-on-primary\)/);
   assert.match(css, /\.patient-module-tab\.is-active>i\{opacity:1\}/);
   assert.doesNotMatch(css, /\.patient-module-tab\.is-active::after/);
+});
+
+test('embedded diet day navigation uses one dropdown with add-day and print actions in one row', async () => {
+  const dietJs = await readFile(new URL('../../js/visit-diet-plan.js', import.meta.url), 'utf8');
+  const dietCss = await readFile(new URL('../../css/diet-plan.css', import.meta.url), 'utf8');
+  assert.match(dietJs, /data-day-select/);
+  assert.match(dietJs, /data-action="dietPlan\.addNewDay"/);
+  assert.match(dietJs, /data-action="dietPlan\.openPrintSettingsModal"/);
+  assert.match(dietCss, /\.day-toolbar-row\{display:flex/);
+  assert.doesNotMatch(html, /visit-diet-actions no-print/);
 });

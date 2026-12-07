@@ -1513,11 +1513,18 @@
     window.addEventListener('dp-nutrition-plan-content-changed', () => {
       void loadNutritionPlans();
     });
-    $('addPlanButton')?.addEventListener('click', addNutritionPlan);
-    $('addExchangePlanButton')?.addEventListener('click', addExchangeNutritionPlan);
+    $('addPlanButton')?.addEventListener('click', () => {
+      $('addPlanButton')?.closest('.followup-plan-menu')?.removeAttribute('open');
+      addNutritionPlan();
+    });
+    $('addExchangePlanButton')?.addEventListener('click', () => {
+      $('addExchangePlanButton')?.closest('.followup-plan-menu')?.removeAttribute('open');
+      addExchangeNutritionPlan();
+    });
     $('visitsList')?.addEventListener('click', (event) => {
       const button = event.target.closest('[data-open-plan]');
       if (!button) return;
+      button.closest('.followup-plan-menu')?.removeAttribute('open');
       openPlanWorkspace(button.dataset.openPlan, button.dataset.planType);
     });
     $('weightTableContainer')?.addEventListener('click', (event) => {

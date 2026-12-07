@@ -29,5 +29,16 @@ test('patient navigation restores the contained segmented bar and filled active 
   assert.match(html, /data-module="plans"/);
   assert.match(html, /id="addPlanButton"/);
   assert.match(html, /id="addExchangePlanButton"/);
-  assert.match(html, /dietPlan\.openPrintSettingsModal/);
+  assert.match(html, /id="planWorkspace"/);
+});
+
+test('plan chooser groups existing plans and both plan creation actions in a compact dropdown', () => {
+  assert.match(html, /class="followup-plan-menu"/);
+  assert.match(html, /قائمة الخطط/);
+  assert.match(html, /id="visitsList"/);
+  assert.match(html, /id="addPlanButton"/);
+  assert.match(html, /id="addExchangePlanButton"/);
+  assert.match(html, /class="followup-plan-toolbar"/);
+  assert.doesNotMatch(html, /followup-plan-create-actions/);
+  assert.match(profileStyles, /\.followup-plan-popover\{/);
 });

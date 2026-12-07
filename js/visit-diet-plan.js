@@ -778,21 +778,27 @@ function closeDayDetails(){
 function renderDays(){
  const container=document.getElementById('daysContainer');
  if(!container)return;
- let list=container.querySelector('.day-list');
+ let list=container.querySelector('.day-toolbar-row');
  let content=container.querySelector('.day-active-content');
- if(!list){list=document.createElement('div');list.className='day-list';container.prepend(list);}
+ if(!list){list=document.createElement('div');list.className='day-toolbar-row no-print';container.prepend(list);}
  if(!content){content=document.createElement('div');content.className='day-active-content';container.append(content);}
+ if(!list.dataset.bound){
+  list.addEventListener('change',event=>{
+   const select=event.target.closest('[data-day-select]');
+   if(select&&select.value)openDayDetails(select.value);
+  });
+  list.dataset.bound='1';
+ }
+ const actions='<div class="visit-diet-actions"><button type="button" data-action="dietPlan.addNewDay" class="visit-diet-action-button visit-diet-add-button"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>إضافة يوم</span></button><button type="button" data-action="dietPlan.openPrintSettingsModal" class="visit-diet-action-button visit-diet-print-button"><i class="fa-solid fa-print" aria-hidden="true"></i><span>طباعة</span></button></div>';
  if(!daysData.length){
   activeDayDetailsId=null;
-  list.innerHTML='';
+  list.innerHTML='<label class="day-select-wrap"><span>قائمة الأيام</span><select data-day-select aria-label="قائمة الأيام" disabled><option>لا توجد أيام</option></select></label>'+actions;
   content.innerHTML='<div class="day-empty-state">لا توجد أيام غذائية بعد. أضف يومًا جديدًا للبدء.</div>';
   return;
  }
  if(!daysData.some(day=>String(day.id)===activeDayDetailsId))activeDayDetailsId=String(daysData[0].id);
- list.innerHTML=daysData.map((day,index)=>{
-  const active=String(day.id)===activeDayDetailsId;
-   return `<button type="button" class="day-list-open${active?' is-active':''}" data-day-open="${escapeHtml(day.id)}" onclick="window.dietPlan.openDayDetails('${escapeHtml(day.id)}')" aria-pressed="${active}" aria-label="عرض ${escapeHtml(day.title||`اليوم ${index+1}`)}">${String(index+1).padStart(2,'0')}</button>`;
- }).join('');
+ const options=daysData.map((day,index)=>'<option value="'+escapeHtml(day.id)+'"'+(String(day.id)===activeDayDetailsId?' selected':'')+'>'+escapeHtml(day.title||('اليوم '+(index+1)))+'</option>').join('');
+ list.innerHTML='<label class="day-select-wrap"><span>قائمة الأيام</span><select data-day-select aria-label="قائمة الأيام">'+options+'</select></label>'+actions;
  renderActiveDayDetails();
 }
 function openPrintSettingsModal(){
