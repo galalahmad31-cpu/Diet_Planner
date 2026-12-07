@@ -38,5 +38,7 @@ test('plan chooser groups existing plans and both plan creation actions in a com
   assert.match(html, /id="visitsList"/);
   assert.match(html, /id="addPlanButton"/);
   assert.match(html, /id="addExchangePlanButton"/);
+  assert.match(html, /class="followup-plan-toolbar"/);
+  assert.doesNotMatch(html, /followup-plan-create-actions/);
   assert.match(profileStyles, /\.followup-plan-popover\{/);
 });
