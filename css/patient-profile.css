@@ -220,9 +220,10 @@ body.support-delete-modal-open{overflow:hidden}
  #planWorkspace .visit-diet-action-button{width:auto;min-height:30px;padding:5px 9px;font-size:9px;white-space:nowrap;border-radius:8px}
 }
 @media(max-width:420px){
- .followup-days-heading{align-items:flex-start}
- .followup-plan-toolbar{gap:5px}
- .followup-plan-menu>summary{gap:5px;padding-inline:7px;font-size:8px}
+ .followup-days-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+ .followup-plan-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;width:100%}
+ .followup-plan-menu{min-width:0}
+ .followup-plan-menu>summary{width:100%;gap:5px;padding-inline:7px;font-size:8px}
  .followup-add-button,.followup-add-button.followup-add-exchange-button{gap:3px;padding-inline:6px;font-size:8px}
 }
 
