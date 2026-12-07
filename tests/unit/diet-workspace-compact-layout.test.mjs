@@ -25,7 +25,7 @@ test('compact food rows keep name, grams, household measure, notes and delete on
 
 test('patient navigation restores the contained segmented bar and filled active tab', () => {
   assert.match(profileStyles, /\.patient-module-tabs\{[\s\S]*?background:var\(--dp-surface-2\)/);
-  assert.match(profileStyles, /\.patient-module-tab\.is-active\{[\s\S]*?background:var\(--dp-primary\)/);
+  assert.match(profileStyles, /html body \.patient-module-tabs>\.patient-module-tab\.is-active\{[^}]*background:var\(--dp-primary\)!important;[^}]*color:#fff!important/);
   assert.match(html, /data-module="plans"/);
   assert.match(html, /id="addPlanButton"/);
   assert.match(html, /id="addExchangePlanButton"/);
@@ -40,5 +40,6 @@ test('plan chooser groups existing plans and both plan creation actions in a com
   assert.match(html, /id="addExchangePlanButton"/);
   assert.match(html, /class="followup-plan-toolbar"/);
   assert.doesNotMatch(html, /followup-plan-create-actions/);
-  assert.match(profileStyles, /\.followup-plan-popover\{/);
+  assert.match(profileStyles, /\.followup-plan-popover\{[^}]*inset-inline-end:0/);
+  assert.match(profileStyles, /\.followup-add-button[^}]*background:var\(--dp-primary\)!important;color:#fff!important/);
 });
