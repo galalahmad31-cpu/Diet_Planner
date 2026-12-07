@@ -131,5 +131,5 @@ test('patient data panel is a compact non-collapsible clinical profile with edit
 test('active patient module tab uses a compact underline without a filled pill', () => {
   assert.match(css, /\.patient-module-tab\.is-active\{[^}]*background:transparent[^}]*color:var\(--dp-primary\)/);
   assert.match(css, /\.patient-module-tab\.is-active::after/);
-  assert.match(css, /\.patient-module-tab\.is-active>i\{color:var\(--dp-primary\)/);
+  assert.match(css, /\.patient-module-tab\.is-active>i\{opacity:1;color:var\(--dp-primary\)/);
 });
