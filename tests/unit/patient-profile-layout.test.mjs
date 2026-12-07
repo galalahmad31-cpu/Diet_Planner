@@ -141,6 +141,6 @@ test('embedded diet day navigation uses one dropdown with add-day and print acti
   assert.match(dietJs, /data-day-select/);
   assert.match(dietJs, /data-action="dietPlan\.addNewDay"/);
   assert.match(dietJs, /data-action="dietPlan\.openPrintSettingsModal"/);
-  assert.match(dietCss, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\\\(0,1fr\\\) auto/);
+  assert.match(dietCss, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.doesNotMatch(html, /visit-diet-actions no-print/);
 });
