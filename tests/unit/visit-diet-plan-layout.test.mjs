@@ -42,5 +42,9 @@ test('diet plan styles have a single compact layout definition without appended 
   assert.ok((styles.match(/#daysContainer \.day-toolbar-row\{/g)||[]).length >= 1);
   assert.equal((styles.match(/#daysContainer \.day-meal-heading\{/g)||[]).length, 1);
   assert.match(styles, /\.dpn-ring\{display:none\}/);
+  assert.match(styles, /#daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(styles, /#daysContainer \.day-select-wrap\{display:grid;grid-template-columns:auto minmax\(0,1fr\)/);
+  assert.match(styles, /#daysContainer \.day-select-wrap select\{display:block;width:100%;min-width:0/);
+  assert.match(styles, /#daysContainer \.visit-diet-actions\{display:flex;flex:0 0 auto/);
   assert.match(styles, /\.day-notes-disclosure/);
 });
