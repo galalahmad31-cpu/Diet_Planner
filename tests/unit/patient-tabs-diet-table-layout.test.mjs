@@ -23,7 +23,7 @@ test("diet plan table columns use one explicit colgroup and a readable tablet wi
   assert.ok(renderer.includes("const columnWidths=editable?[31,12,25,20,12]:[36,14,29,21]"));
   assert.ok(renderer.includes("const columns='<colgroup>'+columnWidths.map(width=>'<col style=\"width:'+width+'%\">').join('')+'</colgroup>';"));
   assert.ok(styles.includes(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:10px}"));
-  assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 2);
+  assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 3);
   assert.ok(styles.includes("@media(max-width:640px){\n .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{min-width:0}"));
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
   assert.ok(html.includes("diet-plan.css?v=20261207-day-toolbar-table-columns-v1"));
