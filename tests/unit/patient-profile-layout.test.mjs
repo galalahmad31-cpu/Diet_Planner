@@ -31,8 +31,8 @@ test('patient identity and portal link stay compact on narrow screens', () => {
 
 test('patient module navigation remains a compact horizontally scrollable strip', () => {
   assert.match(css, /\.patient-module-tabs\{[\s\S]*?overflow-x:auto/);
-  assert.match(css, /\.patient-module-tab\{[\s\S]*?min-height:36px/);
-  assert.match(css, /@media\(max-width:680px\)[\s\S]*?\.patient-module-tab\{[^}]*min-height:34px/);
+  assert.match(css, /\.patient-module-tab\{[\s\S]*?min-height:30px/);
+  assert.match(css, /@media\(max-width:680px\)[\s\S]*?\.patient-module-tab\{[^}]*min-height:28px/);
 });
 
 
