@@ -11,8 +11,9 @@ const [editor, styles, profile, html] = await Promise.all([
 
 test('diet plan renders one selected day with a compact, semantic day selector', () => {
   assert.match(editor, /className='day-active-content'/);
-  assert.match(editor, /class="day-list-open/);
-  assert.match(editor, /aria-pressed=/);
+  assert.match(editor, /data-day-select/);
+  assert.match(editor, /className='day-toolbar-row no-print'/);
+  assert.match(editor, /openDayDetails\(select\.value\)/);
   assert.match(editor, /container\.innerHTML=renderDayCard\(day,dayIndex\)/);
   assert.doesNotMatch(editor, /day-list-status|day-list-calories|وجبات · .*أصناف/);
   assert.doesNotMatch(editor, /class="meal-rename-btn"/);
