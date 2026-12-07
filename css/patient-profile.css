@@ -149,7 +149,8 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
 .patient-module-tab-copy{display:block;min-width:0}
 .patient-module-tab-copy strong{color:inherit;font:inherit}
 .patient-module-tab:hover{background:var(--dp-surface-3);color:var(--dp-text)}
-.patient-module-tab.is-active{border-color:var(--dp-primary);background:var(--dp-primary);color:var(--dp-on-primary);box-shadow:0 1px 3px var(--dp-shadow)}
+html body .patient-module-tabs>.patient-module-tab.is-active{border-color:var(--dp-primary)!important;background:var(--dp-primary)!important;color:#fff!important;box-shadow:0 1px 3px var(--dp-shadow)}
+html body .patient-module-tabs>.patient-module-tab.is-active :is(i,strong,span){color:#fff!important;opacity:1}
 .patient-module-tab.is-active>i{opacity:1}
 .patient-module-tab:focus-visible{outline:2px solid var(--dp-focus-ring-strong);outline-offset:2px}
 .patient-module-panel{width:100%;min-width:0;background:var(--dp-surface);border:1px solid var(--dp-border);border-radius:13px;box-shadow:0 2px 8px var(--dp-shadow);overflow:hidden}
@@ -179,76 +180,50 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
 body.support-delete-modal-open{overflow:hidden}
 
 
-/* Patient follow-up days and the embedded visit workspace. */
-.followup-days-card{padding:12px;border:1px solid var(--dp-border,#e3ece8);border-radius:14px;background:var(--dp-surface,#fff)}
-.followup-days-toolbar{display:block;min-width:0;direction:rtl}
-.followup-days-details{display:block;width:100%;min-width:0}
-.followup-days-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;padding:0 1px 9px}
-.followup-days-heading>strong{color:var(--dp-text,#263f38);font-size:12px;font-weight:900}
-.followup-plan-actions{display:flex;align-items:center;gap:12px;min-width:0}
-.followup-add-button{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:28px;padding:3px 1px;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--dp-primary,#16856d);font:800 10px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
-.followup-add-button:hover:not(:disabled){border-bottom-color:currentColor;background:transparent;color:var(--dp-primary-hover,#126f5b)}
-.followup-add-button:disabled{opacity:.5;cursor:not-allowed}
-.followup-add-exchange-button{background:transparent;color:var(--dp-accent,#596b9a)}
-.followup-add-exchange-button:hover:not(:disabled){background:transparent;border-bottom-color:currentColor;color:var(--dp-accent-hover,#465781)}
-.followup-state{padding:9px;text-align:center;color:var(--dp-muted,#8a9891);font-size:10px;font-weight:700}
-.followup-days-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:7px;width:100%;min-width:0;margin-top:2px;padding:0;overflow:visible}
-.followup-day-row{display:flex;align-items:center;gap:8px;min-width:0;box-sizing:border-box;padding:8px 9px;border:1px solid var(--dp-border,#e8eeea);border-radius:11px;background:var(--dp-surface,#fff);transition:border-color .15s,background .15s}
-.followup-day-open{display:flex;align-items:center;gap:8px;flex:1 1 auto;width:100%;min-width:0;padding:0;border:0;background:transparent;text-align:right;cursor:pointer;overflow:hidden}
-.followup-day-open::before,.followup-day-open::after{content:none!important;display:none!important}
-.followup-day-open i,.followup-day-open svg{display:none!important}
-.followup-day-number{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--dp-surface-2,#eaf4ee);color:var(--dp-primary,#287153);font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;border:1px solid var(--dp-border,#dcebe2)}
-.followup-day-copy{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
-.followup-day-title{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dp-text,#35483e);font-size:11px;font-weight:800;line-height:1.45;text-align:right}
-.followup-day-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dp-muted,#82918a);font-size:9px;font-weight:600;line-height:1.4}
-.followup-day-open.is-active .followup-day-number{background:var(--dp-primary,#26765a);color:#fff;border-color:var(--dp-primary,#26765a)}
-.followup-day-open.is-active .followup-day-title{color:var(--dp-primary,#26765a)}
-.followup-day-row:has(.followup-day-open.is-active){border-color:var(--dp-primary,#8bbda4);background:var(--dp-surface-2,#f2f8f4)}
-.followup-day-delete{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;margin:0;padding:0;border:1px solid var(--dp-border,#f1dada);border-radius:8px;background:var(--dp-surface,#fff7f7);color:var(--dp-danger,#b94b55);font-size:10px;line-height:1;cursor:pointer}
-.followup-day-delete i{display:block;line-height:1}
-.followup-day-delete:hover{background:var(--dp-danger,#b94b55);border-color:var(--dp-danger,#b94b55);color:#fff}
-.followup-day-delete:focus-visible{outline:2px solid color-mix(in srgb,var(--dp-danger,#b94b55) 30%,transparent);outline-offset:2px}
-.followup-day-delete:active{transform:scale(.96)}
-@media(max-width:640px){
-  .followup-days-card{padding:10px}
-  .followup-days-heading{align-items:center;flex-direction:row;gap:8px;padding:0 1px 8px}
-  .followup-plan-actions{display:flex;align-items:center;justify-content:flex-start;gap:10px}
-  .followup-plan-actions .followup-add-button{width:auto;min-height:28px;padding:3px 1px;font-size:9px;white-space:nowrap}
-  .followup-days-list{grid-template-columns:1fr;gap:6px}
-  .followup-day-row{padding:7px 8px}
-  .followup-day-number{width:28px;height:28px;flex-basis:28px}
-  .followup-day-title{font-size:10px}
-  .patient-plan-workspace-panel .visit-main-shell{padding:0}
-  #planWorkspace .embedded-diet-plan>.visit-diet-inner{gap:9px!important}
-  #planWorkspace .embedded-diet-plan>.visit-diet-inner>section:first-child{padding:10px!important;border-radius:12px!important}
-  #planWorkspace .visit-diet-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:0}
-  #planWorkspace .visit-diet-action-button{width:auto;min-height:30px;padding:5px 9px;font-size:9px;white-space:nowrap;border-radius:8px}
-}
-.patient-plan-workspace-panel{margin-top:13px;border:0;border-radius:0;background:transparent;overflow:visible}
-.patient-plan-workspace-panel[hidden]{display:none!important}
-
-/* Compact saved-plan selector with separate plan-creation actions. */
-.followup-days-heading{align-items:center}
-.followup-plan-toolbar{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0}
+/* Patient follow-up workspace: one source of truth for plan and day controls. */
+.followup-days-card{position:relative;overflow:visible;padding:12px;border:1px solid var(--dp-border);border-radius:14px;background:var(--dp-surface)}
+.followup-days-toolbar,.followup-days-details{display:block;width:100%;min-width:0;overflow:visible;direction:rtl}
+.followup-days-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:0 1px 9px}
+.followup-days-heading>strong{flex:0 0 auto;color:var(--dp-text);font-size:12px;font-weight:900;white-space:nowrap}
+.followup-plan-toolbar{position:relative;display:flex;flex:0 1 auto;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
 .followup-plan-menu{position:relative;flex:0 0 auto}
-.followup-plan-menu>summary{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:5px 9px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);color:var(--dp-text);font:800 10px Cairo,sans-serif;cursor:pointer;list-style:none;white-space:nowrap}
+.followup-plan-menu>summary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid var(--dp-border);border-radius:9px;background:var(--dp-surface-2);color:var(--dp-text);font:800 10px var(--dp-font,Cairo,sans-serif);cursor:pointer;list-style:none;white-space:nowrap}
 .followup-plan-menu>summary::-webkit-details-marker{display:none}
 .followup-plan-menu>summary i{font-size:10px;color:var(--dp-primary)}
-.followup-plan-popover{position:absolute;z-index:40;inset-inline-start:0;top:calc(100% + 6px);display:grid;gap:6px;width:min(290px,calc(100vw - 40px));max-height:min(65vh,420px);overflow:auto;padding:8px;border:1px solid var(--dp-border);border-radius:11px;background:var(--dp-surface);box-shadow:0 12px 30px var(--dp-shadow)}
-#visitsList.followup-days-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;max-height:300px;margin:0;overflow:visible}
-#visitsList .followup-day-row{min-height:42px;padding:5px 7px}
-#visitsList .followup-day-number{width:25px;height:25px;flex-basis:25px}
+.followup-plan-menu[open]>summary{border-color:var(--dp-primary);background:var(--dp-surface-3)}
+.followup-plan-popover{position:absolute;z-index:100;inset-inline-start:auto;inset-inline-end:0;top:calc(100% + 7px);display:grid;gap:7px;width:min(320px,calc(100vw - 48px));max-height:min(65vh,420px);overflow:auto;padding:9px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-surface);box-shadow:0 12px 30px var(--dp-shadow)}
+#visitsList.followup-days-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:none;margin:0;padding:0;overflow:visible}
+#visitsList .followup-day-row{min-height:44px;padding:6px 8px}
+#visitsList .followup-day-number{width:28px;height:28px;flex-basis:28px}
 #visitsList .followup-day-title{font-size:10px}
-#visitsList .followup-day-meta{font-size:8px}
-#visitsList .followup-day-delete{width:27px;height:27px;flex-basis:27px}
-.followup-plan-popover .followup-state{padding:5px;font-size:9px}
-.followup-plan-toolbar>.followup-add-button{min-height:30px;padding:4px 0;font-size:10px}
-@media(max-width:640px){
- .followup-days-heading{justify-content:space-between}
- .followup-plan-toolbar{gap:8px}
- .followup-plan-menu>summary{min-height:30px;padding:5px 8px;font-size:9px}
- .followup-plan-toolbar>.followup-add-button{font-size:9px}
- .followup-plan-popover{width:min(280px,calc(100vw - 32px))}
+#visitsList .followup-day-meta{font-size:9px}
+#visitsList .followup-day-delete{width:29px;height:29px;flex-basis:29px}
+.followup-plan-popover .followup-state{padding:7px;font-size:10px}
+.followup-add-button,.followup-add-button.followup-add-exchange-button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;min-width:max-content;min-height:34px;padding:6px 10px;border:1px solid var(--dp-primary);border-radius:9px;background:var(--dp-primary)!important;color:#fff!important;font:800 10px var(--dp-font,Cairo,sans-serif);white-space:nowrap;cursor:pointer}
+.followup-add-button:hover:not(:disabled),.followup-add-button.followup-add-exchange-button:hover:not(:disabled){border-color:var(--dp-primary-hover);background:var(--dp-primary-hover)!important;color:#fff!important}
+.followup-add-button:disabled{opacity:.55;cursor:not-allowed}
+.followup-add-button i{color:inherit!important}
+.patient-plan-workspace-panel{margin-top:13px;border:0;border-radius:0;background:transparent;overflow:visible}
+.patient-plan-workspace-panel[hidden]{display:none!important}
+@media(max-width:680px){
+ .followup-days-card{padding:10px}
+ .followup-days-heading{gap:8px;padding-bottom:8px}
+ .followup-days-heading>strong{font-size:11px}
+ .followup-plan-toolbar{gap:6px}
+ .followup-plan-menu>summary{min-height:33px;padding:5px 8px;font-size:9px}
+ .followup-add-button,.followup-add-button.followup-add-exchange-button{min-height:33px;padding:5px 8px;font-size:9px}
+ .followup-plan-popover{width:min(300px,calc(100vw - 36px))}
+ .patient-plan-workspace-panel .visit-main-shell{padding:0}
+ #planWorkspace .embedded-diet-plan>.visit-diet-inner{gap:9px!important}
+ #planWorkspace .embedded-diet-plan>.visit-diet-inner>section:first-child{padding:10px!important;border-radius:12px!important}
+ #planWorkspace .visit-diet-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:0}
+ #planWorkspace .visit-diet-action-button{width:auto;min-height:30px;padding:5px 9px;font-size:9px;white-space:nowrap;border-radius:8px}
+}
+@media(max-width:420px){
+ .followup-days-heading{align-items:flex-start}
+ .followup-plan-toolbar{gap:5px}
+ .followup-plan-menu>summary{gap:5px;padding-inline:7px;font-size:8px}
+ .followup-add-button,.followup-add-button.followup-add-exchange-button{gap:3px;padding-inline:6px;font-size:8px}
 }
 
 /* Patient energy calculator — one compact, mobile-first clinical workspace. */
