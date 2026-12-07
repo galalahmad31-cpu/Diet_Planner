@@ -27,8 +27,10 @@ test("weight history remains a spreadsheet-style table on every screen", async (
   for (const label of ["التاريخ", "الوزن (كجم)", "نسبة الدهون", "ملاحظات المريض"]) {
     assert.ok(js.includes('data-label="' + label + '"'));
   }
-  assert.match(css, /#measurementsPanel \.measurements-table\{display:table;width:max\(100%,1200px\);min-width:1200px/);\n  assert.match(css, /#measurementsPanel \.measurements-table thead\{display:table-header-group\}/);\n  assert.doesNotMatch(css, /#measurementsPanel \.measurements-table tbody tr\{display:grid/);
-  assert.match(css, /#measurementsPanel \.measurements-table tbody tr\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /#measurementsPanel \.measurements-table\{display:table;width:100%;min-width:1200px/);
+  assert.match(css, /#measurementsPanel \.measurements-table thead\{display:table-header-group\}/);
+  assert.doesNotMatch(css, /#measurementsPanel \.measurements-table tbody tr\{display:grid/);
+  assert.match(css, /\.measurements-table-wrap\{[^}]*overflow-x:auto/);
 });
 
 test("lab history remains a spreadsheet-style table on every screen", async () => {
@@ -39,11 +41,13 @@ test("lab history remains a spreadsheet-style table on every screen", async () =
   for (const label of ["التاريخ", "اسم التحليل", "النتيجة", "الوحدة", "المدى المرجعي", "ملاحظات"]) {
     assert.ok(js.includes('data-label="' + label + '"'));
   }
-  assert.match(css, /#measurementsPanel \.lab-table\{display:table;width:max\(100%,940px\);min-width:940px/);\n  assert.match(css, /#measurementsPanel \.lab-table thead\{display:table-header-group\}/);\n  assert.doesNotMatch(css, /#measurementsPanel \.lab-table tbody tr\{display:grid/);
-  assert.match(css, /#measurementsPanel \.lab-table tbody tr\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /#measurementsPanel \.lab-table\{display:table;width:100%;min-width:940px/);
+  assert.match(css, /#measurementsPanel \.lab-table thead\{display:table-header-group\}/);
+  assert.doesNotMatch(css, /#measurementsPanel \.lab-table tbody tr\{display:grid/);
+  assert.match(css, /\.lab-table-wrap\{[^}]*overflow:auto/);
 });
 
-test("measurements assets use refreshed cache versions", async () => {
+test("measurement and lab assets use refreshed cache versions", async () => {
   const html = await read("../../patient-profile.html");
   assert.match(html, /weight-logs-table\.css\?v=20261207-clinical-table-view-v2/);
   assert.match(html, /patient-lab-results\.css\?v=20261207-clinical-table-view-v2/);
