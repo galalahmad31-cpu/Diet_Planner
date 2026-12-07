@@ -31,8 +31,8 @@ test('patient identity and portal link stay compact on narrow screens', () => {
 
 test('patient module navigation remains a compact horizontally scrollable strip', () => {
   assert.match(css, /\.patient-module-tabs\{[\s\S]*?overflow-x:auto/);
-  assert.match(css, /\.patient-module-tab\{[\s\S]*?min-height:36px/);
-  assert.match(css, /@media\(max-width:680px\)[\s\S]*?\.patient-module-tab\{[^}]*min-height:34px/);
+  assert.match(css, /\.patient-module-tab\{[\s\S]*?min-height:30px/);
+  assert.match(css, /@media\(max-width:680px\)[\s\S]*?\.patient-module-tab\{[^}]*min-height:28px/);
 });
 
 
@@ -109,7 +109,7 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
-  assert.ok(html.includes('css/patient-profile.css?v=20261207-compact-measurements-v1'));
+  assert.ok(html.includes('css/patient-profile.css?v=20261207-flat-compact-tabs-v1'));
 });
 
 test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
@@ -128,7 +128,8 @@ test('patient data panel is a compact non-collapsible clinical profile with edit
   assert.match(js, /patientDataPanel.*classList\.toggle\('is-editing', state\.isEditing\)/);
 });
 
-test('active patient module tab uses a readable foreground against its light active surface', () => {
-  assert.match(css, /\.patient-module-tab\.is-active\{[\s\S]*?background:color-mix\([\s\S]*?color:var\(--dp-primary\)/);
-  assert.match(css, /\.patient-module-tab\.is-active>i\{color:var\(--dp-primary\)/);
+test('active patient module tab uses a compact underline without a filled pill', () => {
+  assert.match(css, /\.patient-module-tab\.is-active\{[^}]*background:transparent[^}]*color:var\(--dp-primary\)/);
+  assert.match(css, /\.patient-module-tab\.is-active::after/);
+  assert.match(css, /\.patient-module-tab\.is-active>i\{opacity:1;color:var\(--dp-primary\)/);
 });

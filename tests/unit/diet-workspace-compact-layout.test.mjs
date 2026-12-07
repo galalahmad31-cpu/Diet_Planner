@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const [builder, styles, profileStyles, html] = await Promise.all([
+  readFile(new URL('../../js/diet-builder.js', import.meta.url), 'utf8'),
+  readFile(new URL('../../css/diet-builder.css', import.meta.url), 'utf8'),
+  readFile(new URL('../../css/patient-profile.css', import.meta.url), 'utf8'),
+  readFile(new URL('../../patient-profile.html', import.meta.url), 'utf8')
+]);
+
+test('compact food rows keep name, grams, household measure, notes and delete on one grid row', () => {
+  assert.match(builder, /<td class="dpb-food"/);
+  assert.match(builder, /<td class="dpb-grams"/);
+  assert.match(builder, /<td class="dpb-household"/);
+  assert.match(builder, /<td class="dpb-notes"/);
+  assert.match(builder, /<td class="dpb-actions no-print"/);
+  assert.match(styles, /grid-template-rows:minmax\(34px,auto\)/);
+  assert.ok(styles.includes('.dpb-table--compact td{display:flex;grid-row:1'));
+  for (const [field,column] of [['food','1'],['grams','2'],['household','3'],['notes','4'],['actions','5']]) {
+    assert.ok(styles.includes('.dpb-table--compact td.dpb-' + field + '{grid-column:' + column), field + ' must have its own column');
+  }
+  assert.doesNotMatch(styles, /grid-template-rows:auto auto/);
+});
+
+test('patient navigation is compact and active state is an underline, not a large filled tab', () => {
+  assert.match(profileStyles, /\.patient-module-tabs\{[\s\S]*?background:transparent/);
+  assert.match(profileStyles, /\.patient-module-tab\.is-active::after/);
+  assert.doesNotMatch(profileStyles, /\.patient-module-tabs \.patient-module-tab\.is-active\{/);
+  assert.match(html, /data-module="plans"/);
+  assert.match(html, /id="addPlanButton"/);
+  assert.match(html, /id="addExchangePlanButton"/);
+  assert.match(html, /dietPlan\.openPrintSettingsModal/);
+});

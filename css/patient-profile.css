@@ -141,58 +141,30 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
   .patient-data-module-panel>.patient-data-content{padding-inline:10px}
   .patient-data-fields{gap:7px 8px}
 }
-/* Patient profile navigation — one compact, scrollable clinical section bar. */
+/* Patient profile navigation — compact text tabs, no oversized pills. */
 .patient-module-tabs{
-  display:flex;
-  flex-wrap:nowrap;
-  align-items:center;
-  gap:4px;
-  width:100%;
-  min-width:0;
-  margin:0 0 10px;
-  padding:4px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  overscroll-behavior-inline:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
-  background:var(--dp-surface-2);
-  border:1px solid var(--dp-border);
-  border-radius:12px;
+  display:flex;flex-wrap:nowrap;align-items:stretch;gap:clamp(8px,2.2vw,18px);
+  width:100%;min-width:0;margin:0 0 8px;padding:0 2px;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  background:transparent;border:0;border-bottom:1px solid var(--dp-border);border-radius:0;
 }
 .patient-module-tabs::-webkit-scrollbar{display:none}
 .patient-module-tab{
-  display:inline-flex;
-  flex:0 0 auto;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  min-width:0;
-  min-height:36px;
-  padding:6px 11px;
-  border:1px solid transparent;
-  border-radius:9px;
-  background:transparent;
-  color:var(--dp-text-2);
-  box-shadow:none;
-  text-align:center;
-  font:700 11px/1.35 var(--dp-font);
-  white-space:nowrap;
-  cursor:pointer;
-  transition:background .16s ease,color .16s ease,border-color .16s ease;
+  position:relative;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
+  gap:5px;min-width:0;min-height:30px;padding:4px 2px 7px;
+  border:0;border-radius:0;background:transparent;color:var(--dp-text-2);
+  box-shadow:none;text-align:center;font:700 10px/1.25 var(--dp-font);
+  white-space:nowrap;cursor:pointer;transition:color .15s ease;
 }
-.patient-module-tab>i{font-size:11px;opacity:.82}
+.patient-module-tab>i{font-size:10px;opacity:.75}
 .patient-module-tab-copy{display:block;min-width:0}
 .patient-module-tab-copy strong{color:inherit;font:inherit}
-.patient-module-tab:hover{background:var(--dp-surface-3);color:var(--dp-text)}
-.patient-module-tab.is-active{
-  border-color:var(--dp-primary);
-  background:var(--dp-primary);
-  color:var(--dp-on-primary);
-  box-shadow:0 1px 3px var(--dp-shadow);
-}
-.patient-module-tab.is-active>i{opacity:1}
-.patient-module-tab:focus-visible{outline:2px solid var(--dp-focus-ring-strong);outline-offset:2px}
+.patient-module-tab:hover{background:transparent;color:var(--dp-text)}
+.patient-module-tab.is-active{border:0;background:transparent;color:var(--dp-primary);box-shadow:none}
+.patient-module-tab.is-active::after{position:absolute;inset-inline:0;bottom:-1px;height:2px;border-radius:2px;background:var(--dp-primary);content:""}
+.patient-module-tab.is-active>i{opacity:1;color:var(--dp-primary)}
+.patient-module-tab:focus-visible{outline:2px solid var(--dp-focus-ring-strong);outline-offset:-2px;border-radius:5px}
 .patient-module-panel{width:100%;min-width:0;background:var(--dp-surface);border:1px solid var(--dp-border);border-radius:13px;box-shadow:0 2px 8px var(--dp-shadow);overflow:hidden}
 .patient-module-panel[hidden]{display:none!important}
 .patient-module-panel .dashboard-panel,.patient-module-panel .measurements-panel{padding:14px}
@@ -201,14 +173,15 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
 .patient-support-panel{padding:0}
 #nutritionSupportFrame{display:block;width:100%;height:1px;min-height:0!important;border:0;background:var(--dp-bg)}
 @media(max-width:680px){
-  .patient-module-tabs{gap:3px;padding:3px;margin-bottom:8px;border-radius:10px}
-  .patient-module-tab{min-height:34px;padding:5px 9px;gap:5px;border-radius:8px;font-size:10px}
-  .patient-module-tab>i{font-size:10px}
+  .patient-module-tabs{gap:clamp(9px,2.5vw,14px);margin-bottom:7px}
+  .patient-module-tab{min-height:28px;padding:3px 1px 6px;font-size:9px}
+  .patient-module-tab>i{font-size:9px}
   .patient-module-panel .dashboard-panel,.patient-module-panel .measurements-panel{padding:10px 8px}
   .patient-data-module-panel{padding:9px 10px}
 }
 @media(max-width:360px){
-  .patient-module-tab{padding-inline:8px;font-size:9px}
+  .patient-module-tabs{gap:10px}
+  .patient-module-tab{font-size:8.5px;gap:4px}
   .patient-module-tab>i{font-size:9px}
 }
 
@@ -235,12 +208,12 @@ body.support-delete-modal-open{overflow:hidden}
 .followup-days-details{display:block;width:100%;min-width:0}
 .followup-days-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;padding:0 1px 9px}
 .followup-days-heading>strong{color:var(--dp-text,#263f38);font-size:12px;font-weight:900}
-.followup-plan-actions{display:flex;align-items:center;gap:7px;min-width:0}
-.followup-add-button{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:34px;padding:0 12px;border:1px solid transparent;border-radius:9px;background:var(--dp-primary,#16856d);color:#fff;font:800 10px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
-.followup-add-button:hover:not(:disabled){background:var(--dp-primary-hover,#126f5b)}
+.followup-plan-actions{display:flex;align-items:center;gap:12px;min-width:0}
+.followup-add-button{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:28px;padding:3px 1px;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--dp-primary,#16856d);font:800 10px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
+.followup-add-button:hover:not(:disabled){border-bottom-color:currentColor;background:transparent;color:var(--dp-primary-hover,#126f5b)}
 .followup-add-button:disabled{opacity:.5;cursor:not-allowed}
-.followup-add-exchange-button{background:var(--dp-accent,#596b9a)}
-.followup-add-exchange-button:hover:not(:disabled){background:var(--dp-accent-hover,#465781)}
+.followup-add-exchange-button{background:transparent;color:var(--dp-accent,#596b9a)}
+.followup-add-exchange-button:hover:not(:disabled){background:transparent;border-bottom-color:currentColor;color:var(--dp-accent-hover,#465781)}
 .followup-state{padding:9px;text-align:center;color:var(--dp-muted,#8a9891);font-size:10px;font-weight:700}
 .followup-days-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:7px;width:100%;min-width:0;margin-top:2px;padding:0;overflow:visible}
 .followup-day-row{display:flex;align-items:center;gap:8px;min-width:0;box-sizing:border-box;padding:8px 9px;border:1px solid var(--dp-border,#e8eeea);border-radius:11px;background:var(--dp-surface,#fff);transition:border-color .15s,background .15s}
@@ -262,8 +235,8 @@ body.support-delete-modal-open{overflow:hidden}
 @media(max-width:640px){
   .followup-days-card{padding:10px}
   .followup-days-heading{align-items:center;flex-direction:row;gap:8px;padding:0 1px 8px}
-  .followup-plan-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .followup-plan-actions .followup-add-button{width:100%;min-height:34px;padding:6px 8px;font-size:9px;white-space:nowrap}
+  .followup-plan-actions{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+  .followup-plan-actions .followup-add-button{width:auto;min-height:28px;padding:3px 1px;font-size:9px;white-space:nowrap}
   .followup-days-list{grid-template-columns:1fr;gap:6px}
   .followup-day-row{padding:7px 8px}
   .followup-day-number{width:28px;height:28px;flex-basis:28px}
@@ -271,8 +244,8 @@ body.support-delete-modal-open{overflow:hidden}
   .patient-plan-workspace-panel .visit-main-shell{padding:0}
   #planWorkspace .embedded-diet-plan>.visit-diet-inner{gap:9px!important}
   #planWorkspace .embedded-diet-plan>.visit-diet-inner>section:first-child{padding:10px!important;border-radius:12px!important}
-  #planWorkspace .visit-diet-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
-  #planWorkspace .visit-diet-action-button{width:100%;min-height:38px;padding:7px 6px;font-size:10px;white-space:normal}
+  #planWorkspace .visit-diet-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:0}
+  #planWorkspace .visit-diet-action-button{width:auto;min-height:30px;padding:5px 9px;font-size:9px;white-space:nowrap;border-radius:8px}
 }
 .patient-plan-workspace-panel{margin-top:13px;border:0;border-radius:0;background:transparent;overflow:visible}
 .patient-plan-workspace-panel[hidden]{display:none!important}
@@ -1020,10 +993,6 @@ body.support-delete-modal-open{overflow:hidden}
   .fixed-diets-panel{animation:none}
   .fixed-diet-apply{transition:none}
 }
-
-/* Active tab contrast override — intentionally last in this page stylesheet. */
-.patient-module-tabs .patient-module-tab.is-active{border-color:var(--dp-primary);background:color-mix(in srgb,var(--dp-primary) 13%,var(--dp-surface));color:var(--dp-primary);box-shadow:none}
-.patient-module-tabs .patient-module-tab.is-active>i{color:var(--dp-primary);opacity:1}
 
 /* Compact clinical measurements workspace — one summary strip and two quiet histories. */
 #measurementsPanel{padding:12px!important}
