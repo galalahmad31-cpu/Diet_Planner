@@ -18,11 +18,6 @@
   box-sizing:border-box;padding:8px 7px;border-top:1px solid var(--dp-border,#e2e8f0);
   color:var(--dp-text-2,#475569);vertical-align:middle;overflow-wrap:anywhere;
 }
-.dpb-table th:nth-child(1),.dpb-table td.dpb-food{width:27%;text-align:right}
-.dpb-table th:nth-child(2),.dpb-table td.dpb-grams{width:13%;text-align:center}
-.dpb-table th:nth-child(3),.dpb-table td.dpb-household{width:27%;text-align:center}
-.dpb-table th:nth-child(4),.dpb-table td.dpb-notes{width:21%;text-align:center}
-.dpb-table th:nth-child(5),.dpb-table td.dpb-actions{width:12%;text-align:center}
 .dpb-table .dpb-food{font-weight:800;color:var(--dp-text,#1e293b)}
 .dpb-table .dpb-food-name-ar{display:block}
 .dpb-table .dpb-food-name-en{display:block!important;width:100%;margin-top:3px;color:var(--dp-muted,#64748b);font-size:9px;font-weight:500;line-height:1.4;direction:ltr;text-align:right;white-space:normal}
