@@ -22,13 +22,13 @@ test("diet plan table columns have one explicit width source and remain readable
   assert.match(renderer, /const columnWidths=editable\?\[31,12,25,20,12\]:\[36,14,29,21\]/);
   assert.match(renderer, /'<colgroup>'+columnWidths\.map\(width=>'<col style="width:'\+width\+'%"\)\.join\(''\)\+'<\/colgroup>'/);
   assert.match(styles, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed/);
-  assert.match(styles, /@media\\(max-width:640px\\)\\{\\s*\\.visit-main-shell \\.embedded-diet-plan #daysContainer \\.dpb-table\\{min-width:0\\}/);
+  assert.ok(styles.includes('@media(max-width:640px){\n .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{min-width:0}'));
   assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 1);
   assert.match(html, /diet-plan\.css\?v=20261207-day-toolbar-table-columns-v1/);
 });
 
 test("the mobile diet table layout remains compact and unchanged", async () => {
-  const css = await read("../../css/diet-builder.css");
+  const [css, profileJs, profileHtml, dietHtml] = await Promise.all([\n    read("../../css/diet-builder.css"),\n    read("../../js/patient-profile.js"),\n    read("../../patient-profile.html"),\n    read("../../diet.html")\n  ]);
   assert.match(css, /@media\(max-width:640px\)\{/);
   assert.match(css, /\.dpb-table--compact\{display:block;width:100%;min-width:0;table-layout:fixed/);
   assert.match(css, /\.dpb-table--compact thead\{display:none\}/);
