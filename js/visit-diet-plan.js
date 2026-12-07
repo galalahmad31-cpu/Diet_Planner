@@ -792,13 +792,13 @@ function renderDays(){
  const actions='<div class="visit-diet-actions"><button type="button" data-action="dietPlan.addNewDay" class="visit-diet-action-button visit-diet-add-button"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>إضافة يوم</span></button><button type="button" data-action="dietPlan.openPrintSettingsModal" class="visit-diet-action-button visit-diet-print-button"><i class="fa-solid fa-print" aria-hidden="true"></i><span>طباعة</span></button></div>';
  if(!daysData.length){
   activeDayDetailsId=null;
-  list.innerHTML='<label class="day-select-wrap"><span>قائمة الأيام</span><select data-day-select aria-label="قائمة الأيام" disabled><option>لا توجد أيام</option></select></label>'+actions;
+  list.innerHTML='<label class="day-select-wrap"><select data-day-select aria-label="اختر اليوم" disabled><option>لا توجد أيام</option></select></label>'+actions;
   content.innerHTML='<div class="day-empty-state">لا توجد أيام غذائية بعد. أضف يومًا جديدًا للبدء.</div>';
   return;
  }
  if(!daysData.some(day=>String(day.id)===activeDayDetailsId))activeDayDetailsId=String(daysData[0].id);
  const options=daysData.map((day,index)=>'<option value="'+escapeHtml(day.id)+'"'+(String(day.id)===activeDayDetailsId?' selected':'')+'>'+escapeHtml(day.title||('اليوم '+(index+1)))+'</option>').join('');
- list.innerHTML='<label class="day-select-wrap"><span>قائمة الأيام</span><select data-day-select aria-label="قائمة الأيام">'+options+'</select></label>'+actions;
+ list.innerHTML='<label class="day-select-wrap"><select data-day-select aria-label="اختر اليوم">'+options+'</select></label>'+actions;
  renderActiveDayDetails();
 }
 function openPrintSettingsModal(){

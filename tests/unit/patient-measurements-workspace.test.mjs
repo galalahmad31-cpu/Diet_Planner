@@ -47,5 +47,5 @@ test("measurements assets use refreshed cache versions", async () => {
   const html = await read("../../patient-profile.html");
   assert.match(html, /weight-logs-table\.css\?v=20261207-mobile-measurement-cards-v1/);
   assert.match(html, /patient-lab-results\.css\?v=20261207-mobile-lab-cards-v1/);
-  assert.match(html, /patient-profile\.css\?v=20261207-plan-dropdowns-v1/);
+  assert.match(html, /patient-profile\.css\?v=20261207-plan-toolbar-v3/);
 });

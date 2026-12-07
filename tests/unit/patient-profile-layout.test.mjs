@@ -110,7 +110,7 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
-  assert.ok(html.includes('css/patient-profile.css?v=20261207-plan-dropdowns-v1'));
+  assert.ok(html.includes('css/patient-profile.css?v=20261207-plan-toolbar-v3'));
 });
 
 test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
@@ -141,6 +141,6 @@ test('embedded diet day navigation uses one dropdown with add-day and print acti
   assert.match(dietJs, /data-day-select/);
   assert.match(dietJs, /data-action="dietPlan\.addNewDay"/);
   assert.match(dietJs, /data-action="dietPlan\.openPrintSettingsModal"/);
-  assert.match(dietCss, /\.day-toolbar-row\{display:flex/);
+  assert.match(dietCss, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.doesNotMatch(html, /visit-diet-actions no-print/);
 });

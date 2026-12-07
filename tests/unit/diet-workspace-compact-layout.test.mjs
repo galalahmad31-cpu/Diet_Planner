@@ -34,12 +34,14 @@ test('patient navigation restores the contained segmented bar and filled active 
 
 test('plan chooser groups existing plans and both plan creation actions in a compact dropdown', () => {
   assert.match(html, /class="followup-plan-menu"/);
+  const plansPanel = html.slice(html.indexOf('<section id="plansPanel"'), html.indexOf('<section id="nutritionSupportPanel"'));
+  assert.doesNotMatch(plansPanel, /الخطط الغذائية|followup-days-heading/);
   assert.match(html, /قائمة الخطط/);
   assert.match(html, /id="visitsList"/);
   assert.match(html, /id="addPlanButton"/);
   assert.match(html, /id="addExchangePlanButton"/);
   assert.match(html, /class="followup-plan-toolbar"/);
   assert.doesNotMatch(html, /followup-plan-create-actions/);
-  assert.match(profileStyles, /\.followup-plan-popover\{[^}]*inset-inline-end:0/);
+  assert.match(profileStyles, /\.followup-plan-popover\{[^}]*inset-inline:0/);
   assert.match(profileStyles, /\.followup-add-button[^}]*background:var\(--dp-primary\)!important;color:#fff!important/);
 });
