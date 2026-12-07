@@ -16,7 +16,7 @@ test('compact food rows keep name, grams, household measure, notes and delete on
   assert.match(builder, /<td class="dpb-notes"/);
   assert.match(builder, /<td class="dpb-actions no-print"/);
   assert.match(styles, /grid-template-rows:minmax\(34px,auto\)/);
-  assert.match(styles, /\\.dpb-table--compact td\\{display:flex;grid-row:1/);
+  assert.ok(styles.includes('.dpb-table--compact td{display:flex;grid-row:1'));
   for (const field of ['dpb-food','dpb-grams','dpb-household','dpb-notes','dpb-actions']) {
     assert.match(styles, new RegExp('td\\\\.' + field + '\\\\{grid-column:'), field + ' must have its own column');
   }
