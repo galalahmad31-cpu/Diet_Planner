@@ -29,24 +29,15 @@
 @media(max-width:600px){.lab-table-heading{align-items:flex-start}.lab-add-button{padding:7px 9px}}
 @media print{.lab-add-button,.lab-actions,.lab-entry-row{display:none!important}.lab-table{min-width:0}}
 
-/* Patient-profile mobile lab results: readable record rows instead of horizontal scrolling. */
+/* Mobile keeps the same semantic table; the wrapper provides horizontal scrolling. */
 @media(max-width:680px){
   #measurementsPanel .lab-table-heading{align-items:center;gap:8px;margin-bottom:8px}
   #measurementsPanel .lab-table-heading h3{font-size:12px}
   #measurementsPanel .lab-add-button{min-height:32px;padding:6px 10px;font-size:9px}
-  #measurementsPanel .lab-table-wrap{overflow:visible;border:0;background:transparent}
-  #measurementsPanel .lab-table{display:block;width:100%;min-width:0;table-layout:auto}
-  #measurementsPanel .lab-table thead{display:none}
-  #measurementsPanel .lab-table tbody{display:grid;gap:7px}
-  #measurementsPanel .lab-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:7px 9px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface)}
-  #measurementsPanel .lab-table tbody tr:nth-child(even){background:var(--dp-surface)}
-  #measurementsPanel .lab-table tbody td{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:5px 1px;border:0;text-align:start;font-size:9px;overflow-wrap:anywhere}
-  #measurementsPanel .lab-table tbody td::before{content:attr(data-label);flex:0 1 auto;color:var(--dp-muted);font-size:8px;font-weight:700}
-  #measurementsPanel .lab-table tbody td.lab-notes{grid-column:1/-1;align-items:flex-start;text-align:start}
-  #measurementsPanel .lab-table tbody td.lab-actions{grid-column:1/-1;justify-content:flex-start;border-top:1px solid var(--dp-border);margin-top:4px;padding-top:7px}
-  #measurementsPanel .lab-table tbody td.lab-actions::before{content:""}
-  #measurementsPanel .lab-table tbody td.lab-empty{display:block;grid-column:1/-1;text-align:center}
-  #measurementsPanel .lab-table tbody td.lab-empty::before{content:none}
-  #measurementsPanel .lab-entry-row input{min-width:0;padding:6px 5px;font-size:9px}
-  #measurementsPanel .lab-actions button{min-height:29px;padding:5px 10px}
+  #measurementsPanel .lab-table-wrap{overflow-x:auto;overflow-y:hidden}
+  #measurementsPanel .lab-table{display:table;width:100%;min-width:940px;table-layout:fixed}
+  #measurementsPanel .lab-table thead{display:table-header-group}
+  #measurementsPanel .lab-table tbody{display:table-row-group}
+  #measurementsPanel .lab-table tbody tr{display:table-row}
+  #measurementsPanel .lab-table tbody td{display:table-cell}
 }

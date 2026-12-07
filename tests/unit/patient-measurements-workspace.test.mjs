@@ -19,7 +19,7 @@ test("patient measurements use compact responsive summary without changing metri
   assert.match(styles, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });
 
-test("weight history becomes labeled compact records on mobile", async () => {
+test("weight history remains a spreadsheet-style table on every screen", async () => {
   const [js, css] = await Promise.all([
     read("../../js/weight-logs-table.js"),
     read("../../css/weight-logs-table.css")
@@ -27,11 +27,13 @@ test("weight history becomes labeled compact records on mobile", async () => {
   for (const label of ["التاريخ", "الوزن (كجم)", "نسبة الدهون", "ملاحظات المريض"]) {
     assert.ok(js.includes('data-label="' + label + '"'));
   }
-  assert.match(css, /#measurementsPanel \.measurements-table\{display:block;width:100%;min-width:0/);
-  assert.match(css, /#measurementsPanel \.measurements-table tbody tr\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /#measurementsPanel \.measurements-table\{display:table;width:100%;min-width:1200px/);
+  assert.match(css, /#measurementsPanel \.measurements-table thead\{display:table-header-group\}/);
+  assert.doesNotMatch(css, /#measurementsPanel \.measurements-table tbody tr\{display:grid/);
+  assert.match(css, /\.measurements-table-wrap\{[^}]*overflow-x:auto/);
 });
 
-test("lab history becomes labeled compact records on mobile", async () => {
+test("lab history remains a spreadsheet-style table on every screen", async () => {
   const [js, css] = await Promise.all([
     read("../../js/patient-lab-results.js"),
     read("../../css/patient-lab-results.css")
@@ -39,13 +41,15 @@ test("lab history becomes labeled compact records on mobile", async () => {
   for (const label of ["التاريخ", "اسم التحليل", "النتيجة", "الوحدة", "المدى المرجعي", "ملاحظات"]) {
     assert.ok(js.includes('data-label="' + label + '"'));
   }
-  assert.match(css, /#measurementsPanel \.lab-table\{display:block;width:100%;min-width:0/);
-  assert.match(css, /#measurementsPanel \.lab-table tbody tr\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /#measurementsPanel \.lab-table\{display:table;width:100%;min-width:940px/);
+  assert.match(css, /#measurementsPanel \.lab-table thead\{display:table-header-group\}/);
+  assert.doesNotMatch(css, /#measurementsPanel \.lab-table tbody tr\{display:grid/);
+  assert.match(css, /\.lab-table-wrap\{[^}]*overflow:auto/);
 });
 
-test("measurements assets use refreshed cache versions", async () => {
+test("measurement and lab assets use refreshed cache versions", async () => {
   const html = await read("../../patient-profile.html");
-  assert.match(html, /weight-logs-table\.css\?v=20261207-mobile-measurement-cards-v1/);
-  assert.match(html, /patient-lab-results\.css\?v=20261207-mobile-lab-cards-v1/);
+  assert.match(html, /weight-logs-table\.css\?v=20261207-clinical-table-view-v2/);
+  assert.match(html, /patient-lab-results\.css\?v=20261207-clinical-table-view-v2/);
   assert.match(html, /patient-profile\.css\?v=20261207-plan-toolbar-v3/);
 });
