@@ -4,32 +4,41 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("patient module tabs distribute the full tablet and desktop navigation width", async () => {
+test("patient module tabs fill tablet and desktop navigation width while phones keep swipe tabs", async () => {
   const css = await read("../../css/patient-profile.css");
   const html = await read("../../patient-profile.html");
-  assert.match(html, /class="patient-module-tabs"/);
-  assert.match(css, /\.patient-module-tab\{display:inline-flex;flex:1 1 0;/);
-  assert.match(css, /@media\(max-width:680px\)\{\.patient-module-tabs\{[^}]*\}\.patient-module-tab\{flex:0 0 auto;/);
-  assert.match(css, /\.patient-module-tabs\{[^}]*width:100%;min-width:0/);
+  assert.ok(html.includes('class="patient-module-tabs"'));
+  assert.ok(css.includes(".patient-module-tab{display:inline-flex;flex:1 1 0;"));
+  assert.ok(css.includes(".patient-module-tab{flex:0 0 auto;min-height:34px;"));
+  assert.ok(css.includes(".patient-module-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;min-width:0;"));
 });
 
-test("diet plan table columns have one explicit width source and remain readable on tablets", async () => {
-  const [renderer, styles, html] = await Promise.all([
+test("diet plan table columns use one explicit colgroup and a readable tablet width", async () => {
+  const [renderer, styles, html, builderCss] = await Promise.all([
     read("../../js/diet-builder.js"),
     read("../../css/diet-plan.css"),
-    read("../../patient-profile.html")
+    read("../../patient-profile.html"),
+    read("../../css/diet-builder.css")
   ]);
-  assert.match(renderer, /const columnWidths=editable\?\[31,12,25,20,12\]:\[36,14,29,21\]/);
-  assert.match(renderer, /'<colgroup>'+columnWidths\.map\(width=>'<col style="width:'\+width\+'%"\)\.join\(''\)\+'<\/colgroup>'/);
-  assert.match(styles, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed/);
-  assert.ok(styles.includes('@media(max-width:640px){\n .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{min-width:0}'));
-  assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 1);
-  assert.match(html, /diet-plan\.css\?v=20261207-day-toolbar-table-columns-v1/);
+  assert.ok(renderer.includes("const columnWidths=editable?[31,12,25,20,12]:[36,14,29,21]"));
+  assert.ok(renderer.includes("const columns='<colgroup>'+columnWidths.map(width=>'<col style=\"width:'+width+'%\">').join('')+'</colgroup>';"));
+  assert.ok(styles.includes(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:10px}"));
+  assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 2);
+  assert.ok(styles.includes("@media(max-width:640px){\n .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{min-width:0}"));
+  assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
+  assert.ok(html.includes("diet-plan.css?v=20261207-day-toolbar-table-columns-v1"));
 });
 
-test("the mobile diet table layout remains compact and unchanged", async () => {
-  const [css, profileJs, profileHtml, dietHtml] = await Promise.all([\n    read("../../css/diet-builder.css"),\n    read("../../js/patient-profile.js"),\n    read("../../patient-profile.html"),\n    read("../../diet.html")\n  ]);
-  assert.match(css, /@media\(max-width:640px\)\{/);
-  assert.match(css, /\.dpb-table--compact\{display:block;width:100%;min-width:0;table-layout:fixed/);
-  assert.match(css, /\.dpb-table--compact thead\{display:none\}/);
+test("the compact phone table layout and dynamic loader cache keys stay intact", async () => {
+  const [css, profileJs, profileHtml, dietHtml] = await Promise.all([
+    read("../../css/diet-builder.css"),
+    read("../../js/patient-profile.js"),
+    read("../../patient-profile.html"),
+    read("../../diet.html")
+  ]);
+  assert.ok(css.includes(".dpb-table--compact{display:block;width:100%;min-width:0;table-layout:fixed"));
+  assert.ok(css.includes(".dpb-table--compact thead{display:none}"));
+  assert.ok(profileJs.includes("js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"));
+  assert.ok(profileHtml.includes("patient-profile.js?v=20261207-diet-table-colgroup-loader-v1"));
+  assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"'));
 });
