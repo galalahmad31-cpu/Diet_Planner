@@ -49,7 +49,7 @@ test("lab history remains a spreadsheet-style table on every screen", async () =
 
 test("measurement and lab assets use refreshed cache versions", async () => {
   const html = await read("../../patient-profile.html");
-  assert.match(html, /weight-logs-table\.css\?v=20261207-clinical-table-view-v2/);
+  assert.match(html, /weight-logs-table\.css\?v=20261207-measurement-editor-spacing-v1/);
   assert.match(html, /patient-lab-results\.css\?v=20261207-clinical-table-view-v2/);
   assert.match(html, /patient-profile\.css\?v=20261207-plan-toolbar-v3/);
 });
