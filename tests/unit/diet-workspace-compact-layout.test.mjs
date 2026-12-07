@@ -23,10 +23,9 @@ test('compact food rows keep name, grams, household measure, notes and delete on
   assert.doesNotMatch(styles, /grid-template-rows:auto auto/);
 });
 
-test('patient navigation is compact and active state is an underline, not a large filled tab', () => {
-  assert.match(profileStyles, /\.patient-module-tabs\{[\s\S]*?background:transparent/);
-  assert.match(profileStyles, /\.patient-module-tab\.is-active::after/);
-  assert.doesNotMatch(profileStyles, /\.patient-module-tabs \.patient-module-tab\.is-active\{/);
+test('patient navigation restores the contained segmented bar and filled active tab', () => {
+  assert.match(profileStyles, /\.patient-module-tabs\{[\s\S]*?background:var\(--dp-surface-2\)/);
+  assert.match(profileStyles, /\.patient-module-tab\.is-active\{[\s\S]*?background:var\(--dp-primary\)/);
   assert.match(html, /data-module="plans"/);
   assert.match(html, /id="addPlanButton"/);
   assert.match(html, /id="addExchangePlanButton"/);
