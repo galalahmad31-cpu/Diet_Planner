@@ -29,14 +29,13 @@
 @media(max-width:600px){.lab-table-heading{align-items:flex-start}.lab-add-button{padding:7px 9px}}
 @media print{.lab-add-button,.lab-actions,.lab-entry-row{display:none!important}.lab-table{min-width:0}}
 
-/* Patient-profile mobile lab results: readable record rows instead of horizontal scrolling. */
 /* Mobile keeps the same semantic table; the wrapper provides horizontal scrolling. */
 @media(max-width:680px){
   #measurementsPanel .lab-table-heading{align-items:center;gap:8px;margin-bottom:8px}
   #measurementsPanel .lab-table-heading h3{font-size:12px}
   #measurementsPanel .lab-add-button{min-height:32px;padding:6px 10px;font-size:9px}
   #measurementsPanel .lab-table-wrap{overflow-x:auto;overflow-y:hidden}
-  #measurementsPanel .lab-table{display:table;width:max(100%,940px);min-width:940px;table-layout:fixed}
+  #measurementsPanel .lab-table{display:table;width:100%;min-width:940px;table-layout:fixed}
   #measurementsPanel .lab-table thead{display:table-header-group}
   #measurementsPanel .lab-table tbody{display:table-row-group}
   #measurementsPanel .lab-table tbody tr{display:table-row}
