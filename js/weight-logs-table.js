@@ -28,7 +28,7 @@
       '<td data-label="محيط الأرداف (سم)"><input data-field="hip" type="number" min="0.1" step="0.1" aria-label="محيط الأرداف"></td>' +
       '<td data-label="الالتزام الغذائي"><select data-field="adherence" aria-label="الالتزام الغذائي"><option value="">لم يحدد</option><option value="excellent">ممتاز</option><option value="good">جيد</option><option value="fair">متوسط</option><option value="poor">ضعيف</option></select></td>' +
       '<td data-label="ملاحظات المريض"><textarea data-field="notes" rows="2" aria-label="ملاحظات المريض"></textarea></td>' +
-      '<td class="measurement-entry-actions" data-label="إجراء"><button type="button" class="measurement-save-button" data-measurement-save>حفظ</button><button type="button" class="measurement-cancel-button" data-measurement-cancel>إلغاء</button></td>';
+      '<td class="measurement-entry-actions-cell" data-label="إجراء"><div class="measurement-entry-actions"><button type="button" class="measurement-save-button" data-measurement-save>حفظ</button><button type="button" class="measurement-cancel-button" data-measurement-cancel>إلغاء</button></div></td>';
     const values = {date:log?.date || localDate,weight:log?.weight ?? "",bodyFat:log?.bodyFat ?? "",muscle:log?.muscle ?? "",water:log?.water ?? "",waist:log?.waist ?? "",hip:log?.hip ?? "",adherence:log?.adherence || "",notes:log?.notes || ""};
     Object.entries(values).forEach(([key,value]) => { const field=row.querySelector('[data-field="'+key+'"]'); if(field) field.value=String(value); });
     return row;
