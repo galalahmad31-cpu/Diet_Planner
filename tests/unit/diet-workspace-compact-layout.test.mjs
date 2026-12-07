@@ -42,6 +42,6 @@ test('plan chooser groups existing plans and both plan creation actions in a com
   assert.match(html, /id="addExchangePlanButton"/);
   assert.match(html, /class="followup-plan-toolbar"/);
   assert.doesNotMatch(html, /followup-plan-create-actions/);
-  assert.match(profileStyles, /\.followup-plan-popover\{[^}]*inset-inline-end:0/);
+  assert.match(profileStyles, /\.followup-plan-popover\{[^}]*inset-inline:0/);
   assert.match(profileStyles, /\.followup-add-button[^}]*background:var\(--dp-primary\)!important;color:#fff!important/);
 });
