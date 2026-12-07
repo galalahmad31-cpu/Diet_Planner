@@ -38,31 +38,15 @@
 .portal-measurement-readonly{font-size:10px;color:var(--portal-muted,var(--text-muted,#82919a));}
 
 /* Patient-profile mobile layout: compact measurement records, no forced wide table. */
+/* Mobile keeps the same semantic table; the wrapper provides horizontal scrolling. */
 @media(max-width:680px){
   #measurementsPanel .measurements-table-heading{align-items:center;gap:8px;margin-bottom:8px}
   #measurementsPanel .measurements-table-heading h3{font-size:12px}
   #measurementsPanel .measurements-add-button{min-height:32px;padding:6px 10px;font-size:9px}
-  #measurementsPanel .measurements-table-wrap{overflow:visible;border:0;background:transparent}
-  #measurementsPanel .measurements-table{display:block;width:100%;min-width:0;table-layout:auto}
-  #measurementsPanel .measurements-table thead{display:none}
-  #measurementsPanel .measurements-table tbody{display:grid;gap:7px}
-  #measurementsPanel .measurements-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:7px 9px;border:1px solid var(--portal-line);border-radius:10px;background:var(--portal-card)}
-  #measurementsPanel .measurements-table tbody tr:nth-child(even){background:var(--portal-card)}
-  #measurementsPanel .measurements-table tbody td{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:5px 1px;border:0;text-align:start;font-size:9px;overflow-wrap:anywhere}
-  #measurementsPanel .measurements-table tbody td::before{content:attr(data-label);flex:0 1 auto;color:var(--portal-muted);font-size:8px;font-weight:700}
-  #measurementsPanel .measurements-table tbody td.measurement-notes-cell{grid-column:1/-1;align-items:flex-start;white-space:pre-wrap}
-  #measurementsPanel .measurements-table tbody td.measurement-row-actions,
-  #measurementsPanel .measurements-table tbody td.measurement-entry-actions{grid-column:1/-1;justify-content:flex-start;border-top:1px solid var(--portal-line);margin-top:4px;padding-top:7px}
-  #measurementsPanel .measurements-table tbody td.measurement-row-actions::before,
-  #measurementsPanel .measurements-table tbody td.measurement-entry-actions::before{content:""}
-  #measurementsPanel .measurements-table tbody td.measurements-state{display:block;grid-column:1/-1;text-align:center}
-  #measurementsPanel .measurements-table tbody td.measurements-state::before{content:none}
-  #measurementsPanel .measurement-entry-row input,
-  #measurementsPanel .measurement-entry-row select,
-  #measurementsPanel .measurement-entry-row textarea{min-width:0;padding:6px 5px;font-size:9px}
-  #measurementsPanel .measurement-entry-row textarea{min-height:48px}
-  #measurementsPanel .measurement-entry-actions{min-width:0}
-  #measurementsPanel .measurement-entry-actions button{flex:0 0 auto;min-height:30px;padding:6px 12px}
-  #measurementsPanel .measurement-row-actions{min-width:0}
-  #measurementsPanel .measurement-row-actions button{min-width:0;min-height:29px;padding:5px 10px}
+  #measurementsPanel .measurements-table-wrap{overflow-x:auto;overflow-y:hidden}
+  #measurementsPanel .measurements-table{display:table;width:max(100%,1200px);min-width:1200px;table-layout:fixed}
+  #measurementsPanel .measurements-table thead{display:table-header-group}
+  #measurementsPanel .measurements-table tbody{display:table-row-group}
+  #measurementsPanel .measurements-table tbody tr{display:table-row}
+  #measurementsPanel .measurements-table tbody td{display:table-cell}
 }
