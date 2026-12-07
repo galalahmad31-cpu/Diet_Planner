@@ -37,14 +37,13 @@
 .measurement-delete-button:focus-visible{outline:3px solid var(--portal-accent,var(--primary-color,#8bd2c2));outline-offset:2px;}
 .portal-measurement-readonly{font-size:10px;color:var(--portal-muted,var(--text-muted,#82919a));}
 
-/* Patient-profile mobile layout: compact measurement records, no forced wide table. */
 /* Mobile keeps the same semantic table; the wrapper provides horizontal scrolling. */
 @media(max-width:680px){
   #measurementsPanel .measurements-table-heading{align-items:center;gap:8px;margin-bottom:8px}
   #measurementsPanel .measurements-table-heading h3{font-size:12px}
   #measurementsPanel .measurements-add-button{min-height:32px;padding:6px 10px;font-size:9px}
   #measurementsPanel .measurements-table-wrap{overflow-x:auto;overflow-y:hidden}
-  #measurementsPanel .measurements-table{display:table;width:max(100%,1200px);min-width:1200px;table-layout:fixed}
+  #measurementsPanel .measurements-table{display:table;width:100%;min-width:1200px;table-layout:fixed}
   #measurementsPanel .measurements-table thead{display:table-header-group}
   #measurementsPanel .measurements-table tbody{display:table-row-group}
   #measurementsPanel .measurements-table tbody tr{display:table-row}
