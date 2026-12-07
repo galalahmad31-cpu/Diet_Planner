@@ -34,6 +34,8 @@ test('patient navigation restores the contained segmented bar and filled active 
 
 test('plan chooser groups existing plans and both plan creation actions in a compact dropdown', () => {
   assert.match(html, /class="followup-plan-menu"/);
+  const plansPanel = html.slice(html.indexOf('<section id="plansPanel"'), html.indexOf('<section id="nutritionSupportPanel"'));
+  assert.doesNotMatch(plansPanel, /الخطط الغذائية|followup-days-heading/);
   assert.match(html, /قائمة الخطط/);
   assert.match(html, /id="visitsList"/);
   assert.match(html, /id="addPlanButton"/);
