@@ -144,7 +144,7 @@ main section.bg-white{border-color:var(--dp-line)!important;border-radius:16px!i
 /* Patient profile navigation — one compact, scrollable clinical section bar. */
 .patient-module-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;min-width:0;margin:0 0 10px;padding:4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--dp-surface-2);border:1px solid var(--dp-border);border-radius:12px}
 .patient-module-tabs::-webkit-scrollbar{display:none}
-.patient-module-tab{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:36px;padding:6px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--dp-text-2);box-shadow:none;text-align:center;font:700 11px/1.35 var(--dp-font);white-space:nowrap;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.patient-module-tab{display:inline-flex;flex:1 1 0;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:36px;padding:6px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--dp-text-2);box-shadow:none;text-align:center;font:700 11px/1.35 var(--dp-font);white-space:nowrap;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
 .patient-module-tab>i{font-size:11px;opacity:.82}
 .patient-module-tab-copy{display:block;min-width:0}
 .patient-module-tab-copy strong{color:inherit;font:inherit}
@@ -160,7 +160,7 @@ html body .patient-module-tabs>.patient-module-tab.is-active :is(i,strong,span){
 .patient-data-module-panel .patient-data-content{margin-top:8px}
 .patient-support-panel{padding:0}
 #nutritionSupportFrame{display:block;width:100%;height:1px;min-height:0!important;border:0;background:var(--dp-bg)}
-@media(max-width:680px){.patient-module-tabs{gap:3px;padding:3px;margin-bottom:8px;border-radius:10px}.patient-module-tab{min-height:34px;padding:5px 9px;gap:5px;border-radius:8px;font-size:10px}.patient-module-tab>i{font-size:10px}.patient-module-panel .dashboard-panel,.patient-module-panel .measurements-panel{padding:10px 8px}.patient-data-module-panel{padding:9px 10px}}
+@media(max-width:680px){.patient-module-tabs{gap:3px;padding:3px;margin-bottom:8px;border-radius:10px}.patient-module-tab{flex:0 0 auto;min-height:34px;padding:5px 9px;gap:5px;border-radius:8px;font-size:10px}.patient-module-tab>i{font-size:10px}.patient-module-panel .dashboard-panel,.patient-module-panel .measurements-panel{padding:10px 8px}.patient-data-module-panel{padding:9px 10px}}
 @media(max-width:360px){.patient-module-tab{padding-inline:8px;font-size:9px}}
 
 /* Measurement history: one semantic, readable table in the patient workspace. */
