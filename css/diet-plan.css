@@ -601,7 +601,7 @@ html.visit-embedded .text-slate-300{color:#64748b!important}
 .visit-main-shell .embedded-diet-plan #daysContainer .day-meal-actions button,.visit-main-shell .embedded-diet-plan #daysContainer .meal-more-menu>summary{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:5px 9px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);color:var(--dp-text-2);font-size:9px;cursor:pointer}
 .visit-main-shell .embedded-diet-plan #daysContainer .day-meal-actions .meal-add-food-btn{border-color:var(--dp-primary);background:var(--dp-primary);color:#fff;font-weight:800}
 .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table-wrap{width:100%;overflow-x:auto}
-.visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px}
+.visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:10px}
 .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table th{padding:6px 7px;background:var(--dp-surface-2);color:var(--dp-text-2);font-size:9px;font-weight:800;text-align:start}
 .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table td{padding:7px;border-bottom:1px solid var(--dp-border);vertical-align:middle}
 .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table .dpb-food-name-ar{display:block;color:var(--dp-text);font-size:10px;font-weight:800}
