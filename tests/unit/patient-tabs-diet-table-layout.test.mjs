@@ -22,7 +22,7 @@ test("diet plan table columns have one explicit width source and remain readable
   assert.match(renderer, /const columnWidths=editable\?\[31,12,25,20,12\]:\[36,14,29,21\]/);
   assert.match(renderer, /'<colgroup>'+columnWidths\.map\(width=>'<col style="width:'\+width\+'%"\)\.join\(''\)\+'<\/colgroup>'/);
   assert.match(styles, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed/);
-  assert.match(styles, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{[^}]*min-width:0/);
+  assert.equal((styles.match(/\\.visit-main-shell \\.embedded-diet-plan #daysContainer \\.dpb-table\\{/g) || []).length, 1);
   assert.match(html, /diet-plan\.css\?v=20261207-day-toolbar-table-columns-v1/);
 });
 
