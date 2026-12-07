@@ -1576,6 +1576,16 @@ html[data-theme="dark"] .patient-module-tab.is-active :is(strong,small){
   color:var(--dp-tab-active-text)!important;
 }
 
+/* High-contrast text on primary actions and active navigation. */
+html[data-theme="dark"] .patient-module-tab.is-active,
+html[data-theme="dark"] .patient-module-tab.is-active :is(strong,small,i),
+html[data-theme="dark"] .followup-plan-create-actions button,
+html[data-theme="dark"] .followup-plan-create-actions button i,
+html[data-theme="dark"] #planWorkspace .visit-diet-add-button,
+html[data-theme="dark"] #planWorkspace .visit-diet-add-button i{color:#fff!important}
+html[data-theme="dark"] #planWorkspace .visit-diet-print-button,
+html[data-theme="dark"] #planWorkspace .day-select-wrap,
+html[data-theme="dark"] #planWorkspace .day-select-wrap select{color:var(--dp-text)!important}
 /* Patient data, finance, measurements and plan controls. */
 html[data-theme="dark"] :is(
   .patient-fields input,.patient-fields select,.patient-fields textarea,
