@@ -29,7 +29,7 @@ test('patient navigation restores the contained segmented bar and filled active 
   assert.match(html, /data-module="plans"/);
   assert.match(html, /id="addPlanButton"/);
   assert.match(html, /id="addExchangePlanButton"/);
-  assert.match(html, /dietPlan\.openPrintSettingsModal/);
+  assert.match(html, /id="planWorkspace"/);
 });
 
 test('plan chooser groups existing plans and both plan creation actions in a compact dropdown', () => {
