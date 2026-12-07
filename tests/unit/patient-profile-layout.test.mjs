@@ -134,3 +134,13 @@ test('active patient module tab uses the restored filled segmented state', () =>
   assert.match(css, /\.patient-module-tab\.is-active>i\{opacity:1\}/);
   assert.doesNotMatch(css, /\.patient-module-tab\.is-active::after/);
 });
+
+test('embedded diet day navigation uses one dropdown with add-day and print actions in one row', async () => {
+  const dietJs = await readFile(new URL('../../js/visit-diet-plan.js', import.meta.url), 'utf8');
+  const dietCss = await readFile(new URL('../../css/diet-plan.css', import.meta.url), 'utf8');
+  assert.match(dietJs, /data-day-select/);
+  assert.match(dietJs, /data-action="dietPlan\.addNewDay"/);
+  assert.match(dietJs, /data-action="dietPlan\.openPrintSettingsModal"/);
+  assert.match(dietCss, /\.day-toolbar-row\{display:flex/);
+  assert.doesNotMatch(html, /visit-diet-actions no-print/);
+});
