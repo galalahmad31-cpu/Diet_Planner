@@ -188,6 +188,7 @@
     const lengthHeight = correctedLengthHeight(log, ageDays);
     const head = Number(log.headCircumference);
     try {
+      if (indicator === "wflh") return weightForLengthHeight(log, patient);
       if (ageDays >= 731) {
         const ageMonths = ageDays / MONTH_DAYS;
         if (ageMonths < MIN_CDC_AGE_MONTHS || ageMonths > MAX_CDC_AGE_MONTHS) return null;
@@ -295,11 +296,57 @@
   }
 
   const INDICATORS = [
-    { id: "wfa", label: "الوزن للعمر", unit: "kg", metric: "weight" },
-    { id: "lhfa", label: "الطول للعمر", unit: "cm", metric: "lengthHeight" },
-    { id: "bfa", label: "BMI للعمر", unit: "kg/m²", metric: "bmi" },
-    { id: "hcfa", label: "محيط الرأس للعمر", unit: "cm", metric: "headCircumference" }
+    { id: "wfa", label: "الوزن للعمر", unit: "kg" },
+    { id: "lhfa", label: "الطول / الارتفاع للعمر", unit: "cm" },
+    { id: "wflh", label: "الوزن بالنسبة للطول / الارتفاع", unit: "kg" },
+    { id: "bfa", label: "BMI للعمر", unit: "kg/m²" },
+    { id: "hcfa", label: "محيط الرأس للعمر", unit: "cm" }
   ];
+
+  function sizeChartMarkup(sex, patient, logs) {
+    const ageOf = log => ageInDays(patient.birth_date, log.date);
+    const eligible = logs.filter(log => {
+      const age = ageOf(log);
+      return Number.isInteger(age) && age >= 0 && age <= 1856 && weightForLengthHeight(log, patient);
+    });
+    if (!eligible.length) return '<div class="growth-result-empty">يلزم تسجيل الوزن والطول/الارتفاع معًا، مع تحديد وضع القياس.</div>';
+    const latest = eligible[eligible.length - 1];
+    const indicator = ageOf(latest) < 731 ? "wfl" : "wfh";
+    const table = tableFor(indicator, sex);
+    const matching = eligible.filter(log => (ageOf(log) < 731 ? "wfl" : "wfh") === indicator);
+    const pointsData = matching.map(log => ({ log, result: weightForLengthHeight(log, patient) })).filter(item => item.result && Number.isFinite(item.result.x));
+    const xMin = table.start, xMax = table.start + table.step * (table.lms.length - 1);
+    const width = 680, height = 270, left = 52, right = 14, top = 18, bottom = 38;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const zLines = [-3, -2, -1, 0, 1, 2, 3], samples = [];
+    const sampleStep = Math.max(1, Math.round((xMax - xMin) / 120));
+    for (let x = xMin; x <= xMax; x += sampleStep) {
+      const lms = lookupLms(table, x), values = zLines.map(z => valueAtZ(lms.l, lms.m, lms.s, z));
+      if (values.every(Number.isFinite)) samples.push({ x, values });
+    }
+    const allValues = samples.flatMap(row => row.values).concat(pointsData.map(item => item.result.value));
+    const minY = Math.min(...allValues), maxY = Math.max(...allValues);
+    const yMin = minY - (maxY - minY) * .06, yMax = maxY + (maxY - minY) * .06;
+    const xPos = x => left + (x - xMin) / (xMax - xMin) * plotW;
+    const yPos = y => top + (1 - (y - yMin) / (yMax - yMin)) * plotH;
+    const colors = zLines.map(z => z === 0 ? "#087F6B" : Math.abs(z) === 1 ? "#3D8F80" : Math.abs(z) === 2 ? "#6488A4" : "#94A3B8");
+    const curves = zLines.map((z, i) => {
+      const d = samples.map((row, n) => (n ? "L" : "M") + xPos(row.x).toFixed(2) + " " + yPos(row.values[i]).toFixed(2)).join(" ");
+      return '<path d="' + d + '" fill="none" stroke="' + colors[i] + '" stroke-width="' + (z === 0 ? 2.5 : 1.25) + '" opacity="' + (z === 0 ? 1 : .78) + '"/>';
+    }).join("");
+    const yTicks = Array.from({ length: 5 }, (_, i) => yMin + (yMax - yMin) * i / 4);
+    const grid = yTicks.map(v => '<g><line x1="' + left + '" x2="' + (width - right) + '" y1="' + yPos(v) + '" y2="' + yPos(v) + '" stroke="currentColor" opacity=".12" stroke-dasharray="3 3"/><text x="' + (left - 8) + '" y="' + (yPos(v) + 3) + '" text-anchor="end" fill="currentColor" opacity=".65" font-size="10">' + v.toFixed(1) + '</text></g>').join("");
+    const ticks = Array.from({ length: 6 }, (_, i) => xMin + (xMax - xMin) * i / 5);
+    const xAxis = ticks.map(x => '<g><line x1="' + xPos(x) + '" x2="' + xPos(x) + '" y1="' + top + '" y2="' + (height - bottom) + '" stroke="currentColor" opacity=".08"/><text x="' + xPos(x) + '" y="' + (height - 13) + '" text-anchor="middle" fill="currentColor" opacity=".7" font-size="10">' + x.toFixed(0) + '</text></g>').join("");
+    const points = pointsData.map(({ log, result }) => {
+      const pct = result.percentile === null ? "NA" : "P" + result.percentile.toFixed(1);
+      return '<circle cx="' + xPos(result.x) + '" cy="' + yPos(result.value) + '" r="4.5" fill="#087F6B" stroke="#fff" stroke-width="1.5"><title>' + String(log.date) + ': ' + result.x.toFixed(1) + ' cm | ' + result.value.toFixed(1) + ' kg | Z ' + result.zScore.toFixed(2) + ' | ' + pct + '</title></circle>';
+    }).join("");
+    const xLabel = indicator === "wfl" ? "الطول مستلقيًا (سم)" : "الارتفاع واقفًا (سم)";
+    return '<svg class="growth-chart-svg" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="WHO weight for length or height chart">' + grid + xAxis + curves + points +
+      '<text x="' + (width - right) + '" y="' + (height - 2) + '" text-anchor="end" fill="currentColor" opacity=".65" font-size="10">' + xLabel + '</text>' +
+      '<text x="10" y="' + (top + 4) + '" fill="currentColor" opacity=".65" font-size="10">kg</text></svg>';
+  }
 
   function resultSummary(result, unit) {
     if (!result) return '<div class="growth-result-empty">لا توجد قياسات كافية لهذا المؤشر.</div>';
@@ -324,42 +371,46 @@
       return;
     }
     const useCdc = todayAge >= 731;
-    const indicatorOptions = useCdc ? INDICATORS.filter(item => item.id !== "hcfa") : INDICATORS;
+    const indicatorOptions = INDICATORS.filter(item => (item.id !== "hcfa" || !useCdc) && (item.id !== "wflh" || todayAge <= 1856));
     const selected = container.dataset.indicator || "wfa";
     const active = indicatorOptions.some(item => item.id === selected) ? selected : "wfa";
     const selectedInfo = indicatorOptions.find(item => item.id === active);
     const valid = logs.filter(log => {
       const age = ageInDays(birth, log.date);
-      return Number.isInteger(age) && age >= 0 && (useCdc ? age >= 731 && age / MONTH_DAYS <= MAX_CDC_AGE_MONTHS : age <= MAX_WHO_AGE_DAYS);
+      if (!Number.isInteger(age) || age < 0) return false;
+      if (active === "wflh") return age <= 1856;
+      return useCdc ? age >= 731 && age / MONTH_DAYS <= MAX_CDC_AGE_MONTHS : age <= MAX_WHO_AGE_DAYS;
     });
     const termStatusAvailable = useCdc || patient.born_at_term === true;
-    const latest = termStatusAvailable ? [...valid].reverse().find(log => indicatorValue(active, log, patient)) : null;
-    const latestResult = latest ? indicatorValue(active, latest, patient) : null;
-    const latestSizeResult = termStatusAvailable && !useCdc ? [...valid].reverse().map(log => weightForLengthHeight(log, patient)).find(Boolean) || null : null;
-    const referenceLabel = useCdc ? "CDC 2000" : "WHO 2006";
-    const graph = !termStatusAvailable
-      ? '<p class="growth-reference-note">' + (patient.born_at_term === false ? 'لا يتوفر مرجع نمو للمبتسرين في النظام حاليًا.' : 'حدد حالة عمر الحمل عند الولادة من تبويب البيانات لعرض منحنى النمو.') + '</p>'
-      : useCdc ? cdcChartMarkup(active, sex, patient, valid) : chartMarkup(active, sex, patient, valid);
+    const latest = active === "wflh"
+      ? [...valid].reverse().find(log => weightForLengthHeight(log, patient))
+      : termStatusAvailable ? [...valid].reverse().find(log => indicatorValue(active, log, patient)) : null;
+    const latestResult = latest ? (active === "wflh" ? weightForLengthHeight(latest, patient) : indicatorValue(active, latest, patient)) : null;
+    const referenceLabel = active === "wflh" ? "WHO 2006" : useCdc ? "CDC 2000" : "WHO 2006";
+    const graph = active === "wflh"
+      ? !termStatusAvailable
+        ? '<p class="growth-reference-note">' + (patient.born_at_term === false ? 'لا يتوفر مرجع نمو للمبتسرين في النظام حاليًا.' : 'حدد حالة عمر الحمل عند الولادة من تبويب البيانات لعرض منحنى النمو.') + '</p>'
+        : sizeChartMarkup(sex, patient, valid)
+      : !termStatusAvailable
+        ? '<p class="growth-reference-note">' + (patient.born_at_term === false ? 'لا يتوفر مرجع نمو للمبتسرين في النظام حاليًا.' : 'حدد حالة عمر الحمل عند الولادة من تبويب البيانات لعرض منحنى النمو.') + '</p>'
+        : useCdc ? cdcChartMarkup(active, sex, patient, valid) : chartMarkup(active, sex, patient, valid);
     container.innerHTML =
       '<section class="growth-monitoring-card">' +
         '<div class="growth-heading"><div><span class="growth-kicker">PEDIATRIC GROWTH · ' + referenceLabel + '</span><h3>متابعة النمو</h3></div><span class="growth-reference">' + (useCdc ? '2–19 سنة' : '0–24 شهرًا') + '</span></div>' +
-        '<div class="growth-indicators" role="group" aria-label="مؤشر منحنى النمو">' +
-          indicatorOptions.map(item => '<button type="button" data-growth-indicator="' + item.id + '" class="' + (item.id === active ? 'is-active' : '') + '">' + item.label + '</button>').join("") +
-        '</div>' +
-        '<div class="growth-chart-title"><strong>' + selectedInfo.label + '</strong><span>' + (useCdc ? 'CDC 2000 Growth Charts' : 'WHO Child Growth Standards 2006') + '</span></div>' +
+        '<label class="growth-indicator-label" for="growthIndicatorSelect">مؤشر النمو</label>' +
+        '<select id="growthIndicatorSelect" class="growth-indicator-select" aria-label="اختيار مؤشر النمو">' +
+          indicatorOptions.map(item => '<option value="' + item.id + '"' + (item.id === active ? ' selected' : '') + '>' + item.label + '</option>').join("") +
+        '</select>' +
+        '<div class="growth-chart-title"><strong>' + selectedInfo.label + '</strong><span>' + (active === "wflh" ? 'WHO Child Growth Standards 2006' : useCdc ? 'CDC 2000 Growth Charts' : 'WHO Child Growth Standards 2006') + '</span></div>' +
         graph +
-        (termStatusAvailable ? resultSummary(latestResult, selectedInfo.unit) +
-          (!useCdc ? '<div class="growth-size-summary"><strong>Weight-for-length/height</strong>' +
-          (latestSizeResult ? '<span>Z-score ' + latestSizeResult.zScore.toFixed(2) + ' · ' + (latestSizeResult.percentile === null ? 'P NA' : 'P' + latestSizeResult.percentile.toFixed(1)) + '</span>' : '<span>يلزم تسجيل الوزن والطول/الارتفاع معًا.</span>') +
-          '</div>' + (latestSizeResult?.flagged ? '<p class="growth-result-flag">النتيجة خارج حدود التحقق المرجعية؛ راجع القياس.</p>' : '') : '') : "") +
+        (termStatusAvailable ? resultSummary(latestResult, selectedInfo.unit) : "") +
         '<p class="growth-footnote">الخطوط المرجعية: −3 إلى +3 SD. النقاط تمثل القياسات المسجلة. يُحوّل الطول/الارتفاع بين القياس مستلقيًا وواقفًا وفق فرق WHO البالغ 0.7 سم عند اختلاف وضع القياس عن العمر.</p>' +
       '</section>';
     container.dataset.indicator = active;
     if (container.dataset.eventsBound !== "true") {
-      container.addEventListener("click", event => {
-        const button = event.target.closest("[data-growth-indicator]");
-        if (!button) return;
-        container.dataset.indicator = button.dataset.growthIndicator;
+      container.addEventListener("change", event => {
+        if (event.target.id !== "growthIndicatorSelect") return;
+        container.dataset.indicator = event.target.value;
         render(container, patient, logs);
       });
       container.dataset.eventsBound = "true";
