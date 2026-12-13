@@ -110,7 +110,7 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
-  assert.ok(html.includes('css/patient-profile.css?v=20261207-equal-module-tabs-v1'));
+  assert.ok(html.includes('css/patient-profile.css?v=20261213-mobile-macro-row-v1'));
 });
 
 test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
@@ -143,4 +143,13 @@ test('embedded diet day navigation uses one dropdown with add-day and print acti
   assert.match(dietJs, /data-action="dietPlan\.openPrintSettingsModal"/);
   assert.match(dietCss, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.doesNotMatch(html, /visit-diet-actions no-print/);
+});
+
+test('patient macro percentages remain readable as a labeled row on phones', () => {
+  assert.match(css, /@media\(max-width:480px\)[\s\S]*?\.macro-cards\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /\.macro-percent::before\{[\s\S]*?content:"النسبة"/);
+  assert.match(css, /\.macro-grams::before\{[\s\S]*?content:"الكمية"/);
+  assert.match(css, /\.macro-percent input\{[\s\S]*?width:46px/);
+  assert.match(css, /\.macro-name\{[\s\S]*?grid-column:1/);
+  assert.match(html, /patient-profile\.css\?v=20261213-mobile-macro-row-v1/);
 });

@@ -624,6 +624,57 @@ body.support-delete-modal-open{overflow:hidden}
   #patientEnergyPanel #calcTab .macro-percent input{width:36px;height:30px}
   #patientEnergyPanel #calcTab .macro-grams strong{font-size:14px}
 }
+/* Phone macro layout: keep the percentage control and gram target readable in one row. */
+@media(max-width:480px){
+  #patientEnergyPanel #calcTab .macro-cards{grid-template-columns:minmax(0,1fr);gap:7px}
+  #patientEnergyPanel #calcTab .macro-item{
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:center;
+    column-gap:10px;
+    padding:9px 11px;
+  }
+  #patientEnergyPanel #calcTab .macro-name{
+    grid-column:1;
+    grid-row:1;
+    white-space:normal;
+    font-size:10px;
+  }
+  #patientEnergyPanel #calcTab .macro-percent{
+    grid-column:2;
+    grid-row:1;
+    align-items:center;
+    gap:4px;
+    white-space:nowrap;
+  }
+  #patientEnergyPanel #calcTab .macro-percent::before{
+    content:"النسبة";
+    color:var(--dp-muted);
+    font-size:9px;
+    font-weight:800;
+  }
+  #patientEnergyPanel #calcTab .macro-percent input{
+    width:46px;
+    height:32px;
+    padding-inline:4px;
+    font-size:12px;
+    font-variant-numeric:tabular-nums;
+  }
+  #patientEnergyPanel #calcTab .macro-percent>span{font-size:11px}
+  #patientEnergyPanel #calcTab .macro-grams{
+    grid-column:3;
+    grid-row:1;
+    justify-content:flex-end;
+    gap:4px;
+  }
+  #patientEnergyPanel #calcTab .macro-grams::before{
+    content:"الكمية";
+    color:var(--dp-muted);
+    font-size:9px;
+    font-weight:800;
+  }
+  #patientEnergyPanel #calcTab .macro-grams strong{font-size:15px}
+  #patientEnergyPanel #calcTab .macro-grams small{font-size:8px}
+}
 @media(prefers-reduced-motion:no-preference){
   #patientEnergyPanel #calcTab button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
 }
