@@ -298,6 +298,7 @@
           <button type="button" class="measurement-delete-button" data-measurement-delete="${index}" aria-label="حذف القياس">حذف</button>
         </div>` : ''
     });
+    window.DietPlannerGrowth?.render?.($("patientGrowthChart"), state.patient, measurementState.logs);
   }
 
   async function loadMeasurements() {
@@ -310,7 +311,7 @@
     try {
       const { data, error } = await supabase
         .from('weight_logs')
-        .select('id,patient_id,weight,measurement_date,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at')
+        .select('id,patient_id,weight,measurement_date,length_height_cm,measurement_position,head_circumference_cm,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at')
         .eq('patient_id', patientId)
         .order('measurement_date', { ascending: true })
         .order('created_at', { ascending: true });
@@ -320,6 +321,9 @@
         date: item.measurement_date,
         createdAt: item.created_at || '',
         weight: Number(item.weight),
+        lengthHeight: item.length_height_cm == null ? null : Number(item.length_height_cm),
+        position: item.measurement_position || '',
+        headCircumference: item.head_circumference_cm == null ? null : Number(item.head_circumference_cm),
         bodyFat: item.body_fat_percent == null ? null : Number(item.body_fat_percent),
         muscle: item.muscle_percent == null ? null : Number(item.muscle_percent),
         water: item.water_percent == null ? null : Number(item.water_percent),
@@ -377,22 +381,25 @@
     }
     const read = field => row.querySelector('[data-field="' + field + '"]')?.value?.trim() ?? '';
     const numeric = field => read(field) === '' ? null : Number(read(field));
-    const payload = { date: read('date'), weight: numeric('weight'), bodyFat: numeric('bodyFat'), muscle: numeric('muscle'), water: numeric('water'), waist: numeric('waist'), hip: numeric('hip'), adherence: read('adherence') || null, notes: read('notes') || null };
+    const payload = { date: read('date'), weight: numeric('weight'), lengthHeight: numeric('lengthHeight'), position: read('position') || null, headCircumference: numeric('headCircumference'), bodyFat: numeric('bodyFat'), muscle: numeric('muscle'), water: numeric('water'), waist: numeric('waist'), hip: numeric('hip'), adherence: read('adherence') || null, notes: read('notes') || null };
     const validPercent = value => value === null || (Number.isFinite(value) && value >= 0 && value <= 100);
     if (!payload.date || !Number.isFinite(payload.weight) || payload.weight <= 0) { showMeasurementError('أدخل تاريخ القياس والوزن بصورة صحيحة.'); row.querySelector('[data-field="weight"]')?.focus(); return; }
+    if (payload.lengthHeight !== null && (!Number.isFinite(payload.lengthHeight) || payload.lengthHeight < 30 || payload.lengthHeight > 130 || !['recumbent', 'standing'].includes(payload.position))) { showMeasurementError('أدخل الطول/الارتفاع بين 30 و130 سم وحدد وضع القياس مستلقيًا أو واقفًا.'); return; }
+    if (payload.lengthHeight === null && payload.position) { showMeasurementError('أدخل قيمة الطول/الارتفاع أو أزل وضع القياس.'); return; }
+    if (payload.headCircumference !== null && (!Number.isFinite(payload.headCircumference) || payload.headCircumference < 20 || payload.headCircumference > 65)) { showMeasurementError('محيط الرأس يجب أن يكون بين 20 و65 سم.'); return; }
     if (![payload.bodyFat, payload.muscle, payload.water].every(validPercent)) { showMeasurementError('النسب المئوية يجب أن تكون بين 0 و100%.'); return; }
     if ([payload.waist, payload.hip].some(value => value !== null && (!Number.isFinite(value) || value <= 0))) { showMeasurementError('محيطات الجسم يجب أن تكون أرقامًا أكبر من صفر.'); return; }
     row.dataset.saving = 'true'; const saveButton = row.querySelector('[data-measurement-save]');
     if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'جارٍ الحفظ'; }
     try {
-      const record = { patient_id: patientId, weight: payload.weight, measurement_date: payload.date, body_fat_percent: payload.bodyFat, muscle_percent: payload.muscle, water_percent: payload.water, waist_cm: payload.waist, hip_cm: payload.hip, diet_adherence: payload.adherence, notes: payload.notes };
+      const record = { patient_id: patientId, weight: payload.weight, measurement_date: payload.date, length_height_cm: payload.lengthHeight, measurement_position: payload.position, head_circumference_cm: payload.headCircumference, body_fat_percent: payload.bodyFat, muscle_percent: payload.muscle, water_percent: payload.water, waist_cm: payload.waist, hip_cm: payload.hip, diet_adherence: payload.adherence, notes: payload.notes };
       const editingId = row.dataset.measurementEditorId || '';
       const query = editingId
         ? supabase.from('weight_logs').update(record).eq('id', editingId).eq('patient_id', patientId)
         : supabase.from('weight_logs').insert(record);
-      const { data, error } = await query.select('id,patient_id,weight,measurement_date,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at').single();
+      const { data, error } = await query.select('id,patient_id,weight,measurement_date,length_height_cm,measurement_position,head_circumference_cm,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at').single();
       if (error) throw error;
-      const savedLog = { id: data.id, date: data.measurement_date, createdAt: data.created_at || '', weight: Number(data.weight), bodyFat: data.body_fat_percent == null ? null : Number(data.body_fat_percent), muscle: data.muscle_percent == null ? null : Number(data.muscle_percent), water: data.water_percent == null ? null : Number(data.water_percent), waist: data.waist_cm == null ? null : Number(data.waist_cm), hip: data.hip_cm == null ? null : Number(data.hip_cm), adherence: data.diet_adherence || '', notes: data.notes || '' };
+      const savedLog = { id: data.id, date: data.measurement_date, createdAt: data.created_at || '', weight: Number(data.weight), lengthHeight: data.length_height_cm == null ? null : Number(data.length_height_cm), position: data.measurement_position || '', headCircumference: data.head_circumference_cm == null ? null : Number(data.head_circumference_cm), bodyFat: data.body_fat_percent == null ? null : Number(data.body_fat_percent), muscle: data.muscle_percent == null ? null : Number(data.muscle_percent), water: data.water_percent == null ? null : Number(data.water_percent), waist: data.waist_cm == null ? null : Number(data.waist_cm), hip: data.hip_cm == null ? null : Number(data.hip_cm), adherence: data.diet_adherence || '', notes: data.notes || '' };
       if (editingId) {
         const existingIndex = measurementState.logs.findIndex(log => String(log.id) === String(editingId));
         if (existingIndex >= 0) measurementState.logs[existingIndex] = savedLog;
