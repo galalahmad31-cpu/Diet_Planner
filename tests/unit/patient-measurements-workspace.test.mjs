@@ -27,7 +27,7 @@ test("weight history remains a spreadsheet-style table on every screen", async (
   for (const label of ["التاريخ", "الوزن (كجم)", "نسبة الدهون", "ملاحظات المريض"]) {
     assert.ok(js.includes('data-label="' + label + '"'));
   }
-  assert.match(css, /#measurementsPanel \.measurements-table\{display:table;width:100%;min-width:1200px/);
+  assert.match(css, /#measurementsPanel \.measurements-table\{display:table;width:100%;min-width:1400px/);
   assert.match(css, /#measurementsPanel \.measurements-table thead\{display:table-header-group\}/);
   assert.doesNotMatch(css, /#measurementsPanel \.measurements-table tbody tr\{display:grid/);
   assert.match(css, /\.measurements-table-wrap\{[^}]*overflow-x:auto/);
