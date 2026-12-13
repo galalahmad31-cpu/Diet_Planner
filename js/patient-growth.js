@@ -93,6 +93,18 @@
     return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
   }
 
+  function completedAgeYears(birthDate, referenceDate) {
+    const parse = value => {
+      const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(value || ""));
+      return match ? { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) } : null;
+    };
+    const birth = parse(birthDate), reference = parse(referenceDate);
+    if (!birth || !reference) return NaN;
+    let years = reference.year - birth.year;
+    if (reference.month < birth.month || reference.month === birth.month && reference.day < birth.day) years--;
+    return years;
+  }
+
   function ageInDays(birthDate, measurementDate) {
     const parse = value => {
       const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
@@ -222,7 +234,7 @@
       container.innerHTML = '<div class="growth-empty">أدخل تاريخ الميلاد والنوع في البيانات الشخصية لتفعيل متابعة النمو.</div>';
       return;
     }
-    if (todayAge >= 6939) {
+    if (completedAgeYears(birth, localTodayDate()) >= 19) {
       container.hidden = true;
       container.innerHTML = "";
       return;
@@ -284,6 +296,7 @@
   window.DietPlannerGrowth = Object.freeze({
     evaluate,
     ageInDays,
+    completedAgeYears,
     correctedLengthHeight,
     indicatorValue,
     weightForLengthHeight,
