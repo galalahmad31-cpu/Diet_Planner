@@ -78,6 +78,12 @@
     return { indicator, value, x, zScore, percentile: zToPercentile(zScore), median: m };
   }
 
+  function localTodayDate() {
+    const now = new Date();
+    const pad = value => String(value).padStart(2, "0");
+    return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  }
+
   function ageInDays(birthDate, measurementDate) {
     const parse = value => {
       const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
@@ -195,7 +201,7 @@
     if (!container) return;
     const birth = patient?.birth_date;
     const sex = patient?.gender === "ذكر" ? "male" : patient?.gender === "أنثى" ? "female" : patient?.gender;
-    const todayAge = ageInDays(birth, new Date().toISOString().slice(0, 10));
+    const todayAge = ageInDays(birth, localTodayDate());
     if (!birth || !["male", "female"].includes(sex) || !Number.isFinite(todayAge) || todayAge < 0) {
       container.innerHTML = '<div class="growth-empty">أدخل تاريخ الميلاد والنوع في البيانات الشخصية لتفعيل متابعة النمو.</div>';
       return;
