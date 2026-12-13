@@ -71,7 +71,7 @@ test("growth chart is integrated with the existing weight_logs source, without a
   ]);
   assert.equal((html.match(/id="patientGrowthChart"/g) || []).length, 1);
   assert.ok(html.includes("js/growth-who-data.js?v=20261213-who-2006-lms-v1"));
-  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-growth-engine-v2"));
+  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-growth-engine-v4"));
   assert.ok(profile.includes("window.DietPlannerGrowth?.render?."));
   assert.ok(profile.includes("length_height_cm,measurement_position,head_circumference_cm"));
   assert.ok(profile.includes("head_circumference_cm: payload.headCircumference"));
