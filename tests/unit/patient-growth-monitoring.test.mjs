@@ -85,6 +85,6 @@ test("unsupported ages and preterm cases are explicitly gated instead of extrapo
   assert.ok(engine.includes("WHO 2007"));
   assert.ok(engine.includes("Fenton غير مضمّن"));
   assert.ok(engine.includes("37 أسبوعًا أو أكثر"));
-  assert.ok(engine.includes("age > MAX_WHO_AGE_DAYS"));
+  assert.ok(engine.includes("todayAge > MAX_WHO_AGE_DAYS"));
   assert.ok(engine.includes("WHO 2006"));
 });
