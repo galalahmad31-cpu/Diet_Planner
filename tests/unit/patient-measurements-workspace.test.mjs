@@ -27,7 +27,7 @@ test("weight history remains a spreadsheet-style table on every screen", async (
   for (const label of ["التاريخ", "الوزن (كجم)", "نسبة الدهون", "ملاحظات المريض"]) {
     assert.ok(js.includes('data-label="' + label + '"'));
   }
-  assert.match(css, /#measurementsPanel \.measurements-table\{display:table;width:100%;min-width:1200px/);
+  assert.match(css, /#measurementsPanel \.measurements-table\{display:table;width:100%;min-width:1400px/);
   assert.match(css, /#measurementsPanel \.measurements-table thead\{display:table-header-group\}/);
   assert.doesNotMatch(css, /#measurementsPanel \.measurements-table tbody tr\{display:grid/);
   assert.match(css, /\.measurements-table-wrap\{[^}]*overflow-x:auto/);
@@ -49,7 +49,7 @@ test("lab history remains a spreadsheet-style table on every screen", async () =
 
 test("measurement and lab assets use refreshed cache versions", async () => {
   const html = await read("../../patient-profile.html");
-  assert.match(html, /weight-logs-table\.css\?v=20261207-measurement-editor-spacing-v1/);
+  assert.match(html, /weight-logs-table\.css\?v=20261213-growth-measurements-v1/);
   assert.match(html, /patient-lab-results\.css\?v=20261207-clinical-table-view-v2/);
   assert.match(html, /patient-profile\.css\?v=20261213-mobile-macro-row-v1/);
 });
@@ -67,6 +67,6 @@ test("measurement editor notes stay compact and action buttons have clear spacin
   assert.match(css, /\.measurement-entry-actions\{display:flex;[^}]*gap:8px/);
   assert.match(css, /\.measurement-entry-actions button\{[^}]*flex:0 0 auto;[^}]*min-width:54px/);
   assert.doesNotMatch(css, /\.measurement-entry-actions\{min-width:[^}]*display:flex/);
-  assert.match(html, /weight-logs-table\.css\?v=20261207-measurement-editor-spacing-v1/);
-  assert.match(html, /weight-logs-table\.js\?v=20261207-measurement-editor-spacing-v1/);
+  assert.match(html, /weight-logs-table\.css\?v=20261213-growth-measurements-v1/);
+  assert.match(html, /weight-logs-table\.js\?v=20261213-growth-measurements-v1/);
 });
