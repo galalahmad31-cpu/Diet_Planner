@@ -165,7 +165,7 @@
 
   function weightForLengthHeight(log, patient) {
     const ageDays = ageInDays(patient.birth_date, log.date);
-    if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > MAX_WHO_AGE_DAYS) return null;
+    if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > 1856) return null;
     const sex = patient.gender === "ذكر" ? "male" : patient.gender === "أنثى" ? "female" : patient.gender;
     const weight = Number(log.weight);
     const lengthHeight = correctedLengthHeight(log, ageDays);
