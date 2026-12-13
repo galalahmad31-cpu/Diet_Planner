@@ -6,8 +6,9 @@ import vm from "node:vm";
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
 async function growthApi() {
-  const context = { window: {} };
+  const context = { window: {}, atob: globalThis.atob };
   vm.runInNewContext(await read("../../js/growth-who-data.js"), context);
+  vm.runInNewContext(await read("../../js/growth-cdc-data.js"), context);
   vm.runInNewContext(await read("../../js/patient-growth.js"), context);
   return context.window.DietPlannerGrowth;
 }
@@ -19,7 +20,7 @@ test("WHO 2006 tables are bundled locally and match the published LMS example", 
   assert.ok(Math.abs(result.zScore - 0.5993) < 0.0001);
   assert.ok(Math.abs(result.percentile - 72.55) < 0.02);
   assert.equal(Object.keys((await (async () => {
-    const context = { window: {} };
+    const context = { window: {}, atob: globalThis.atob };
     vm.runInNewContext(await read("../../js/growth-who-data.js"), context);
     return context.window.DPWHO2006Data;
   })())).length, 12);
@@ -71,7 +72,8 @@ test("growth chart is integrated with the existing weight_logs source, without a
   ]);
   assert.equal((html.match(/id="patientGrowthChart"/g) || []).length, 1);
   assert.ok(html.includes("js/growth-who-data.js?v=20261213-who-2006-lms-v1"));
-  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-growth-engine-v4"));
+  assert.ok(html.includes("js/growth-cdc-data.js?v=20261213-cdc-2000-lms-v1"));
+  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-cdc-growth-engine-v5"));
   assert.ok(profile.includes("window.DietPlannerGrowth?.render?."));
   assert.ok(profile.includes("length_height_cm,measurement_position,head_circumference_cm"));
   assert.ok(profile.includes("head_circumference_cm: payload.headCircumference"));
@@ -92,18 +94,53 @@ test("growth chart is integrated with the existing weight_logs source, without a
   assert.ok(!rangeMigration.toLowerCase().includes("create table"));
 });
 
-test("unsupported ages and preterm cases are explicitly gated instead of extrapolated", async () => {
+test("growth references switch at 24 months without mixing WHO and CDC measurement points", async () => {
   const engine = await read("../../js/patient-growth.js");
-  assert.ok(engine.includes("WHO 2007"));
-  assert.ok(engine.includes("Fenton غير مضمّن"));
-  assert.ok(engine.includes("37 أسبوعًا أو أكثر"));
-  assert.ok(engine.includes("todayAge > MAX_WHO_AGE_DAYS"));
+  assert.ok(engine.includes("const MAX_WHO_AGE_DAYS = 730"));
+  assert.ok(engine.includes("Math.min(table.start + table.step * (table.lms.length - 1), MAX_WHO_AGE_DAYS)"));
+  assert.ok(engine.includes("const MIN_CDC_AGE_MONTHS = 24"));
+  assert.ok(engine.includes("CDC 2000"));
   assert.ok(engine.includes("WHO 2006"));
   assert.ok(engine.includes("completedAgeYears(birth, localTodayDate()) >= 19"));
-  assert.ok(engine.includes('indicator === "wfa" || indicator === "lhfa" ? [-3, -2, 0, 2, 3]'));
-  assert.ok(engine.includes("xPos(731)"));
-  assert.ok(engine.includes("percentile: zToPercentile(zScore)"));
-  assert.ok(engine.includes("flagged: zScore < flagLimits[0] || zScore > flagLimits[1]"));
+  assert.ok(engine.includes("cdcChartMarkup(active, sex, patient, valid)"));
+  assert.ok(engine.includes("age >= 731 && age / MONTH_DAYS <= MAX_CDC_AGE_MONTHS"));
+  assert.ok(engine.includes("إذا كان طفلك مولودًا قبل إتمام 37 أسبوعًا"));
+});
+
+test("CDC 2000 LMS tables are complete, ordered, sex-specific and never extrapolated", async () => {
+  const context = { window: {}, atob: globalThis.atob };
+  vm.runInNewContext(await read("../../js/growth-cdc-data.js"), context);
+  const data = context.window.DPCCDC2000Data;
+  assert.deepEqual(Object.keys(data).sort(), ["bmi", "stature", "weight"]);
+  assert.ok(Object.isFrozen(data) && Object.isFrozen(data.weight) && Object.isFrozen(data.weight.male));
+  for (const key of Object.keys(data)) {
+    for (const sex of ["male", "female"]) {
+      const rows = data[key][sex];
+      assert.ok(rows.length >= 218);
+      assert.equal(rows[0][0], 24);
+      assert.ok(rows.at(-1)[0] >= 240);
+      assert.equal(new Set(rows.map(row => row[0])).size, rows.length);
+      assert.ok(rows.every((row, i) => row.length === 4 && row[2] > 0 && row[3] > 0 && (!i || row[0] > rows[i - 1][0])));
+    }
+  }
+  const api = await growthApi();
+  const result = api.evaluateCdc("wfa", "male", data.weight.male[0][2], 24);
+  assert.ok(Math.abs(result.zScore) < 1e-10);
+  assert.equal(result.reference, "CDC 2000");
+  assert.throws(() => api.evaluateCdc("wfa", "male", 12, 23.9), /outside the published CDC/);
+  assert.throws(() => api.evaluateCdc("hcfa", "male", 48, 24), /unavailable/);
+  assert.throws(() => api.evaluateCdc("wfa", "male", 12, 228.1), /outside the published CDC/);
+});
+
+test("growth indicators select CDC from age 24 months and WHO below the transition", async () => {
+  const api = await growthApi();
+  const patient = { birth_date: "2023-01-01", gender: "male" };
+  const underTwo = { date: "2024-12-31", weight: 12, lengthHeight: 85, position: "standing", headCircumference: 48 };
+  const overTwo = { date: "2025-01-02", weight: 12.2, lengthHeight: 87, position: "standing", headCircumference: 48 };
+  assert.equal(api.indicatorValue("wfa", underTwo, patient).reference, undefined);
+  assert.equal(api.indicatorValue("wfa", overTwo, patient).reference, "CDC 2000");
+  assert.equal(api.indicatorValue("hcfa", overTwo, patient), null);
+  assert.equal(api.weightForLengthHeight(overTwo, patient), null);
 });
 
 test("completed age years uses calendar birthdays rather than a fixed 365-day approximation", async () => {
