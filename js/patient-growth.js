@@ -165,7 +165,7 @@
 
   function weightForLengthHeight(log, patient) {
     const ageDays = ageInDays(patient.birth_date, log.date);
-    if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > 1856) return null;
+    if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > MAX_WHO_AGE_DAYS) return null;
     const sex = patient.gender === "ذكر" ? "male" : patient.gender === "أنثى" ? "female" : patient.gender;
     const weight = Number(log.weight);
     const lengthHeight = correctedLengthHeight(log, ageDays);
@@ -307,7 +307,7 @@
     const ageOf = log => ageInDays(patient.birth_date, log.date);
     const eligible = logs.filter(log => {
       const age = ageOf(log);
-      return Number.isInteger(age) && age >= 0 && age <= 1856 && weightForLengthHeight(log, patient);
+      return Number.isInteger(age) && age >= 0 && age <= MAX_WHO_AGE_DAYS && weightForLengthHeight(log, patient);
     });
     if (!eligible.length) return '<div class="growth-result-empty">يلزم تسجيل الوزن والطول/الارتفاع معًا، مع تحديد وضع القياس.</div>';
     const latest = eligible[eligible.length - 1];
@@ -371,14 +371,14 @@
       return;
     }
     const useCdc = todayAge >= 731;
-    const indicatorOptions = INDICATORS.filter(item => (item.id !== "hcfa" || !useCdc) && (item.id !== "wflh" || todayAge <= 1856));
+    const indicatorOptions = INDICATORS.filter(item => (item.id !== "hcfa" || !useCdc) && (item.id !== "wflh" || todayAge <= MAX_WHO_AGE_DAYS));
     const selected = container.dataset.indicator || "wfa";
     const active = indicatorOptions.some(item => item.id === selected) ? selected : "wfa";
     const selectedInfo = indicatorOptions.find(item => item.id === active);
     const valid = logs.filter(log => {
       const age = ageInDays(birth, log.date);
       if (!Number.isInteger(age) || age < 0) return false;
-      if (active === "wflh") return age <= 1856;
+      if (active === "wflh") return age <= MAX_WHO_AGE_DAYS;
       return useCdc ? age >= 731 && age / MONTH_DAYS <= MAX_CDC_AGE_MONTHS : age <= MAX_WHO_AGE_DAYS;
     });
     const termStatusAvailable = useCdc || patient.born_at_term === true;
