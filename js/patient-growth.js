@@ -397,11 +397,9 @@
     container.innerHTML =
       '<section class="growth-monitoring-card">' +
         '<div class="growth-heading"><div><span class="growth-kicker">PEDIATRIC GROWTH · ' + referenceLabel + '</span><h3>متابعة النمو</h3></div><span class="growth-reference">' + (useCdc ? '2–19 سنة' : '0–24 شهرًا') + '</span></div>' +
-        '<label class="growth-indicator-label" for="growthIndicatorSelect">مؤشر النمو</label>' +
         '<select id="growthIndicatorSelect" class="growth-indicator-select" aria-label="اختيار مؤشر النمو">' +
           indicatorOptions.map(item => '<option value="' + item.id + '"' + (item.id === active ? ' selected' : '') + '>' + item.label + '</option>').join("") +
         '</select>' +
-        '<div class="growth-chart-title"><strong>' + selectedInfo.label + '</strong><span>' + (active === "wflh" ? 'WHO Child Growth Standards 2006' : useCdc ? 'CDC 2000 Growth Charts' : 'WHO Child Growth Standards 2006') + '</span></div>' +
         graph +
         (termStatusAvailable ? resultSummary(latestResult, selectedInfo.unit) : "") +
         '<p class="growth-footnote">الخطوط المرجعية: −3 إلى +3 SD. النقاط تمثل القياسات المسجلة. يُحوّل الطول/الارتفاع بين القياس مستلقيًا وواقفًا وفق فرق WHO البالغ 0.7 سم عند اختلاف وضع القياس عن العمر.</p>' +

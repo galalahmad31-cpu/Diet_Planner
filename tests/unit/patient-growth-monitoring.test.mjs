@@ -202,6 +202,9 @@ test("growth indicator UI uses one dropdown and exposes weight-for-length/height
   const css = await read("../../css/patient-growth.css");
   assert.ok(engine.includes('id: "wflh", label: "الوزن بالنسبة للطول / الارتفاع"'));
   assert.ok(engine.includes('id="growthIndicatorSelect"'));
+  assert.ok(!engine.includes(">مؤشر النمو</label>"));
+  assert.ok(!engine.includes("growth-chart-title"));
+  assert.ok(!css.includes(".growth-chart-title"));
   assert.ok(!engine.includes('data-growth-indicator='));
   assert.ok(engine.includes('function sizeChartMarkup'));
   assert.ok(engine.includes('if (indicator === "wflh") return weightForLengthHeight(log, patient);'));
