@@ -73,7 +73,7 @@ test("growth chart is integrated with the existing weight_logs source, without a
   assert.equal((html.match(/id="patientGrowthChart"/g) || []).length, 1);
   assert.ok(html.includes("js/growth-who-data.js?v=20261213-who-2006-lms-v1"));
   assert.ok(html.includes("js/growth-cdc-data.js?v=20261213-cdc-2000-lms-v1"));
-  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-cdc-growth-engine-v5"));
+  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-cdc-growth-engine-v6"));
   assert.ok(profile.includes("window.DietPlannerGrowth?.render?."));
   assert.ok(profile.includes("length_height_cm,measurement_position,head_circumference_cm"));
   assert.ok(profile.includes("head_circumference_cm: payload.headCircumference"));
@@ -104,7 +104,10 @@ test("growth references switch at 24 months without mixing WHO and CDC measureme
   assert.ok(engine.includes("completedAgeYears(birth, localTodayDate()) >= 19"));
   assert.ok(engine.includes("cdcChartMarkup(active, sex, patient, valid)"));
   assert.ok(engine.includes("age >= 731 && age / MONTH_DAYS <= MAX_CDC_AGE_MONTHS"));
-  assert.ok(engine.includes("إذا كان طفلك مولودًا قبل إتمام 37 أسبوعًا"));
+  assert.ok(engine.includes("patient.born_at_term === true"));
+  assert.ok(!engine.includes("data-growth-term-confirm"));
+  assert.ok(engine.includes("حدد حالة عمر الحمل عند الولادة من تبويب البيانات"));
+  assert.ok(engine.includes("لا يتوفر مرجع نمو للمبتسرين في النظام حاليًا."));
 });
 
 test("CDC 2000 LMS tables are complete, ordered, sex-specific and never extrapolated", async () => {
@@ -141,6 +144,41 @@ test("growth indicators select CDC from age 24 months and WHO below the transiti
   assert.equal(api.indicatorValue("wfa", overTwo, patient).reference, "CDC 2000");
   assert.equal(api.indicatorValue("hcfa", overTwo, patient), null);
   assert.equal(api.weightForLengthHeight(overTwo, patient), null);
+});
+
+
+test("WHO growth display reads persisted birth-term status without an in-chart confirmation", async () => {
+  const api = await growthApi();
+  const makeContainer = () => ({ dataset: {}, hidden: false, innerHTML: "", querySelector: () => null, addEventListener: () => {} });
+  const base = { birth_date: "2025-01-01", gender: "male" };
+  const unknown = makeContainer();
+  api.render(unknown, { ...base, born_at_term: null }, []);
+  assert.ok(unknown.innerHTML.includes("حدد حالة عمر الحمل عند الولادة من تبويب البيانات"));
+  assert.ok(!unknown.innerHTML.includes("growth-result-summary"));
+  assert.ok(!unknown.innerHTML.includes("data-growth-term-confirm"));
+  const preterm = makeContainer();
+  api.render(preterm, { ...base, born_at_term: false }, []);
+  assert.ok(preterm.innerHTML.includes("لا يتوفر مرجع نمو للمبتسرين في النظام حاليًا."));
+  assert.ok(!preterm.innerHTML.includes("growth-result-summary"));
+  const term = makeContainer();
+  api.render(term, { ...base, born_at_term: true }, []);
+  assert.ok(term.innerHTML.includes("WHO Child Growth Standards 2006"));
+  assert.ok(!term.innerHTML.includes("growth-reference-note"));
+});
+
+test("birth-term status is loaded and saved through the secured patient profile workflow", async () => {
+  const profile = await read("../../js/patient-profile.js");
+  const html = await read("../../patient-profile.html");
+  const migration = await read("../../supabase/migrations/20261213145212_patient_birth_term_status.sql");
+  assert.ok(html.includes('id="bornAtTermInput"'));
+  assert.ok(profile.includes("birth_date,born_at_term,age"));
+  assert.ok(profile.includes("$('bornAtTermInput').value = patient.born_at_term === true"));
+  assert.ok(profile.includes("'bornAtTermInput'"));
+  assert.ok(profile.includes("p_born_at_term: bornAtTerm"));
+  assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS born_at_term boolean"));
+  assert.ok(migration.includes("'born_at_term', patient_row.born_at_term"));
+  assert.ok(migration.includes("p_born_at_term boolean"));
+  assert.ok(migration.includes("Keep six-argument callers working"));
 });
 
 test("completed age years uses calendar birthdays rather than a fixed 365-day approximation", async () => {
