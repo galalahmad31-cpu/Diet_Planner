@@ -22,8 +22,8 @@
     if (log?.id) row.dataset.measurementEditorId = String(log.id);
     row.innerHTML = '<td data-label="التاريخ"><input data-field="date" type="date" required aria-label="تاريخ القياس"></td>' +
       '<td data-label="الوزن (كجم)"><input data-field="weight" type="number" min="0.1" step="0.1" required aria-label="الوزن بالكيلوجرام"></td>' +
-      '<td data-label="الطول/الارتفاع (سم)"><input data-field="lengthHeight" type="number" min="30" max="130" step="0.1" aria-label="الطول أو الارتفاع بالسنتيمتر"><select data-field="position" aria-label="وضع القياس"><option value="">وضع القياس</option><option value="recumbent">مستلقي</option><option value="standing">واقف</option></select></td>' +
-      '<td data-label="محيط الرأس (سم)"><input data-field="headCircumference" type="number" min="20" max="65" step="0.1" aria-label="محيط الرأس بالسنتيمتر"></td>' +
+      '<td data-label="الطول/الارتفاع (سم)"><input data-field="lengthHeight" type="number" min="38" max="150" step="0.1" aria-label="الطول أو الارتفاع بالسنتيمتر"><select data-field="position" aria-label="وضع القياس"><option value="">وضع القياس</option><option value="recumbent">مستلقي</option><option value="standing">واقف</option></select></td>' +
+      '<td data-label="محيط الرأس (سم)"><input data-field="headCircumference" type="number" min="25" max="64" step="0.1" aria-label="محيط الرأس بالسنتيمتر"></td>' +
       '<td data-label="نسبة الدهون"><input data-field="bodyFat" type="number" min="0" max="100" step="0.1" aria-label="نسبة الدهون"></td>' +
       '<td data-label="نسبة العضلات"><input data-field="muscle" type="number" min="0" max="100" step="0.1" aria-label="نسبة العضلات"></td>' +
       '<td data-label="نسبة الماء"><input data-field="water" type="number" min="0" max="100" step="0.1" aria-label="نسبة الماء"></td>' +
