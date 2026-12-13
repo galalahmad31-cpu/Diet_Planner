@@ -1280,6 +1280,9 @@
       }
 
       fillPatientData();
+      // Growth calculations depend on the saved patient demographics and birth-term status.
+      // Re-render from the already-loaded measurements; avoid a duplicate database request.
+      if (measurementState.loaded) renderMeasurements();
       setEditing(false);
       showPatientProfileSuccess();
     } catch (error) {

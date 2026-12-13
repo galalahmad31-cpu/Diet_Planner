@@ -181,6 +181,16 @@ test("birth-term status is loaded and saved through the secured patient profile 
   assert.ok(migration.includes("Keep six-argument callers working"));
 });
 
+test("patient profile save refreshes growth chart from already-loaded measurements", async () => {
+  const profile = await read("../../js/patient-profile.js");
+  const start = profile.indexOf("async function saveAllPatientData");
+  const end = profile.indexOf("function showPatientProfileSuccess", start);
+  const saveFlow = profile.slice(start, end);
+  assert.ok(saveFlow.includes("if (measurementState.loaded) renderMeasurements();"));
+  assert.ok(saveFlow.indexOf("fillPatientData();") < saveFlow.indexOf("renderMeasurements();"));
+  assert.ok(saveFlow.indexOf("renderMeasurements();") < saveFlow.indexOf("setEditing(false);"));
+});
+
 test("completed age years uses calendar birthdays rather than a fixed 365-day approximation", async () => {
   const api = await growthApi();
   assert.equal(api.completedAgeYears("2000-02-29", "2019-02-28"), 18);
