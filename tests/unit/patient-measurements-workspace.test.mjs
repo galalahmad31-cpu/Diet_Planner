@@ -68,5 +68,5 @@ test("measurement editor notes stay compact and action buttons have clear spacin
   assert.match(css, /\.measurement-entry-actions button\{[^}]*flex:0 0 auto;[^}]*min-width:54px/);
   assert.doesNotMatch(css, /\.measurement-entry-actions\{min-width:[^}]*display:flex/);
   assert.match(html, /weight-logs-table\.css\?v=20261213-growth-measurements-v1/);
-  assert.match(html, /weight-logs-table\.js\?v=20261213-growth-measurements-v1/);
+  assert.match(html, /weight-logs-table\.js\?v=20261213-growth-measurements-v2/);
 });

@@ -54,19 +54,24 @@ test("extreme weight scores use a finite restricted LMS result", async () => {
   const high = api.evaluate("wfa", "male", 25, 365);
   assert.ok(Number.isFinite(low.zScore) && low.zScore < -3);
   assert.ok(Number.isFinite(high.zScore) && high.zScore > 3);
+  assert.equal(low.percentile, null);
+  assert.equal(high.percentile, null);
+  assert.equal(low.flagged, true);
+  assert.equal(high.flagged, true);
 });
 
 test("growth chart is integrated with the existing weight_logs source, without a duplicate measurements table", async () => {
-  const [html, profile, portal, table, migration] = await Promise.all([
+  const [html, profile, portal, table, migration, rangeMigration] = await Promise.all([
     read("../../patient-profile.html"),
     read("../../js/patient-profile.js"),
     read("../../js/patient-portal.js"),
     read("../../js/weight-logs-table.js"),
-    read("../../supabase/migrations/20261213130309_add_growth_measurements_to_weight_logs.sql")
+    read("../../supabase/migrations/20261213130309_add_growth_measurements_to_weight_logs.sql"),
+    read("../../supabase/migrations/20261213130637_refine_growth_measurement_ranges.sql")
   ]);
   assert.equal((html.match(/id="patientGrowthChart"/g) || []).length, 1);
   assert.ok(html.includes("js/growth-who-data.js?v=20261213-who-2006-lms-v1"));
-  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-growth-engine-v1"));
+  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-growth-engine-v4"));
   assert.ok(profile.includes("window.DietPlannerGrowth?.render?."));
   assert.ok(profile.includes("length_height_cm,measurement_position,head_circumference_cm"));
   assert.ok(profile.includes("head_circumference_cm: payload.headCircumference"));
@@ -74,10 +79,17 @@ test("growth chart is integrated with the existing weight_logs source, without a
   assert.ok(portal.includes("head_circumference_cm: value.headCircumference"));
   assert.ok(table.includes('data-field="lengthHeight"'));
   assert.ok(table.includes('data-field="headCircumference"'));
+  assert.ok(table.includes('min="38" max="150"'));
+  assert.ok(table.includes('min="25" max="64"'));
+  assert.ok(profile.includes("payload.lengthHeight < 38") && profile.includes("payload.lengthHeight > 150"));
+  assert.ok(portal.includes("value.headCircumference < 25") && portal.includes("value.headCircumference > 64"));
   assert.ok(migration.includes("alter table public.weight_logs"));
   assert.ok(migration.includes("add column if not exists length_height_cm"));
   assert.ok(migration.includes("add column if not exists head_circumference_cm"));
   assert.ok(!migration.toLowerCase().includes("create table"));
+  assert.ok(rangeMigration.includes("between 38 and 150"));
+  assert.ok(rangeMigration.includes("between 25 and 64"));
+  assert.ok(!rangeMigration.toLowerCase().includes("create table"));
 });
 
 test("unsupported ages and preterm cases are explicitly gated instead of extrapolated", async () => {
@@ -87,4 +99,15 @@ test("unsupported ages and preterm cases are explicitly gated instead of extrapo
   assert.ok(engine.includes("37 أسبوعًا أو أكثر"));
   assert.ok(engine.includes("todayAge > MAX_WHO_AGE_DAYS"));
   assert.ok(engine.includes("WHO 2006"));
+  assert.ok(engine.includes("completedAgeYears(birth, localTodayDate()) >= 19"));
+  assert.ok(engine.includes('indicator === "wfa" || indicator === "lhfa" ? [-3, -2, 0, 2, 3]'));
+  assert.ok(engine.includes("xPos(731)"));
+  assert.ok(engine.includes("percentile: zToPercentile(zScore)"));
+  assert.ok(engine.includes("flagged: zScore < flagLimits[0] || zScore > flagLimits[1]"));
+});
+
+test("completed age years uses calendar birthdays rather than a fixed 365-day approximation", async () => {
+  const api = await growthApi();
+  assert.equal(api.completedAgeYears("2000-02-29", "2019-02-28"), 18);
+  assert.equal(api.completedAgeYears("2000-02-29", "2019-03-01"), 19);
 });
