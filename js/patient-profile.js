@@ -171,7 +171,7 @@
     try {
       const request = supabase
         .from('patients')
-        .select('id,user_id,name,phone,gender,birth_date,age,height,diagnosis,complaints,clinical_notes,energy_target_calories,energy_target_protein,energy_target_carb,energy_target_fat,energy_approved_at,created_at,updated_at')
+        .select('id,user_id,name,phone,gender,birth_date,born_at_term,age,height,diagnosis,complaints,clinical_notes,energy_target_calories,energy_target_protein,energy_target_carb,energy_target_fat,energy_approved_at,created_at,updated_at')
         .eq('id', patientId)
         .maybeSingle();
 
@@ -897,6 +897,7 @@
     $('phoneInput').value = patient.phone || '';
     $('genderInput').value = ['male', 'ذكر'].includes(patient.gender) ? 'male' : ['female', 'أنثى'].includes(patient.gender) ? 'female' : '';
     $('birthDateInput').value = patient.birth_date || '';
+    $('bornAtTermInput').value = patient.born_at_term === true ? 'true' : patient.born_at_term === false ? 'false' : '';
     $('ageInput').value = patient.age ?? '';
     $('ageInput').disabled = true;
     $('ageInput').readOnly = true;
@@ -907,7 +908,7 @@
   }
 
   const sharedHealthFieldIds = [
-    'genderInput', 'birthDateInput', 'heightInput', 'diagnosisInput', 'complaintsInput'
+    'genderInput', 'birthDateInput', 'bornAtTermInput', 'heightInput', 'diagnosisInput', 'complaintsInput'
   ];
   const patientFieldIds = [
     'nameInput', 'phoneInput', 'notesInput'
@@ -1005,6 +1006,8 @@
     const rawHeight = $('heightInput')?.value.trim() ?? '';
     const height = rawHeight === '' ? null : Number(rawHeight);
     const birthDate = $('birthDateInput')?.value || null;
+    const bornAtTermValue = $('bornAtTermInput')?.value ?? '';
+    const bornAtTerm = bornAtTermValue === '' ? null : bornAtTermValue === 'true';
     const today = new Date().toISOString().slice(0, 10);
     if (height !== null && (!Number.isFinite(height) || height < 30 || height > 260)) {
       alert('الطول يجب أن يكون بين 30 و260 سم.');
@@ -1023,6 +1026,7 @@
         p_patient_id: patientId,
         p_gender: $('genderInput')?.value || null,
         p_birth_date: birthDate,
+        p_born_at_term: bornAtTerm,
         p_height: height,
         p_diagnosis: $('diagnosisInput')?.value.trim() || null,
         p_complaints: $('complaintsInput')?.value.trim() || null

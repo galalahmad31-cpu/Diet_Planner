@@ -332,16 +332,13 @@
       const age = ageInDays(birth, log.date);
       return Number.isInteger(age) && age >= 0 && (useCdc ? age >= 731 && age / MONTH_DAYS <= MAX_CDC_AGE_MONTHS : age <= MAX_WHO_AGE_DAYS);
     });
-    const latest = [...valid].reverse().find(log => indicatorValue(active, log, patient));
+    const termStatusAvailable = useCdc || patient.born_at_term === true;
+    const latest = termStatusAvailable ? [...valid].reverse().find(log => indicatorValue(active, log, patient)) : null;
     const latestResult = latest ? indicatorValue(active, latest, patient) : null;
-    const latestSizeResult = !useCdc ? [...valid].reverse().map(log => weightForLengthHeight(log, patient)).find(Boolean) || null : null;
-    const termGate = !useCdc
-      ? '<label class="growth-term-confirm"><input type="checkbox" data-growth-term-confirm> <span>أؤكد أن طفلي وُلد بعد إتمام 37 أسبوعًا من الحمل.</span></label>'
-      : "";
-    const confirmed = useCdc || container.dataset.termConfirmed === "true";
+    const latestSizeResult = termStatusAvailable && !useCdc ? [...valid].reverse().map(log => weightForLengthHeight(log, patient)).find(Boolean) || null : null;
     const referenceLabel = useCdc ? "CDC 2000" : "WHO 2006";
-    const graph = !confirmed
-      ? '<div class="growth-preterm-warning">إذا كان طفلك مولودًا قبل إتمام 37 أسبوعًا من الحمل، فلا تعتمد هذا التقييم؛ يحتاج إلى مرجع نمو مخصص للمبتسرين وتحديد العمر المصحح بواسطة المختص.</div>'
+    const graph = !termStatusAvailable
+      ? '<p class="growth-reference-note">' + (patient.born_at_term === false ? 'لا يتوفر مرجع نمو للمبتسرين في النظام حاليًا.' : 'حدد حالة عمر الحمل عند الولادة من تبويب البيانات لعرض منحنى النمو.') + '</p>'
       : useCdc ? cdcChartMarkup(active, sex, patient, valid) : chartMarkup(active, sex, patient, valid);
     container.innerHTML =
       '<section class="growth-monitoring-card">' +
@@ -349,28 +346,20 @@
         '<div class="growth-indicators" role="group" aria-label="مؤشر منحنى النمو">' +
           indicatorOptions.map(item => '<button type="button" data-growth-indicator="' + item.id + '" class="' + (item.id === active ? 'is-active' : '') + '">' + item.label + '</button>').join("") +
         '</div>' +
-        termGate +
         '<div class="growth-chart-title"><strong>' + selectedInfo.label + '</strong><span>' + (useCdc ? 'CDC 2000 Growth Charts' : 'WHO Child Growth Standards 2006') + '</span></div>' +
         graph +
-        (confirmed ? resultSummary(latestResult, selectedInfo.unit) +
+        (termStatusAvailable ? resultSummary(latestResult, selectedInfo.unit) +
           (!useCdc ? '<div class="growth-size-summary"><strong>Weight-for-length/height</strong>' +
           (latestSizeResult ? '<span>Z-score ' + latestSizeResult.zScore.toFixed(2) + ' · ' + (latestSizeResult.percentile === null ? 'P NA' : 'P' + latestSizeResult.percentile.toFixed(1)) + '</span>' : '<span>يلزم تسجيل الوزن والطول/الارتفاع معًا.</span>') +
           '</div>' + (latestSizeResult?.flagged ? '<p class="growth-result-flag">النتيجة خارج حدود التحقق المرجعية؛ راجع القياس.</p>' : '') : '') : "") +
         '<p class="growth-footnote">الخطوط المرجعية: −3 إلى +3 SD. النقاط تمثل القياسات المسجلة. يُحوّل الطول/الارتفاع بين القياس مستلقيًا وواقفًا وفق فرق WHO البالغ 0.7 سم عند اختلاف وضع القياس عن العمر.</p>' +
       '</section>';
     container.dataset.indicator = active;
-    const termCheckbox = container.querySelector("[data-growth-term-confirm]");
-    if (termCheckbox) termCheckbox.checked = container.dataset.termConfirmed === "true";
     if (container.dataset.eventsBound !== "true") {
       container.addEventListener("click", event => {
         const button = event.target.closest("[data-growth-indicator]");
         if (!button) return;
         container.dataset.indicator = button.dataset.growthIndicator;
-        render(container, patient, logs);
-      });
-      container.addEventListener("change", event => {
-        if (!event.target.matches("[data-growth-term-confirm]")) return;
-        container.dataset.termConfirmed = String(event.target.checked);
         render(container, patient, logs);
       });
       container.dataset.eventsBound = "true";
