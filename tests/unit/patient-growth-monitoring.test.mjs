@@ -62,7 +62,7 @@ test("growth chart is integrated with the existing weight_logs source, without a
     read("../../js/patient-profile.js"),
     read("../../js/patient-portal.js"),
     read("../../js/weight-logs-table.js"),
-    read("../../supabase/migrations/20261213125534_add_growth_measurements_to_weight_logs.sql")
+    read("../../supabase/migrations/20261213130309_add_growth_measurements_to_weight_logs.sql")
   ]);
   assert.equal((html.match(/id="patientGrowthChart"/g) || []).length, 1);
   assert.ok(html.includes("js/growth-who-data.js?v=20261213-who-2006-lms-v1"));
