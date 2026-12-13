@@ -314,6 +314,7 @@
       container: $("portalMeasurementsTable"),
       logs: state.logs.map(log => ({
         id: log.id, created_by: log.created_by, date: log.measurement_date, weight: log.weight,
+        lengthHeight: log.length_height_cm, position: log.measurement_position, headCircumference: log.head_circumference_cm,
         bodyFat: log.body_fat_percent, muscle: log.muscle_percent,
         water: log.water_percent, waist: log.waist_cm, hip: log.hip_cm,
         adherence: log.diet_adherence, notes: log.notes
@@ -338,6 +339,7 @@
     if (log && (log.created_by !== state.user.id || !log.id)) return;
     const editor = window.DietPlannerWeightLogs?.createEditorRow(log ? {
       id: log.id, date: log.measurement_date, weight: log.weight,
+      lengthHeight: log.length_height_cm, position: log.measurement_position, headCircumference: log.head_circumference_cm,
       bodyFat: log.body_fat_percent, muscle: log.muscle_percent,
       water: log.water_percent, waist: log.waist_cm, hip: log.hip_cm,
       adherence: log.diet_adherence, notes: log.notes
@@ -365,7 +367,7 @@
     const read = field => row.querySelector('[data-field="' + field + '"]')?.value?.trim() ?? "";
     const numeric = field => read(field) === "" ? null : Number(read(field));
     const value = {
-      date: read("date"), weight: numeric("weight"), bodyFat: numeric("bodyFat"),
+      date: read("date"), weight: numeric("weight"), lengthHeight: numeric("lengthHeight"), position: read("position") || null, headCircumference: numeric("headCircumference"), bodyFat: numeric("bodyFat"),
       muscle: numeric("muscle"), water: numeric("water"), waist: numeric("waist"),
       hip: numeric("hip"), adherence: read("adherence") || null, notes: read("notes") || null
     };
@@ -375,6 +377,11 @@
       row.querySelector('[data-field="weight"]')?.focus();
       return;
     }
+    if (value.lengthHeight !== null && (!Number.isFinite(value.lengthHeight) || value.lengthHeight < 30 || value.lengthHeight > 130 || !["recumbent", "standing"].includes(value.position))) {
+      showPortalMeasurementError("أدخل الطول/الارتفاع بين 30 و130 سم وحدد وضع القياس مستلقيًا أو واقفًا."); return;
+    }
+    if (value.lengthHeight === null && value.position) { showPortalMeasurementError("أدخل قيمة الطول/الارتفاع أو أزل وضع القياس."); return; }
+    if (value.headCircumference !== null && (!Number.isFinite(value.headCircumference) || value.headCircumference < 20 || value.headCircumference > 65)) { showPortalMeasurementError("محيط الرأس يجب أن يكون بين 20 و65 سم."); return; }
     if (![value.bodyFat, value.muscle, value.water].every(percentValid) ||
         [value.waist, value.hip].some(item => item !== null && (!Number.isFinite(item) || item <= 0))) {
       showPortalMeasurementError("راجع نسب الجسم ومحيطاته؛ النسب من 0 إلى 100 والمحيطات أكبر من صفر.");
@@ -386,6 +393,7 @@
     try {
       const payload = {
         patient_id: state.patientId, weight: value.weight, measurement_date: value.date,
+        length_height_cm: value.lengthHeight, measurement_position: value.position, head_circumference_cm: value.headCircumference,
         body_fat_percent: value.bodyFat, muscle_percent: value.muscle,
         water_percent: value.water, waist_cm: value.waist, hip_cm: value.hip,
         diet_adherence: value.adherence, notes: value.notes
@@ -393,7 +401,7 @@
       let query = editingId
         ? supabase.from("weight_logs").update(payload).eq("id", editingId).eq("patient_id", state.patientId).eq("created_by", state.user.id)
         : supabase.from("weight_logs").insert(payload);
-      const { data, error } = await query.select("id,patient_id,weight,measurement_date,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at,created_by").single();
+      const { data, error } = await query.select("id,patient_id,weight,measurement_date,length_height_cm,measurement_position,head_circumference_cm,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at,created_by").single();
       if (error) throw error;
       state.logs = editingId
         ? state.logs.map(item => item.id === data.id ? data : item)
@@ -470,7 +478,7 @@
     if (loading) loading.hidden = false;
     try {
       const { data, error } = await supabase.from("weight_logs")
-        .select("id,patient_id,weight,measurement_date,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at,created_by")
+        .select("id,patient_id,weight,measurement_date,length_height_cm,measurement_position,head_circumference_cm,body_fat_percent,muscle_percent,water_percent,waist_cm,hip_cm,diet_adherence,notes,created_at,created_by")
         .eq("patient_id", patientId)
         .order("measurement_date", { ascending: true })
         .order("created_at", { ascending: true });
