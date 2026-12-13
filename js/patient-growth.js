@@ -95,7 +95,7 @@
 
   function completedAgeYears(birthDate, referenceDate) {
     const parse = value => {
-      const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(value || ""));
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
       return match ? { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) } : null;
     };
     const birth = parse(birthDate), reference = parse(referenceDate);
