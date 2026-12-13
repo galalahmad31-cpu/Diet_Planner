@@ -215,10 +215,16 @@
   function render(container, patient, logs) {
     if (!container) return;
     const birth = patient?.birth_date;
+    container.hidden = false;
     const sex = patient?.gender === "ذكر" ? "male" : patient?.gender === "أنثى" ? "female" : patient?.gender;
     const todayAge = ageInDays(birth, localTodayDate());
     if (!birth || !["male", "female"].includes(sex) || !Number.isFinite(todayAge) || todayAge < 0) {
       container.innerHTML = '<div class="growth-empty">أدخل تاريخ الميلاد والنوع في البيانات الشخصية لتفعيل متابعة النمو.</div>';
+      return;
+    }
+    if (todayAge >= 6939) {
+      container.hidden = true;
+      container.innerHTML = "";
       return;
     }
     if (todayAge > MAX_WHO_AGE_DAYS) {
