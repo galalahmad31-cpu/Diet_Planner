@@ -209,14 +209,14 @@ test("growth indicator UI uses one dropdown and exposes weight-for-length/height
   assert.ok(!css.includes(".growth-indicators"));
 });
 
-test("weight-for-length/height remains available through WHO reference range to five years", async () => {
+test("weight-for-length is restricted to under 24 months; older children use CDC BMI-for-age", async () => {
   const api = await growthApi();
   const patient = { birth_date: "2023-01-01", gender: "male" };
   const underTwo = { date: "2024-12-31", weight: 12, lengthHeight: 85, position: "standing" };
   const overTwo = { date: "2025-06-01", weight: 14, lengthHeight: 95, position: "standing" };
   const first = api.weightForLengthHeight(underTwo, patient);
-  const second = api.weightForLengthHeight(overTwo, patient);
   assert.ok(first && Number.isFinite(first.zScore));
-  assert.ok(second && Number.isFinite(second.zScore));
-  assert.equal(second.indicator, "wfh");
+  assert.equal(first.indicator, "wfl");
+  assert.equal(api.weightForLengthHeight(overTwo, patient), null);
+  assert.equal(api.indicatorValue("bfa", overTwo, patient).reference, "CDC 2000");
 });
