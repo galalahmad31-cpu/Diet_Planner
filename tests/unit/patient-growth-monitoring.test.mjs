@@ -73,7 +73,7 @@ test("growth chart is integrated with the existing weight_logs source, without a
   assert.equal((html.match(/id="patientGrowthChart"/g) || []).length, 1);
   assert.ok(html.includes("js/growth-who-data.js?v=20261213-who-2006-lms-v1"));
   assert.ok(html.includes("js/growth-cdc-data.js?v=20261213-cdc-2000-lms-v1"));
-  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-cdc-growth-engine-v5"));
+  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-cdc-growth-engine-v6"));
   assert.ok(profile.includes("window.DietPlannerGrowth?.render?."));
   assert.ok(profile.includes("length_height_cm,measurement_position,head_circumference_cm"));
   assert.ok(profile.includes("head_circumference_cm: payload.headCircumference"));
@@ -169,7 +169,7 @@ test("WHO growth display reads persisted birth-term status without an in-chart c
 test("birth-term status is loaded and saved through the secured patient profile workflow", async () => {
   const profile = await read("../../js/patient-profile.js");
   const html = await read("../../patient-profile.html");
-  const migration = await read("../../supabase/migrations/20261213144914_patient_birth_term_status.sql");
+  const migration = await read("../../supabase/migrations/20261213145212_patient_birth_term_status.sql");
   assert.ok(html.includes('id="bornAtTermInput"'));
   assert.ok(profile.includes("birth_date,born_at_term,age"));
   assert.ok(profile.includes("$('bornAtTermInput').value = patient.born_at_term === true"));
