@@ -4,9 +4,9 @@
 .growth-heading h3{margin:2px 0 0;font-size:14px;font-weight:900}
 .growth-kicker{color:var(--dp-muted,#64748b);font-size:9px;font-weight:900;letter-spacing:.04em}
 .growth-reference{padding:5px 8px;border-radius:7px;background:var(--dp-surface-2,#f1f7f5);color:var(--dp-text-2,#64748b);font-size:9px;font-weight:800;white-space:nowrap}
-.growth-indicators{display:flex;gap:5px;flex-wrap:wrap}
-.growth-indicators button{min-height:32px;padding:6px 10px;border:1px solid var(--dp-border,#dce7e3);border-radius:8px;background:var(--dp-surface-2,#f8fbfa);color:var(--dp-text-2,#52656a);font:800 10px Cairo,sans-serif;cursor:pointer}
-.growth-indicators button.is-active{border-color:var(--dp-primary,#087f6b);background:var(--dp-primary,#087f6b);color:#fff}
+.growth-indicator-label{font-size:10px;font-weight:800;color:var(--dp-text-2,#52656a)}
+.growth-indicator-select{width:100%;min-height:40px;padding:8px 34px 8px 12px;border:1px solid var(--dp-border,#dce7e3);border-radius:9px;background:var(--dp-surface-2,#f8fbfa);color:var(--dp-text,#263238);font:800 12px Cairo,sans-serif;cursor:pointer}
+.growth-indicator-select:focus-visible{outline:2px solid var(--dp-primary,#087f6b);outline-offset:2px}
 .growth-chart-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .growth-chart-title strong{font-size:12px;font-weight:900}
 .growth-chart-title span{color:var(--dp-muted,#64748b);font-size:9px}
@@ -21,5 +21,5 @@
 .growth-empty p{margin:4px 0 0}
 .growth-reference-note{margin:4px 0;padding:8px 0;color:var(--dp-muted,#64748b);font-size:11px;line-height:1.8}
 .growth-footnote{margin:0;color:var(--dp-muted,#64748b);font-size:9px;line-height:1.8}
-@media(max-width:600px){.growth-monitoring-card{gap:9px;padding:10px}.growth-indicators{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.growth-indicators button{min-width:0;padding-inline:5px;font-size:9px}.growth-result-summary{gap:5px}.growth-result-summary>div{padding:7px 5px}.growth-result-summary strong{font-size:12px}.growth-chart-title span{font-size:8px}}
+@media(max-width:600px){.growth-monitoring-card{gap:9px;padding:10px}.growth-indicator-select{min-height:42px;font-size:11px}.growth-result-summary{gap:5px}.growth-result-summary>div{padding:7px 5px}.growth-result-summary strong{font-size:12px}.growth-chart-title span{font-size:8px}}
 

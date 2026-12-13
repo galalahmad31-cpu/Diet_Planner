@@ -196,3 +196,27 @@ test("completed age years uses calendar birthdays rather than a fixed 365-day ap
   assert.equal(api.completedAgeYears("2000-02-29", "2019-02-28"), 18);
   assert.equal(api.completedAgeYears("2000-02-29", "2019-03-01"), 19);
 });
+
+test("growth indicator UI uses one dropdown and exposes weight-for-length/height independently", async () => {
+  const engine = await read("../../js/patient-growth.js");
+  const css = await read("../../css/patient-growth.css");
+  assert.ok(engine.includes('id: "wflh", label: "الوزن بالنسبة للطول / الارتفاع"'));
+  assert.ok(engine.includes('id="growthIndicatorSelect"'));
+  assert.ok(!engine.includes('data-growth-indicator='));
+  assert.ok(engine.includes('function sizeChartMarkup'));
+  assert.ok(engine.includes('if (indicator === "wflh") return weightForLengthHeight(log, patient);'));
+  assert.ok(css.includes(".growth-indicator-select"));
+  assert.ok(!css.includes(".growth-indicators"));
+});
+
+test("weight-for-length is restricted to under 24 months; older children use CDC BMI-for-age", async () => {
+  const api = await growthApi();
+  const patient = { birth_date: "2023-01-01", gender: "male" };
+  const underTwo = { date: "2024-12-31", weight: 12, lengthHeight: 85, position: "standing" };
+  const overTwo = { date: "2025-06-01", weight: 14, lengthHeight: 95, position: "standing" };
+  const first = api.weightForLengthHeight(underTwo, patient);
+  assert.ok(first && Number.isFinite(first.zScore));
+  assert.equal(first.indicator, "wfl");
+  assert.equal(api.weightForLengthHeight(overTwo, patient), null);
+  assert.equal(api.indicatorValue("bfa", overTwo, patient).reference, "CDC 2000");
+});
