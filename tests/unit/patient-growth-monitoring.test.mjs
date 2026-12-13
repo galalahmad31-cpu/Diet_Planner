@@ -99,6 +99,7 @@ test("unsupported ages and preterm cases are explicitly gated instead of extrapo
   assert.ok(engine.includes("37 أسبوعًا أو أكثر"));
   assert.ok(engine.includes("todayAge > MAX_WHO_AGE_DAYS"));
   assert.ok(engine.includes("WHO 2006"));
+  assert.ok(engine.includes("todayAge >= 6939"));
   assert.ok(engine.includes('indicator === "wfa" || indicator === "lhfa" ? [-3, -2, 0, 2, 3]'));
   assert.ok(engine.includes("xPos(731)"));
   assert.ok(engine.includes("percentile: zToPercentile(zScore)"));
