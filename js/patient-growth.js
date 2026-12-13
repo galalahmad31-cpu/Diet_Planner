@@ -97,6 +97,22 @@
     return raw;
   }
 
+  function weightForLengthHeight(log, patient) {
+    const ageDays = ageInDays(patient.birth_date, log.date);
+    if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > MAX_WHO_AGE_DAYS) return null;
+    const sex = patient.gender === "ذكر" ? "male" : patient.gender === "أنثى" ? "female" : patient.gender;
+    const weight = Number(log.weight);
+    const lengthHeight = correctedLengthHeight(log, ageDays);
+    if (!["male", "female"].includes(sex) || !(weight > 0) || !(lengthHeight > 0)) return null;
+    try {
+      return ageDays < 731
+        ? evaluate("wfl", sex, weight, lengthHeight)
+        : evaluate("wfh", sex, weight, lengthHeight);
+    } catch (_) {
+      return null;
+    }
+  }
+
   function indicatorValue(indicator, log, patient) {
     const ageDays = ageInDays(patient.birth_date, log.date);
     if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > MAX_WHO_AGE_DAYS) return null;
@@ -187,13 +203,17 @@
       container.innerHTML = '<div class="growth-empty"><strong>مرجع WHO 2007 للأعمار 5–19 سنة غير مفعّل في هذه النسخة.</strong><p>لن نستخدم منحنى WHO 2006 خارج نطاقه العمري.</p></div>';
       return;
     }
-    const under24Months = todayAge < 731;
+    const under24Months = todayAge < 731 || logs.some(log => {
+      const age = ageInDays(birth, log.date);
+      return Number.isInteger(age) && age >= 0 && age < 731;
+    });
     const selected = container.dataset.indicator || "wfa";
     const active = INDICATORS.some(item => item.id === selected) ? selected : "wfa";
     const selectedInfo = INDICATORS.find(item => item.id === active);
     const valid = logs.filter(log => ageInDays(birth, log.date) >= 0 && ageInDays(birth, log.date) <= MAX_WHO_AGE_DAYS);
     const latest = [...valid].reverse().find(log => indicatorValue(active, log, patient));
     const latestResult = latest ? indicatorValue(active, latest, patient) : null;
+    const latestSizeResult = [...valid].reverse().map(log => weightForLengthHeight(log, patient)).find(Boolean) || null;
     const termGate = under24Months
       ? '<label class="growth-term-confirm"><input type="checkbox" data-growth-term-confirm> <span>تأكيد سريري: الطفل مولود عند 37 أسبوعًا أو أكثر. (WHO 2006)</span></label>'
       : "";
@@ -208,7 +228,10 @@
         termGate +
         '<div class="growth-chart-title"><strong>' + selectedInfo.label + '</strong><span>WHO Child Growth Standards 2006</span></div>' +
         graph +
-        (confirmed ? resultSummary(latestResult, selectedInfo.unit) : "") +
+        (confirmed ? resultSummary(latestResult, selectedInfo.unit) +
+          '<div class="growth-size-summary"><strong>Weight-for-length/height</strong>' +
+          (latestSizeResult ? '<span>Z-score ' + latestSizeResult.zScore.toFixed(2) + ' · P' + latestSizeResult.percentile.toFixed(1) + '</span>' : '<span>يلزم تسجيل الوزن والطول/الارتفاع معًا.</span>') +
+          '</div>' : "") +
         '<p class="growth-footnote">الخطوط المرجعية: −3 إلى +3 SD. النقاط تمثل القياسات المسجلة. يُحوّل الطول/الارتفاع بين القياس مستلقيًا وواقفًا وفق فرق WHO البالغ 0.7 سم عند اختلاف وضع القياس عن العمر.</p>' +
       '</section>';
     container.dataset.indicator = active;
@@ -235,6 +258,7 @@
     ageInDays,
     correctedLengthHeight,
     indicatorValue,
+    weightForLengthHeight,
     render
   });
 })();
