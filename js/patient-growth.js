@@ -2,7 +2,9 @@
   "use strict";
 
   const DAY_MS = 86400000;
-  const MAX_WHO_AGE_DAYS = 1856;
+  const MAX_WHO_AGE_DAYS = 730;
+  const MIN_CDC_AGE_MONTHS = 24;
+  const MAX_CDC_AGE_MONTHS = 228;
   const MONTH_DAYS = 30.4375;
   const TABLES = {
     wfa: { male: "WFA_BOYS", female: "WFA_GIRLS" },
@@ -14,6 +16,42 @@
   };
   const RESTRICTED_LMS = new Set(["wfa", "bfa", "wfl", "wfh"]);
   const FLAG_LIMITS = { wfa: [-6, 5], lhfa: [-6, 6], bfa: [-5, 5], hcfa: [-5, 5], wfl: [-5, 5], wfh: [-5, 5] };
+
+  function cdcTableFor(indicator, sex) {
+    const key = indicator === "wfa" ? "weight" : indicator === "lhfa" ? "stature" : indicator === "bfa" ? "bmi" : null;
+    const rows = key && window.DPCCDC2000Data?.[key]?.[sex];
+    if (!rows) throw new RangeError("CDC 2000 reference table is unavailable for this indicator and sex.");
+    return rows;
+  }
+
+  function lookupCdcLms(rows, ageMonths) {
+    if (!Number.isFinite(ageMonths) || ageMonths < MIN_CDC_AGE_MONTHS || ageMonths > MAX_CDC_AGE_MONTHS) {
+      throw new RangeError("The age is outside the published CDC 2000 reference range.");
+    }
+    let low = 0, high = rows.length - 1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      if (rows[mid][0] === ageMonths) return { l: rows[mid][1], m: rows[mid][2], s: rows[mid][3] };
+      if (rows[mid][0] < ageMonths) low = mid + 1;
+      else high = mid - 1;
+    }
+    const a = rows[Math.max(0, high)], b = rows[Math.min(rows.length - 1, low)];
+    if (!a || !b || a[0] > ageMonths || b[0] < ageMonths) throw new RangeError("No CDC 2000 LMS row is available.");
+    const fraction = (ageMonths - a[0]) / (b[0] - a[0]);
+    return {
+      l: a[1] + (b[1] - a[1]) * fraction,
+      m: a[2] + (b[2] - a[2]) * fraction,
+      s: a[3] + (b[3] - a[3]) * fraction
+    };
+  }
+
+  function evaluateCdc(indicator, sex, value, ageMonths) {
+    const { l, m, s } = lookupCdcLms(cdcTableFor(indicator, sex), ageMonths);
+    const zScore = lmsZ(value, l, m, s);
+    const limits = [-5, 5];
+    return { indicator, value, x: ageMonths, zScore, percentile: zToPercentile(zScore),
+      median: m, flagged: zScore < limits[0] || zScore > limits[1], flagLimits: limits, reference: "CDC 2000" };
+  }
 
   function tableFor(indicator, sex) {
     const name = TABLES[indicator]?.[sex];
@@ -143,13 +181,25 @@
 
   function indicatorValue(indicator, log, patient) {
     const ageDays = ageInDays(patient.birth_date, log.date);
-    if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > MAX_WHO_AGE_DAYS) return null;
+    if (!Number.isInteger(ageDays) || ageDays < 0) return null;
     const sex = patient.gender === "ذكر" ? "male" : patient.gender === "أنثى" ? "female" : patient.gender;
     if (!["male", "female"].includes(sex)) return null;
     const weight = Number(log.weight);
     const lengthHeight = correctedLengthHeight(log, ageDays);
     const head = Number(log.headCircumference);
     try {
+      if (ageDays >= 731) {
+        const ageMonths = ageDays / MONTH_DAYS;
+        if (ageMonths < MIN_CDC_AGE_MONTHS || ageMonths > MAX_CDC_AGE_MONTHS) return null;
+        if (indicator === "wfa" && weight > 0) return evaluateCdc("wfa", sex, weight, ageMonths);
+        if (indicator === "lhfa" && lengthHeight > 0) return evaluateCdc("lhfa", sex, lengthHeight, ageMonths);
+        if (indicator === "bfa" && weight > 0 && lengthHeight > 0) {
+          const metres = lengthHeight / 100;
+          return evaluateCdc("bfa", sex, weight / (metres * metres), ageMonths);
+        }
+        return null;
+      }
+      if (ageDays > MAX_WHO_AGE_DAYS) return null;
       if (indicator === "wfa" && weight > 0) return evaluate("wfa", sex, weight, ageDays);
       if (indicator === "lhfa" && lengthHeight > 0) return evaluate("lhfa", sex, lengthHeight, ageDays);
       if (indicator === "hcfa" && head > 0) return evaluate("hcfa", sex, head, ageDays);
@@ -157,16 +207,14 @@
         const metres = lengthHeight / 100;
         return evaluate("bfa", sex, weight / (metres * metres), ageDays);
       }
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
     return null;
   }
 
   function chartMarkup(indicator, sex, patient, logs) {
     const table = tableFor(indicator, sex);
     const xMin = table.start;
-    const xMax = table.start + table.step * (table.lms.length - 1);
+    const xMax = Math.min(table.start + table.step * (table.lms.length - 1), MAX_WHO_AGE_DAYS);
     const width = 680, height = 270, left = 52, right = 14, top = 18, bottom = 38;
     const plotW = width - left - right, plotH = height - top - bottom;
     const zLines = indicator === "wfa" || indicator === "lhfa" ? [-3, -2, 0, 2, 3] : [-3, -2, -1, 0, 1, 2, 3];
@@ -210,6 +258,42 @@
       '<text x="10" y="' + (top + 4) + '" fill="currentColor" opacity=".65" font-size="10">' + unit + '</text></svg>';
   }
 
+  function cdcChartMarkup(indicator, sex, patient, logs) {
+    const rows = cdcTableFor(indicator, sex);
+    const xMin = MIN_CDC_AGE_MONTHS, xMax = Math.min(MAX_CDC_AGE_MONTHS, rows[rows.length - 1][0]);
+    const width = 680, height = 270, left = 52, right = 14, top = 18, bottom = 38;
+    const plotW = width - left - right, plotH = height - top - bottom, zLines = [-3, -2, -1, 0, 1, 2, 3];
+    const samples = [];
+    for (let x = xMin; x <= xMax; x += 1) {
+      const lms = lookupCdcLms(rows, x), values = zLines.map(z => valueAtZ(lms.l, lms.m, lms.s, z));
+      if (values.every(Number.isFinite)) samples.push({ x, values });
+    }
+    const pointsData = logs.map(log => ({ log, result: indicatorValue(indicator, log, patient) }))
+      .filter(item => item.result?.reference === "CDC 2000");
+    const values = samples.flatMap(row => row.values).concat(pointsData.map(item => item.result.value));
+    const minY = Math.min(...values), maxY = Math.max(...values);
+    const yMin = minY - (maxY - minY) * .06, yMax = maxY + (maxY - minY) * .06;
+    const xPos = x => left + (x - xMin) / (xMax - xMin) * plotW;
+    const yPos = y => top + (1 - (y - yMin) / (yMax - yMin)) * plotH;
+    const colors = zLines.map(z => z === 0 ? "#087F6B" : Math.abs(z) === 1 ? "#3D8F80" : Math.abs(z) === 2 ? "#6488A4" : "#94A3B8");
+    const curves = zLines.map((z,i) => {
+      const d = samples.map((row,n) => (n ? "L" : "M") + xPos(row.x).toFixed(2) + " " + yPos(row.values[i]).toFixed(2)).join(" ");
+      return '<path d="' + d + '" fill="none" stroke="' + colors[i] + '" stroke-width="' + (z === 0 ? 2.5 : 1.25) + '" opacity="' + (z === 0 ? 1 : .78) + '"/>';
+    }).join("");
+    const yTicks = Array.from({length:5},(_,i)=>yMin+(yMax-yMin)*i/4);
+    const grid = yTicks.map(v=>'<g><line x1="'+left+'" x2="'+(width-right)+'" y1="'+yPos(v)+'" y2="'+yPos(v)+'" stroke="currentColor" opacity=".12" stroke-dasharray="3 3"/><text x="'+(left-8)+'" y="'+(yPos(v)+3)+'" text-anchor="end" fill="currentColor" opacity=".65" font-size="10">'+v.toFixed(1)+'</text></g>').join("");
+    const ticks = [24,60,96,132,168,204,228].filter(m=>m<=xMax);
+    const xAxis = ticks.map(m=>'<g><line x1="'+xPos(m)+'" x2="'+xPos(m)+'" y1="'+top+'" y2="'+(height-bottom)+'" stroke="currentColor" opacity=".08"/><text x="'+xPos(m)+'" y="'+(height-13)+'" text-anchor="middle" fill="currentColor" opacity=".7" font-size="10">'+(m/12).toFixed(0)+'</text></g>').join("");
+    const points = pointsData.map(({log,result})=>{
+      const pct=result.percentile===null?"NA":"P"+result.percentile.toFixed(1);
+      return '<circle cx="'+xPos(result.x)+'" cy="'+yPos(result.value)+'" r="4.5" fill="#087F6B" stroke="#fff" stroke-width="1.5"><title>'+String(log.date)+': '+Number(result.value).toFixed(1)+' | Z '+result.zScore.toFixed(2)+' | '+pct+'</title></circle>';
+    }).join("");
+    const unit = indicator==="wfa"?"kg":indicator==="bfa"?"kg/m²":"cm";
+    return '<svg class="growth-chart-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="CDC 2000 growth chart">'+grid+xAxis+curves+points+
+      '<text x="'+(width-right)+'" y="'+(height-2)+'" text-anchor="end" fill="currentColor" opacity=".65" font-size="10">العمر (سنة)</text>'+
+      '<text x="10" y="'+(top+4)+'" fill="currentColor" opacity=".65" font-size="10">'+unit+'</text></svg>';
+  }
+
   const INDICATORS = [
     { id: "wfa", label: "الوزن للعمر", unit: "kg", metric: "weight" },
     { id: "lhfa", label: "الطول للعمر", unit: "cm", metric: "lengthHeight" },
@@ -239,39 +323,39 @@
       container.innerHTML = "";
       return;
     }
-    if (todayAge > MAX_WHO_AGE_DAYS) {
-      container.innerHTML = '<div class="growth-empty"><strong>مرجع WHO 2007 للأعمار 5–19 سنة غير مفعّل في هذه النسخة.</strong><p>لن نستخدم منحنى WHO 2006 خارج نطاقه العمري.</p></div>';
-      return;
-    }
-    const under24Months = todayAge < 731 || logs.some(log => {
-      const age = ageInDays(birth, log.date);
-      return Number.isInteger(age) && age >= 0 && age < 731;
-    });
+    const useCdc = todayAge >= 731;
+    const indicatorOptions = useCdc ? INDICATORS.filter(item => item.id !== "hcfa") : INDICATORS;
     const selected = container.dataset.indicator || "wfa";
-    const active = INDICATORS.some(item => item.id === selected) ? selected : "wfa";
-    const selectedInfo = INDICATORS.find(item => item.id === active);
-    const valid = logs.filter(log => ageInDays(birth, log.date) >= 0 && ageInDays(birth, log.date) <= MAX_WHO_AGE_DAYS);
+    const active = indicatorOptions.some(item => item.id === selected) ? selected : "wfa";
+    const selectedInfo = indicatorOptions.find(item => item.id === active);
+    const valid = logs.filter(log => {
+      const age = ageInDays(birth, log.date);
+      return Number.isInteger(age) && age >= 0 && (useCdc ? age >= 731 && age / MONTH_DAYS <= MAX_CDC_AGE_MONTHS : age <= MAX_WHO_AGE_DAYS);
+    });
     const latest = [...valid].reverse().find(log => indicatorValue(active, log, patient));
     const latestResult = latest ? indicatorValue(active, latest, patient) : null;
-    const latestSizeResult = [...valid].reverse().map(log => weightForLengthHeight(log, patient)).find(Boolean) || null;
-    const termGate = under24Months
-      ? '<label class="growth-term-confirm"><input type="checkbox" data-growth-term-confirm> <span>تأكيد سريري: الطفل مولود عند 37 أسبوعًا أو أكثر. (WHO 2006)</span></label>'
+    const latestSizeResult = !useCdc ? [...valid].reverse().map(log => weightForLengthHeight(log, patient)).find(Boolean) || null : null;
+    const termGate = !useCdc
+      ? '<label class="growth-term-confirm"><input type="checkbox" data-growth-term-confirm> <span>أؤكد أن طفلي وُلد بعد إتمام 37 أسبوعًا من الحمل.</span></label>'
       : "";
-    const confirmed = !under24Months || container.dataset.termConfirmed === "true";
-    const graph = confirmed ? chartMarkup(active, sex, patient, valid) : '<div class="growth-preterm-warning">قبل عرض التقييم، تأكد من أن الطفل مولود عند 37 أسبوعًا أو أكثر. إذا كان مبتسرًا، لا تستخدم WHO 2006 دون تصحيح العمر أو المرجع المناسب. مرجع Fenton غير مضمّن في النسخة التجارية الحالية.</div>';
+    const confirmed = useCdc || container.dataset.termConfirmed === "true";
+    const referenceLabel = useCdc ? "CDC 2000" : "WHO 2006";
+    const graph = !confirmed
+      ? '<div class="growth-preterm-warning">إذا كان طفلك مولودًا قبل إتمام 37 أسبوعًا من الحمل، فلا تعتمد هذا التقييم؛ يحتاج إلى مرجع نمو مخصص للمبتسرين وتحديد العمر المصحح بواسطة المختص.</div>'
+      : useCdc ? cdcChartMarkup(active, sex, patient, valid) : chartMarkup(active, sex, patient, valid);
     container.innerHTML =
       '<section class="growth-monitoring-card">' +
-        '<div class="growth-heading"><div><span class="growth-kicker">PEDIATRIC GROWTH · WHO 2006</span><h3>متابعة النمو</h3></div><span class="growth-reference">0–60 شهرًا</span></div>' +
+        '<div class="growth-heading"><div><span class="growth-kicker">PEDIATRIC GROWTH · ' + referenceLabel + '</span><h3>متابعة النمو</h3></div><span class="growth-reference">' + (useCdc ? '2–19 سنة' : '0–24 شهرًا') + '</span></div>' +
         '<div class="growth-indicators" role="group" aria-label="مؤشر منحنى النمو">' +
-          INDICATORS.map(item => '<button type="button" data-growth-indicator="' + item.id + '" class="' + (item.id === active ? 'is-active' : '') + '">' + item.label + '</button>').join("") +
+          indicatorOptions.map(item => '<button type="button" data-growth-indicator="' + item.id + '" class="' + (item.id === active ? 'is-active' : '') + '">' + item.label + '</button>').join("") +
         '</div>' +
         termGate +
-        '<div class="growth-chart-title"><strong>' + selectedInfo.label + '</strong><span>WHO Child Growth Standards 2006</span></div>' +
+        '<div class="growth-chart-title"><strong>' + selectedInfo.label + '</strong><span>' + (useCdc ? 'CDC 2000 Growth Charts' : 'WHO Child Growth Standards 2006') + '</span></div>' +
         graph +
         (confirmed ? resultSummary(latestResult, selectedInfo.unit) +
-          '<div class="growth-size-summary"><strong>Weight-for-length/height</strong>' +
+          (!useCdc ? '<div class="growth-size-summary"><strong>Weight-for-length/height</strong>' +
           (latestSizeResult ? '<span>Z-score ' + latestSizeResult.zScore.toFixed(2) + ' · ' + (latestSizeResult.percentile === null ? 'P NA' : 'P' + latestSizeResult.percentile.toFixed(1)) + '</span>' : '<span>يلزم تسجيل الوزن والطول/الارتفاع معًا.</span>') +
-          '</div>' + (latestSizeResult?.flagged ? '<p class="growth-result-flag">النتيجة خارج حدود التحقق المرجعية؛ راجع القياس.</p>' : '') : "") +
+          '</div>' + (latestSizeResult?.flagged ? '<p class="growth-result-flag">النتيجة خارج حدود التحقق المرجعية؛ راجع القياس.</p>' : '') : '') : "") +
         '<p class="growth-footnote">الخطوط المرجعية: −3 إلى +3 SD. النقاط تمثل القياسات المسجلة. يُحوّل الطول/الارتفاع بين القياس مستلقيًا وواقفًا وفق فرق WHO البالغ 0.7 سم عند اختلاف وضع القياس عن العمر.</p>' +
       '</section>';
     container.dataset.indicator = active;
@@ -295,6 +379,8 @@
 
   window.DietPlannerGrowth = Object.freeze({
     evaluate,
+    evaluateCdc,
+    lookupCdcLms,
     ageInDays,
     completedAgeYears,
     correctedLengthHeight,
