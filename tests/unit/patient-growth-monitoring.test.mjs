@@ -99,9 +99,15 @@ test("unsupported ages and preterm cases are explicitly gated instead of extrapo
   assert.ok(engine.includes("37 أسبوعًا أو أكثر"));
   assert.ok(engine.includes("todayAge > MAX_WHO_AGE_DAYS"));
   assert.ok(engine.includes("WHO 2006"));
-  assert.ok(engine.includes("todayAge >= 6939"));
+  assert.ok(engine.includes("completedAgeYears(birth, localTodayDate()) >= 19"));
   assert.ok(engine.includes('indicator === "wfa" || indicator === "lhfa" ? [-3, -2, 0, 2, 3]'));
   assert.ok(engine.includes("xPos(731)"));
   assert.ok(engine.includes("percentile: zToPercentile(zScore)"));
   assert.ok(engine.includes("flagged: zScore < flagLimits[0] || zScore > flagLimits[1]"));
+});
+
+test("completed age years uses calendar birthdays rather than a fixed 365-day approximation", async () => {
+  const api = await growthApi();
+  assert.equal(api.completedAgeYears("2000-02-29", "2019-02-28"), 18);
+  assert.equal(api.completedAgeYears("2000-02-29", "2019-03-01"), 19);
 });
