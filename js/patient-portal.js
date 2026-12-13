@@ -377,11 +377,11 @@
       row.querySelector('[data-field="weight"]')?.focus();
       return;
     }
-    if (value.lengthHeight !== null && (!Number.isFinite(value.lengthHeight) || value.lengthHeight < 30 || value.lengthHeight > 130 || !["recumbent", "standing"].includes(value.position))) {
-      showPortalMeasurementError("أدخل الطول/الارتفاع بين 30 و130 سم وحدد وضع القياس مستلقيًا أو واقفًا."); return;
+    if (value.lengthHeight !== null && (!Number.isFinite(value.lengthHeight) || value.lengthHeight < 38 || value.lengthHeight > 150 || !["recumbent", "standing"].includes(value.position))) {
+      showPortalMeasurementError("أدخل الطول/الارتفاع بين 38 و150 سم وحدد وضع القياس مستلقيًا أو واقفًا."); return;
     }
     if (value.lengthHeight === null && value.position) { showPortalMeasurementError("أدخل قيمة الطول/الارتفاع أو أزل وضع القياس."); return; }
-    if (value.headCircumference !== null && (!Number.isFinite(value.headCircumference) || value.headCircumference < 20 || value.headCircumference > 65)) { showPortalMeasurementError("محيط الرأس يجب أن يكون بين 20 و65 سم."); return; }
+    if (value.headCircumference !== null && (!Number.isFinite(value.headCircumference) || value.headCircumference < 25 || value.headCircumference > 64)) { showPortalMeasurementError("محيط الرأس يجب أن يكون بين 25 و64 سم."); return; }
     if (![value.bodyFat, value.muscle, value.water].every(percentValid) ||
         [value.waist, value.hip].some(item => item !== null && (!Number.isFinite(item) || item <= 0))) {
       showPortalMeasurementError("راجع نسب الجسم ومحيطاته؛ النسب من 0 إلى 100 والمحيطات أكبر من صفر.");
