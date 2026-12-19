@@ -15,7 +15,7 @@ test('communication center exposes a searchable multi-recipient audience', () =>
   assert.match(html, /id="communicationRecipientSearch"/);
   assert.match(html, /id="communicationRecipientResults"/);
   assert.match(html, /id="communicationSelectedRecipients"/);
-  assert.match(html, /admin-communication\.css\\?v=20261219-compact-workspace-v1/);
+  assert.match(html, /admin-communication\.css\?v=20261219-compact-workspace-v1/);
   assert.match(html, /admin-communication\.js\?v=20261219-multi-recipients-v1/);
 });
 
