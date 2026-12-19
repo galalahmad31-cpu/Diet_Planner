@@ -154,31 +154,69 @@
  }
  async function loadAll(force=false){
   if(state.busy||state.loaded&&!force)return;
-  state.busy=true;$("booksAdminState").hidden=false;$("booksAdminState").textContent="جاري تحميل الكتب...";
-  $("booksOrdersState").hidden=false;$("booksOrdersState").textContent="جاري تحميل الطلبات...";
+  state.busy=true;
+  const setLoading=(id,message)=>{const el=$(id);el.hidden=false;el.textContent=message};
+  setLoading("booksAdminState","جاري تحميل الكتب...");
+  setLoading("booksOrdersState","جاري تحميل الطلبات...");
+  setLoading("couponsAdminState","جاري تحميل الكوبونات...");
+  setLoading("couponsAdminUsesState","جاري تحميل سجل الاستخدام...");
+  const read=async query=>{const result=await query;if(result.error)throw result.error;return result.data??[]};
+  const tasks=await Promise.allSettled([
+   read(sb.from("books").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false})),
+   read(sb.from("book_delivery_links").select("book_id,delivery_url")),
+   read(sb.from("book_orders").select("id,user_id,book_id,amount,original_amount,discount_amount,coupon_id,coupon_code_snapshot,coupon_use_id,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false})),
+   (async()=>{const result=await sb.from("book_store_settings").select("*").eq("id",true).maybeSingle();if(result.error)throw result.error;return result.data||{}})(),
+   read(sb.from("book_coupons").select("*").order("created_at",{ascending:false})),
+   read(sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200)),
+   read(sb.from("subscription_coupons").select("*").order("created_at",{ascending:false})),
+   read(sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200))
+  ]);
+  const value=(index,fallback=[])=>tasks[index].status==="fulfilled"?tasks[index].value:fallback;
+  const failure=index=>tasks[index].status==="rejected"?tasks[index].reason:null;
   try{
-   const [books,links,orders,settings,coupons,couponUses,subscriptionCoupons,subscriptionCouponUses]=await Promise.all([
-    sb.from("books").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
-    sb.from("book_delivery_links").select("book_id,delivery_url"),
-    sb.from("book_orders").select("id,user_id,book_id,amount,original_amount,discount_amount,coupon_id,coupon_code_snapshot,coupon_use_id,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false}),
-    sb.from("book_store_settings").select("*").eq("id",true).maybeSingle(),
-    sb.from("book_coupons").select("*").order("created_at",{ascending:false}),
-    sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200),
-    sb.from("subscription_coupons").select("*").order("created_at",{ascending:false}),
-    sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200)
-   ]);
-   for(const result of [books,links,orders,settings,coupons,couponUses,subscriptionCoupons,subscriptionCouponUses])if(result.error)throw result.error;
-   state.books=books.data||[];state.links=new Map((links.data||[]).map(item=>[item.book_id,item.delivery_url]));state.orders=orders.data||[];state.settings=settings.data||{};state.coupons=coupons.data||[];state.couponUses=couponUses.data||[];state.subscriptionCoupons=subscriptionCoupons.data||[];state.subscriptionCouponUses=subscriptionCouponUses.data||[];
-   $("couponAdminBooks").innerHTML=state.books.filter(b=>!b.is_free).map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join("");$("couponAdminBooks").disabled=$("couponAdminAllBooks").checked;
+   if(!failure(0)){state.books=value(0);renderBooks()}
+   else setState("booksAdminState","تعذر تحميل الكتب: "+(failure(0).message||"خطأ غير معروف"));
+   if(!failure(1))state.links=new Map(value(1).map(item=>[item.book_id,item.delivery_url]));
+   else {state.links.clear();console.error("Book delivery links load failed:",failure(1))}
+   if(!failure(2)){state.orders=value(2);renderOrders()}
+   else setState("booksOrdersState","تعذر تحميل طلبات الشراء: "+(failure(2).message||"خطأ غير معروف"));
+   if(!failure(3)){
+    state.settings=value(3);
+    $("booksPaymentMethod").value=state.settings.payment_method||"";
+    $("booksPaymentDetails").value=state.settings.payment_details||"";
+    $("booksPaymentInstructions").value=state.settings.payment_instructions||"";
+   }else console.error("Book settings load failed:",failure(3));
+   if(!failure(4))state.coupons=value(4);else state.coupons=[];
+   if(!failure(5))state.couponUses=value(5);else state.couponUses=[];
+   if(!failure(6))state.subscriptionCoupons=value(6);else state.subscriptionCoupons=[];
+   if(!failure(7))state.subscriptionCouponUses=value(7);else state.subscriptionCouponUses=[];
+   const couponErrors=[4,6].filter(i=>failure(i));
+   if(couponErrors.length===2)setState("couponsAdminState","تعذر تحميل الكوبونات: "+couponErrors.map(i=>failure(i).message||"خطأ غير معروف").join(" · "));
+   else {
+    renderCoupons();
+    if(couponErrors.length)setState("couponsAdminState","تم تحميل جزء من الكوبونات فقط. تعذر تحميل أحد النوعين: "+(failure(couponErrors[0]).message||"خطأ غير معروف"));
+   }
+   const useErrors=[5,7].filter(i=>failure(i));
+   if(useErrors.length===2)setState("couponsAdminUsesState","تعذر تحميل سجل الاستخدام: "+useErrors.map(i=>failure(i).message||"خطأ غير معروف").join(" · "));
+   else {
+    renderCouponUses();
+    if(useErrors.length)setState("couponsAdminUsesState","تم تحميل جزء من سجل الاستخدام فقط. تعذر تحميل أحد النوعين: "+(failure(useErrors[0]).message||"خطأ غير معروف"));
+   }
+   $("couponAdminBooks").innerHTML=state.books.filter(book=>!book.is_free).map(book=>'<option value="'+esc(book.id)+'">'+esc(book.title)+'</option>').join("");
+   $("couponAdminBooks").disabled=$("couponAdminAllBooks").checked;
    const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id),...state.subscriptionCouponUses.map(use=>use.user_id)])];
    state.profiles.clear();
-   if(ids.length){const profiles=await sb.from("profiles").select("id,full_name,email").in("id",ids);if(profiles.error)throw profiles.error;(profiles.data||[]).forEach(profile=>state.profiles.set(profile.id,profile))}
-   $("booksPaymentMethod").value=state.settings.payment_method||"";
-   $("booksPaymentDetails").value=state.settings.payment_details||"";
-   $("booksPaymentInstructions").value=state.settings.payment_instructions||"";
-   renderBooks();renderOrders();renderCoupons();renderCouponUses();state.loaded=true;
-  }catch(error){console.error("Books admin load failed:",error);setState("booksAdminState","تعذر تحميل بيانات الكتب: "+(error.message||"خطأ غير معروف"));setState("booksOrdersState","تعذر تحميل طلبات الشراء.");}
-  finally{state.busy=false}
+   if(ids.length){
+    try{
+     const profiles=await sb.from("profiles").select("id,full_name,email").in("id",ids);
+     if(profiles.error)throw profiles.error;
+     (profiles.data||[]).forEach(profile=>state.profiles.set(profile.id,profile));
+     renderOrders();renderCouponUses();
+    }catch(profileError){console.error("Coupon/order profile lookup failed:",profileError)}
+   }
+   for(let i=0;i<tasks.length;i++)if(failure(i))console.error("Admin books data request failed ["+i+"]:",failure(i));
+   state.loaded=true;
+  }finally{state.busy=false}
  }
  function openForm(book=null){
   $("booksAdminForm").reset();$("booksAdminId").value=book?.id||"";
