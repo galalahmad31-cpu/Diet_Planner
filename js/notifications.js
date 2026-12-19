@@ -290,7 +290,9 @@ document.addEventListener('click', async (event) => {
     const actorId = openButton.dataset.actorId;
     const eventType = openButton.dataset.eventType;
     if (currentAccountType === "professional") {
-      if (eventType === "admin_subscription_offer") {\n        location.href = "profile.html#profilePlansTitle";\n      } else if (eventType === "admin_book_offer") {
+      if (eventType === "admin_subscription_offer") {
+        location.href = "profile.html#profilePlansTitle";
+      } else if (eventType === "admin_book_offer") {
         location.href = "books.html";
       } else if (eventType === "admin_message") {
         location.href = "app.html";
