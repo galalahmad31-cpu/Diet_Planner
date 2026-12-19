@@ -65,3 +65,6 @@
  #tab-communication .communication-history-panel>summary{padding:12px}
 }
 @media(max-width:380px){#tab-communication .communication-form-grid{grid-template-columns:1fr}#tab-communication .communication-field-title,#tab-communication .communication-field-body{grid-column:auto}#tab-communication .communication-history-summary-note{display:none}}
+
+#tab-communication #communicationPublishMode{border-color:var(--primary,#087f6b);font-weight:800}
+#tab-communication .communication-field[hidden]{display:none}
