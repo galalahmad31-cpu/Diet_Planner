@@ -147,6 +147,18 @@
   }catch(error){console.error(error);toast(error.message||"تعذر إنشاء الكوبون.")}finally{button.disabled=false}
  }
  async function toggleCoupon(id,active){const {error}=await sb.from("book_coupons").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(error.message||"تعذر تحديث الكوبون.");return}state.loaded=false;await loadAll(true)}
+ function switchBooksView(view){
+  const allowed=["payment","manage","orders","coupons","uses"];
+  if(!allowed.includes(view))return;
+  allowed.forEach(key=>{
+   const active=key===view;
+   $("booksAdminView"+key).hidden=!active;
+   const tab=$("booksAdminTab"+key);
+   tab.classList.toggle("is-active",active);
+   tab.setAttribute("aria-selected",String(active));
+  });
+  if(!state.loaded&&!state.busy)void loadAll();
+ }
  async function loadAll(force=false){
   if(state.busy||state.loaded&&!force)return;
   state.busy=true;$("booksAdminState").hidden=false;$("booksAdminState").textContent="جاري تحميل الكتب...";
@@ -296,7 +308,6 @@
   if(!sb)return;
   const status=await access.getAccessStatus();
   if(!status.authenticated||!status.isAdmin)return;
-  await loadAll(true);
   $("booksNewBtn").addEventListener("click",()=>openForm());
   $("bookCouponAdminForm").addEventListener("submit",createCoupon);
   $("bookCouponAdminAllBooks").addEventListener("change",e=>{$("bookCouponAdminBooks").disabled=e.target.checked});
@@ -310,7 +321,11 @@
   document.querySelectorAll("[data-book-order-filter]").forEach(button=>button.addEventListener("click",()=>{state.filter=button.dataset.bookOrderFilter;renderOrders()}));
   $("booksAdminList").addEventListener("click",event=>{const deleteButton=event.target.closest("[data-book-delete]"),editButton=event.target.closest("[data-book-edit]");if(deleteButton)deleteBook(deleteButton.dataset.bookDelete,deleteButton);else if(editButton){const book=state.books.find(item=>item.id===editButton.dataset.bookEdit);if(book)openForm(book)}});
   $("booksOrdersList").addEventListener("click",event=>{const proof=event.target.closest("[data-order-proof]"),approve=event.target.closest("[data-order-approve]"),reject=event.target.closest("[data-order-reject]");if(proof)openProof(proof.dataset.orderProof,proof);else if(approve)reviewOrder(approve.dataset.orderApprove,"approved");else if(reject)reviewOrder(reject.dataset.orderReject,"rejected")});
-  document.querySelector('[data-tab="books"]')?.addEventListener("click",()=>loadAll(true));
+  $("booksAdminSubtabs").addEventListener("click",event=>{
+   const button=event.target.closest("[data-books-view]");
+   if(button)switchBooksView(button.dataset.booksView);
+  });
+  document.querySelector('[data-tab="books"]')?.addEventListener("click",()=>switchBooksView("payment"));
  }
  init().catch(error=>{console.error(error);toast("تعذر تشغيل إدارة مكتبة الكتب.")});
 })();
