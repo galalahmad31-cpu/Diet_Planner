@@ -65,7 +65,7 @@
   }
   async function load(){
     try{await loadCoupons();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");}
-    catch(error){console.error("Communication center load failed:",error);$("communicationHistoryState").textContent="تعذر تحميل البيانات: "+(error?.message||"خطأ غير معروف");}
+    catch(error){console.error("Communication center load failed:",error);setState("تعذر تحميل إعدادات النشر: "+(error?.message||"خطأ غير معروف"));}
   }
   async function publish(event){
     event.preventDefault();if(busy)return;
