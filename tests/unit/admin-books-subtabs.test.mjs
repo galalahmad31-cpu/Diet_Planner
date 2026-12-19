@@ -6,32 +6,44 @@ const html = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../../js/admin-books.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../../css/admin-books.css', import.meta.url), 'utf8');
 
-test('books administration has exactly five unique subtabs and panels', () => {
-  const keys = ['payment', 'manage', 'orders', 'coupons', 'uses'];
-  assert.equal((html.match(/data-books-view=/g) || []).length, 5);
+test('books administration keeps only its three book-management subtabs', () => {
+  const keys = ['payment', 'manage', 'orders'];
+  assert.equal((html.match(/data-books-view=/g) || []).length, 3);
   for (const key of keys) {
     assert.equal((html.match(new RegExp('id="booksAdminTab' + key + '"', 'g')) || []).length, 1);
     assert.equal((html.match(new RegExp('id="booksAdminView' + key + '"', 'g')) || []).length, 1);
     assert.match(html, new RegExp('aria-controls="booksAdminView' + key + '"'));
     assert.match(html, new RegExp('aria-labelledby="booksAdminTab' + key + '"'));
   }
+  assert.doesNotMatch(html, /booksAdminTabcoupons|booksAdminTabuses/);
+});
+
+test('coupons have one independent top-level workspace and preserve their usage history', () => {
+  assert.equal((html.match(/data-tab="coupons"/g) || []).length, 1);
+  assert.equal((html.match(/id="tab-coupons"/g) || []).length, 1);
+  assert.equal((html.match(/id="bookCouponAdminForm"/g) || []).length, 1);
+  assert.equal((html.match(/id="bookCouponsList"/g) || []).length, 1);
+  assert.equal((html.match(/id="bookCouponUsesList"/g) || []).length, 1);
+  assert.match(html, /id="tab-coupons"[^>]*style="display:none"/);
+  assert.match(html, /النطاق المدعوم حاليًا هو شراء الكتب/);
+  assert.doesNotMatch(html, /id="booksAdminViewcoupons"|id="booksAdminViewuses"/);
 });
 
 test('existing book features remain in one dedicated panel each', () => {
-  const ids = ['booksPaymentMethod', 'booksAdminList', 'booksOrdersList', 'bookCouponAdminForm', 'bookCouponUsesList'];
+  const ids = ['booksPaymentMethod', 'booksAdminList', 'booksOrdersList'];
   for (const id of ids) assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1);
   assert.match(html, /id="booksAdminViewpayment"[^>]*role="tabpanel"/);
-  for (const key of ['manage', 'orders', 'coupons', 'uses']) {
+  for (const key of ['manage', 'orders']) {
     assert.match(html, new RegExp('id="booksAdminView' + key + '"[^>]*hidden'));
   }
 });
 
-test('books data loads only when the main library or an unloaded view is opened', () => {
-  assert.match(js, /function switchBooksView\(view\)/);
-  assert.match(js, /if\(!state\.loaded&&!state\.busy\)void loadAll\(\)/);
-  assert.match(js, /data-books-view/);
-  assert.doesNotMatch(js, /await loadAll\(true\);\s*\$\("booksNewBtn"\)/);
-  assert.match(js, /querySelector\(\x27\[data-tab="books"\]\x27\)\?\.addEventListener\("click",\(\)=>switchBooksView\("payment"\)\)/);
+test('the admin router loads coupons through the existing books coupon controller', () => {
+  const adminJs = readFileSync(new URL('../../js/admin.js', import.meta.url), 'utf8');
+  assert.match(adminJs, /'books','coupons','privacy'/);
+  assert.match(adminJs, /if\(tab==='coupons'\)window\.DPAdminBooks\?\.load\?\.\(\)/);
+  assert.match(js, /window\.DPAdminBooks=Object\.freeze\(\{load:\(\)=>loadAll\(\)\}\)/);
+  assert.match(js, /querySelector\(\x27\[data-tab="coupons"\]\x27\)/);
 });
 
 test('subtabs render as a horizontal touch-scrollable strip', () => {
