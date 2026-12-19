@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/admin-jobs.css?v=20261121-jobs-v1">
 <link rel="stylesheet" href="css/admin-books.css?v=20261206-library-coupons-v1">
 <link rel="stylesheet" href="css/admin-contact.css?v=20261124-contact-v1">
-<link rel="stylesheet" href="css/admin-communication.css?v=20261219-multi-recipients-v1">
+<link rel="stylesheet" href="css/admin-communication.css?v=20261219-compact-workspace-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261124-plan-editor-dark-v1">
@@ -48,19 +48,46 @@
  <div class="professional-review-tools"><input id="professionalReviewSearch" class="search" type="search" placeholder="ابحث بالاسم أو التخصص أو المدينة..." aria-label="البحث في الملفات المهنية"><button class="btn btn-outline" id="professionalReviewRefresh" type="button"><i class="fa-solid fa-rotate"></i> تحديث</button></div></div>
  <div id="professionalReviewState" class="state">افتح التبويب لتحميل الملفات المهنية.</div><div id="professionalReviewList" class="professional-review-list"></div><div id="professionalReviewPager" class="admin-pagination"></div>
 </section>
-<section id="tab-communication" style="display:none"><div class="communication-admin-layout"><section class="card communication-admin-panel"><div class="communication-admin-heading"><h2>إرسال إشعار أو عرض كتاب</h2><p>الإشعار يصل إلى مركز الإشعارات. أما الإعلانات المنشورة فتُدار من القسم أدناه وتظهر في الصفحة الرئيسية.</p></div><form id="communicationCampaignForm"><label>نوع التواصل<select id="communicationKind"><option value="message">إشعار</option><option value="offer">عرض كتاب بكوبون موجود</option></select></label><label>عنوان الإشعار<input id="communicationTitle" maxlength="160" minlength="3" required></label><label>نص الرسالة<textarea id="communicationBody" maxlength="500" rows="4" required></textarea></label><label>الجمهور<select id="communicationAudience"><option value="all">كل المستخدمين</option><option value="active_subscribers">المشتركون النشطون</option><option value="professionals">المختصون</option><option value="patients">المرضى</option><option value="selected_users">أشخاص محددون</option></select></label><div id="communicationRecipientsField" class="communication-recipients-field" hidden><label for="communicationRecipientSearch">ابحث عن المستخدمين بالاسم أو البريد أو الهاتف</label><input id="communicationRecipientSearch" type="search" autocomplete="off" placeholder="اكتب اسمًا أو بريدًا أو رقم هاتف..."><div id="communicationRecipientResults" class="communication-recipient-results" role="listbox" aria-label="نتائج البحث عن المستخدمين"></div><div id="communicationSelectedRecipients" class="communication-selected-recipients" aria-live="polite"></div><small>يمكن اختيار أكثر من شخص. لن تظهر حسابات الإدارة ضمن النتائج.</small></div><label id="communicationCouponField" hidden>الكوبون الحالي<select id="communicationCoupon"><option value="">اختر كوبونًا نشطًا</option></select></label><p class="communication-admin-note">المشترك النشط: اشتراك مدفوع يبدأ اليوم أو قبله وينتهي اليوم أو بعده. لن تصل الرسالة إلى حسابات الإدارة.</p><div class="communication-admin-actions"><button class="btn btn-primary" id="communicationSend" type="submit">إرسال الإشعار</button></div><div id="communicationState" role="status" aria-live="polite"></div></form><section class="card announcement-admin-card" aria-labelledby="unifiedAnnouncementsTitle"><div class="communication-admin-heading"><h2 id="unifiedAnnouncementsTitle">الإعلانات المنشورة</h2><p>إدارة الإعلانات التي تظهر في الصفحة الرئيسية للمريض والمختص.</p></div>
- <div class="toolbar announcements-toolbar">
-  <div class="stats"><div class="stat">كل الإعلانات <b id="announcementCount">0</b></div><div class="stat">منشورة <b id="announcementActiveCount">0</b></div></div>
-  <div class="announcement-toolbar-actions">
-   <button class="btn btn-outline" id="refreshAnnouncementsBtn" type="button"><i class="fa-solid fa-rotate"></i> تحديث</button>
-   <button class="btn btn-primary" id="newAnnouncementBtn" type="button"><i class="fa-solid fa-plus"></i> إضافة إعلان</button>
+<section id="tab-communication" style="display:none">
+ <div class="communication-workspace">
+  <header class="communication-workspace-head">
+   <div><h1>مركز التواصل</h1><p>إدارة الإشعارات والإعلانات من مساحة واحدة.</p></div>
+   <span class="communication-workspace-mark"><i class="fa-solid fa-paper-plane"></i></span>
+  </header>
+  <div class="communication-workspace-grid">
+   <section class="card communication-admin-panel communication-compose-panel" aria-labelledby="communicationComposeTitle">
+    <div class="communication-admin-heading"><div><h2 id="communicationComposeTitle">إرسال إشعار أو عرض كتاب</h2><p>يصل الإشعار إلى مركز الإشعارات داخل التطبيق.</p></div></div>
+    <form id="communicationCampaignForm" class="communication-compose-form">
+     <div class="communication-form-grid">
+      <label class="communication-field communication-field-kind">نوع التواصل<select id="communicationKind"><option value="message">إشعار</option><option value="offer">عرض كتاب بكوبون موجود</option></select></label>
+      <label class="communication-field communication-field-title">عنوان الإشعار<input id="communicationTitle" maxlength="160" minlength="3" required placeholder="اكتب عنوان الإشعار"></label>
+      <label class="communication-field communication-field-body">نص الرسالة<textarea id="communicationBody" maxlength="500" rows="3" required placeholder="اكتب محتوى الرسالة"></textarea></label>
+      <label class="communication-field communication-field-audience">الجمهور<select id="communicationAudience"><option value="all">كل المستخدمين</option><option value="active_subscribers">المشتركون النشطون</option><option value="professionals">المختصون</option><option value="patients">المرضى</option><option value="selected_users">أشخاص محددون</option></select></label>
+      <label id="communicationCouponField" class="communication-field communication-field-coupon" hidden>الكوبون الحالي<select id="communicationCoupon"><option value="">اختر كوبونًا نشطًا</option></select></label>
+     </div>
+     <div id="communicationRecipientsField" class="communication-recipients-field" hidden><label for="communicationRecipientSearch">ابحث عن المستخدمين بالاسم أو البريد أو الهاتف</label><input id="communicationRecipientSearch" type="search" autocomplete="off" placeholder="اكتب اسمًا أو بريدًا أو رقم هاتف..."><div id="communicationRecipientResults" class="communication-recipient-results" role="listbox" aria-label="نتائج البحث عن المستخدمين"></div><div id="communicationSelectedRecipients" class="communication-selected-recipients" aria-live="polite"></div><small>يمكن اختيار أكثر من شخص. لن تظهر حسابات الإدارة ضمن النتائج.</small></div>
+     <div class="communication-compose-footer">
+      <p class="communication-admin-note">المشترك النشط: اشتراك مدفوع يبدأ اليوم أو قبله وينتهي اليوم أو بعده. لن تصل الرسالة إلى حسابات الإدارة.</p>
+      <div class="communication-admin-actions"><button class="btn btn-primary" id="communicationSend" type="submit"><i class="fa-solid fa-paper-plane"></i> إرسال الإشعار</button></div>
+      <div id="communicationState" role="status" aria-live="polite"></div>
+     </div>
+    </form>
+   </section>
+   <section class="card announcement-admin-card communication-announcements-panel" aria-labelledby="unifiedAnnouncementsTitle">
+    <div class="communication-admin-heading"><div><h2 id="unifiedAnnouncementsTitle">الإعلانات المنشورة</h2><p>تظهر في الصفحة الرئيسية للمريض والمختص.</p></div></div>
+    <div class="communication-announcement-toolbar">
+     <div class="stats"><div class="stat">كل الإعلانات <b id="announcementCount">0</b></div><div class="stat">منشورة <b id="announcementActiveCount">0</b></div></div>
+     <div class="announcement-toolbar-actions"><button class="btn btn-outline" id="refreshAnnouncementsBtn" type="button"><i class="fa-solid fa-rotate"></i> تحديث</button><button class="btn btn-primary" id="newAnnouncementBtn" type="button"><i class="fa-solid fa-plus"></i> إضافة إعلان</button></div>
+    </div>
+    <div class="announcement-admin-content"><div id="announcementState" class="state">جاري تحميل الإعلانات...</div><div id="announcementList" class="announcement-admin-list" style="display:none"></div></div>
+   </section>
   </div>
+  <details class="card communication-history-panel">
+   <summary><span><i class="fa-solid fa-clock-rotate-left"></i> سجل التواصل</span><span class="communication-history-summary-note">آخر الرسائل المرسلة</span></summary>
+   <div class="communication-history-content"><div class="communication-history-toolbar"><span id="communicationHistoryState">جاري تحميل السجل...</span><button class="btn btn-outline" id="communicationRefresh" type="button">تحديث السجل</button></div><div id="communicationHistory" class="communication-history"></div></div>
+  </details>
  </div>
- <div class="announcement-admin-content">
-  <div id="announcementState" class="state">جاري تحميل الإعلانات...</div>
-  <div id="announcementList" class="announcement-admin-list" style="display:none"></div>
- </div>
-</section><section class="card communication-admin-panel"><div class="communication-admin-heading"><h2>سجل التواصل</h2><button class="btn btn-outline" id="communicationRefresh" type="button">تحديث السجل</button></div><div id="communicationHistoryState">جاري تحميل السجل...</div><div id="communicationHistory" class="communication-history"></div></section></div></section>
+</section>
 
 <section id="tab-jobs" style="display:none">
  <div class="job-admin-toolbar">
