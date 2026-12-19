@@ -448,7 +448,7 @@ function openAnnouncementForm(item=null){
    <div class="field"><label for="announcementType">نوع الإعلان</label><select id="announcementType"><option value="update" ${type==='update'?'selected':''}>تحديث جديد</option><option value="announcement" ${type==='announcement'?'selected':''}>إعلان مهم</option><option value="tip" ${type==='tip'?'selected':''}>نصيحة واستخدام</option><option value="alert" ${type==='alert'?'selected':''}>تنبيه</option></select></div>
    <div class="field"><label for="announcementPriority">الأولوية (0–100، الأعلى يظهر أولًا)</label><input id="announcementPriority" type="number" min="0" max="100" step="1" required value="${priority}"></div>
    <div class="field"><label for="announcementExpiry">تاريخ انتهاء الإعلان (اختياري)</label><input id="announcementExpiry" type="date" value="${expiry}"></div>
-   <div class="announcement-form-options"><label class="check"><input id="announcementActive" type="checkbox" ${item?(a.is_active?'checked':''):'checked'}> نشر الإعلان</label></div>
+   <div class="announcement-form-options"><label class="check"><input id="announcementNotify" type="checkbox" checked> إرسال إشعار داخل التطبيق عند النشر</label><label class="check"><input id="announcementActive" type="checkbox" ${item?(a.is_active?'checked':''):'checked'}> نشر الإعلان</label></div>
    <div class="modal-foot"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> ${item?'حفظ التعديلات':'نشر الإعلان'}</button><button class="btn btn-outline" type="button" id="announcementCancel">إلغاء</button></div>
   </form>`);
  $('announcementCancel').onclick=closeModal;
@@ -465,27 +465,62 @@ async function saveAnnouncement(event,id){
  const expiryValue=$('announcementExpiry').value;
  const expiresAt=expiryValue?new Date(expiryValue+'T23:59:59').toISOString():null;
  if(expiresAt&&new Date(expiresAt)<=new Date()){toast('تاريخ الانتهاء يجب أن يكون في المستقبل.');return}
+ const isActive=$('announcementActive').checked;
+ const sendNotification=$('announcementNotify').checked&&isActive;
  const button=form.querySelector('button[type="submit"]');
  const original=button.innerHTML;button.disabled=true;button.textContent='جاري الحفظ...';
- const payload={title,content,type:$('announcementType').value,audience:$('announcementAudience').value,is_active:$('announcementActive').checked,priority,expires_at:expiresAt,updated_at:new Date().toISOString()};
  try{
-  let result;
-  if(id)result=await sb.from('announcements').update(payload).eq('id',id);
-  else{
-   const user=await access.getCurrentUser();
-   if(!user?.id)throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');
-   result=await sb.from('announcements').insert({...payload,created_by:user.id});
+  if(sendNotification){
+   if(!window.DPConfirm?.ask)throw new Error('نافذة تأكيد الإرسال غير متاحة؛ أعد تحميل الصفحة.');
+   const confirmed=await window.DPConfirm.ask({
+    title:'تأكيد نشر الإعلان والإشعار',
+    message:'سيظهر الإعلان في الصفحة الرئيسية، وسيصل إشعار داخل التطبيق إلى '+($('announcementAudience').value==='both'?'المرضى والمختصين':$('announcementAudience').value==='patient'?'المرضى':'المختصين')+'. لن تُنشأ إشعارات مكررة عند تعديل الإعلان نفسه.',
+    confirmText:'نشر وإرسال الإشعار'
+   });
+   if(confirmed!==true)return;
   }
-  if(result.error)throw result.error;
-  closeModal();toast(id?'تم تحديث الإعلان بنجاح.':'تم حفظ الإعلان بنجاح.');await loadAnnouncements();
+  const {data,error}=await sb.rpc('admin_publish_announcement',{
+   p_announcement_id:id||null,p_title:title,p_content:content,
+   p_type:$('announcementType').value,p_audience:$('announcementAudience').value,
+   p_is_active:isActive,p_priority:priority,p_expires_at:expiresAt,
+   p_send_notification:sendNotification
+  });
+  if(error)throw error;
+  if(!data?.success)throw new Error('لم يؤكد النظام حفظ الإعلان.');
+  closeModal();
+  toast(sendNotification?'تم نشر الإعلان وإرسال الإشعار إلى '+Number(data.recipient_count||0).toLocaleString('ar-EG')+' حساب.':id?'تم تحديث الإعلان بنجاح.':'تم حفظ الإعلان بنجاح.');
+  await loadAnnouncements();
  }catch(error){console.error('Announcement save failed:',error);toast(error?.message||'تعذر حفظ الإعلان.')}
  finally{if(button.isConnected){button.disabled=false;button.innerHTML=original}}
 }
+async function persistAnnouncementState(item,isActive,sendNotification){
+ const {data,error}=await sb.rpc('admin_publish_announcement',{
+  p_announcement_id:item.id,p_title:item.title,p_content:item.content,
+  p_type:item.type,p_audience:item.audience,p_is_active:isActive,
+  p_priority:item.priority,p_expires_at:item.expires_at||null,
+  p_send_notification:sendNotification
+ });
+ if(error)throw error;
+ if(!data?.success)throw new Error('لم يؤكد النظام تحديث الإعلان.');
+ return data;
+}
 async function toggleAnnouncement(id){
  const item=state.announcements.find(a=>a.id===id);if(!item)return;
- const {error}=await sb.from('announcements').update({is_active:!item.is_active,updated_at:new Date().toISOString()}).eq('id',id);
- if(error){toast(error.message||'تعذر تحديث حالة الإعلان.');return}
- toast(item.is_active?'تم إيقاف نشر الإعلان.':'تم نشر الإعلان.');await loadAnnouncements();
+ const activating=!item.is_active;
+ try{
+  if(activating){
+   if(!window.DPConfirm?.ask)throw new Error('نافذة تأكيد النشر غير متاحة؛ أعد تحميل الصفحة.');
+   const confirmed=await window.DPConfirm.ask({
+    title:'نشر الإعلان وإرسال الإشعار',
+    message:'سيظهر الإعلان في الصفحة الرئيسية وسيصل إشعار إلى الجمهور المحدد. لن تتكرر الإشعارات لهذا الإعلان.',
+    confirmText:'نشر وإرسال'
+   });
+   if(confirmed!==true)return;
+  }
+  const result=await persistAnnouncementState(item,activating,activating);
+  toast(activating?'تم نشر الإعلان وإرسال الإشعار إلى '+Number(result.recipient_count||0).toLocaleString('ar-EG')+' حساب.':'تم إيقاف نشر الإعلان.');
+  await loadAnnouncements();
+ }catch(error){console.error('Announcement status update failed:',error);toast(error?.message||'تعذر تحديث حالة الإعلان.')}
 }
 function deleteAnnouncement(id){
  const item=state.announcements.find(a=>a.id===id);if(!item)return;
