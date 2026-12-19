@@ -7,6 +7,7 @@ const checkout = readFileSync(new URL('../../js/subscription-plans.js', import.m
 const profile = readFileSync(new URL('../../profile.html', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const adminJs = readFileSync(new URL('../../js/admin-books.js', import.meta.url), 'utf8');
+const adminMain = readFileSync(new URL('../../js/admin.js', import.meta.url), 'utf8');
 
 test('subscription coupons use isolated tables and do not reuse book coupon records', () => {
   assert.match(migration, /create table public\.subscription_coupons/i);
@@ -46,4 +47,10 @@ test('admin coupon workspace separates subscription and book coupons', () => {
   assert.match(adminJs, /from\("subscription_coupon_uses"\)/);
   assert.match(adminJs, /renderSubscriptionCoupons\(\)/);
   assert.match(adminJs, /saveSubscriptionCoupon\(event\)/);
+});
+
+test('admin subscription requests display the actual discounted amount and coupon snapshot', () => {
+  assert.match(adminMain, /original_amount,discount_amount,final_amount,coupon_id,coupon_code_snapshot/);
+  assert.match(adminMain, /s\.final_amount!=null\?money\(s\.final_amount\)/);
+  assert.match(adminMain, /قبل الخصم:/);
 });
