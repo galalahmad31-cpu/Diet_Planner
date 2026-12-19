@@ -8,7 +8,6 @@
 #tab-communication .communication-workspace-head h1{margin:0;color:var(--text,#263238);font-size:22px;font-weight:900}
 #tab-communication .communication-workspace-head p{margin:3px 0 0;color:var(--text-muted,#718683);font-size:12px}
 #tab-communication .communication-workspace-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--surface-soft,#e7f3ef);color:var(--primary,#087f6b)}
-#tab-communication .communication-workspace-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:14px;align-items:start}
 #tab-communication .communication-admin-panel,#tab-communication .announcement-admin-card{padding:16px;min-width:0}
 #tab-communication .communication-admin-heading{margin-bottom:12px}
 #tab-communication .communication-admin-heading h2{font-size:16px}
@@ -50,11 +49,9 @@
 #tab-communication .communication-history-item strong{font-size:12px}
 #tab-communication .communication-history-item p{font-size:11px;line-height:1.6;margin:4px 0}
 #tab-communication .communication-history-item small{font-size:9px}
-@media(max-width:850px){#tab-communication .communication-workspace-grid{grid-template-columns:1fr}#tab-communication .communication-announcements-panel{order:2}}
 @media(max-width:560px){
  #tab-communication .communication-workspace{gap:10px}
  #tab-communication .communication-workspace-head h1{font-size:19px}
- #tab-communication .communication-workspace-grid{gap:10px}
  #tab-communication .communication-admin-panel,#tab-communication .announcement-admin-card{padding:12px}
  #tab-communication .communication-form-grid{gap:9px}
  #tab-communication .communication-form-grid :is(input,select,textarea){font-size:12px}
