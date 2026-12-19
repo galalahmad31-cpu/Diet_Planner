@@ -55,7 +55,7 @@ begin
     select count(distinct p.id)::integer into v_valid_recipient_count
     from public.profiles p
     where p.id = any(p_recipient_ids)
-      and p.role is distinct from 'admin';
+      and p.role <> 'admin';
     if v_valid_recipient_count <> cardinality(p_recipient_ids) then
       raise exception 'تحتوي قائمة المستلمين على حساب غير صالح أو حساب إدارة أو معرف مكرر';
     end if;
