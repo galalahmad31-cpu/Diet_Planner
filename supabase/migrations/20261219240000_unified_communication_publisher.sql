@@ -36,11 +36,7 @@ begin
 
   if p_mode in ('announcement','both') then
     if p_announcement_audience is null then raise exception 'حدد مكان ظهور الإعلان'; end if;
-    if p_mode='both' and p_notification_audience='active_subscribers' then
-      -- The announcement audience remains explicitly chosen; notification targeting is independent.
-      null;
-    end if;
-    select public.admin_publish_announcement(
+        select public.admin_publish_announcement(
       null,p_title,p_body,p_announcement_type,p_announcement_audience,
       true,coalesce(p_announcement_priority,0),p_announcement_expires_at,false
     ) into v_announcement;
@@ -55,5 +51,5 @@ begin
   );
 end;
 $$;
-revoke all on function public.admin_publish_communication(text,text,text,uuid[],uuid,text,text,integer,timestamptz) from public, anon;
+revoke all on function public.admin_publish_communication(text,text,text,text,uuid[],uuid,text,text,integer,timestamptz) from public, anon;
 grant execute on function public.admin_publish_communication(text,text,text,uuid[],uuid,text,text,integer,timestamptz) to authenticated;
