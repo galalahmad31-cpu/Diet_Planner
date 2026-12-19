@@ -3,7 +3,9 @@
 
   const EVENT_ICONS = {
     nutrition_plan_published: "fa-bowl-food",
-    message_received: "fa-comment-dots"
+    message_received: "fa-comment-dots",
+    admin_message: "fa-bullhorn",
+    admin_book_offer: "fa-tag"
   };
   const REMINDER_WINDOW_DAYS = 7;
 
@@ -60,6 +62,7 @@
   function getDestination(type) {
     if (type === "nutrition_plan_published") return "patient-health.html#portalPlansPanel";
     if (type === "message_received") return "communications.html";
+    if (type === "admin_book_offer") return "books.html";
     return "patient-portal.html";
   }
 
