@@ -24,12 +24,13 @@
   async function loadCoupons() {
     const select = $("communicationCoupon");
     const { data, error } = await db.from("book_coupons")
-      .select("id,code,title,discount_type,discount_value,expires_at")
+      .select("id,code,title,discount_type,discount_value,starts_at,expires_at")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
     if (error) throw error;
     const now = Date.now();
     const valid = (data || []).filter(c =>
+      (!c.starts_at || new Date(c.starts_at).getTime() <= now) &&
       (!c.expires_at || new Date(c.expires_at).getTime() > now)
     );
     select.innerHTML = '<option value="">اختر كوبونًا نشطًا</option>' +
