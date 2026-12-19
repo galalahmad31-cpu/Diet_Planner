@@ -198,7 +198,7 @@
  }
  async function toggleCoupon(id,active){const {error}=await sb.from("book_coupons").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(error.message||"تعذر تحديث الكوبون.");return}state.loaded=false;await loadAll(true)}
  function switchBooksView(view){
-  const allowed=["payment","manage","orders","coupons","uses"];
+  const allowed=["payment","manage","orders"];
   if(!allowed.includes(view))return;
   allowed.forEach(key=>{
    const active=key===view;
@@ -377,5 +377,7 @@
   });
   document.querySelector('[data-tab="books"]')?.addEventListener("click",()=>switchBooksView("payment"));
  }
+ document.querySelector('[data-tab="coupons"]')?.addEventListener("click",()=>{if(!state.loaded&&!state.busy)void loadAll()});
+ window.DPAdminBooks=Object.freeze({load:()=>loadAll()});
  init().catch(error=>{console.error(error);toast("تعذر تشغيل إدارة مكتبة الكتب.")});
 })();

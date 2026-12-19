@@ -26,7 +26,7 @@
  <button id="adminGateRetry" class="btn btn-primary" type="button" hidden>إعادة المحاولة</button>
 </section>
 <main class="container" id="adminContent" style="display:none">
-<nav class="tabs"><button class="tab active" data-tab="requests"><i class="fa-solid fa-inbox"></i> طلبات الاشتراك</button><button class="tab" data-tab="plans"><i class="fa-solid fa-layer-group"></i> إدارة الخطط</button><button class="tab" data-tab="doctors"><i class="fa-solid fa-user-doctor"></i> الأطباء والاشتراكات</button><button class="tab" data-tab="professional-review"><i class="fa-solid fa-clipboard-check"></i> اعتماد الملفات المهنية <b id="professionalReviewPendingCount" class="admin-review-count">0</b></button><button class="tab" data-tab="communication"><i class="fa-solid fa-paper-plane"></i> مركز التواصل</button><button class="tab" data-tab="jobs"><i class="fa-solid fa-briefcase"></i> إدارة الوظائف</button><button class="tab" data-tab="books"><i class="fa-solid fa-book-open"></i> مكتبة الكتب</button><button class="tab" data-tab="privacy"><i class="fa-solid fa-shield-halved"></i> سياسة الخصوصية</button><button class="tab" data-tab="contact"><i class="fa-solid fa-headset"></i> وسائل التواصل</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="requests"><i class="fa-solid fa-inbox"></i> طلبات الاشتراك</button><button class="tab" data-tab="plans"><i class="fa-solid fa-layer-group"></i> إدارة الخطط</button><button class="tab" data-tab="doctors"><i class="fa-solid fa-user-doctor"></i> الأطباء والاشتراكات</button><button class="tab" data-tab="professional-review"><i class="fa-solid fa-clipboard-check"></i> اعتماد الملفات المهنية <b id="professionalReviewPendingCount" class="admin-review-count">0</b></button><button class="tab" data-tab="communication"><i class="fa-solid fa-paper-plane"></i> مركز التواصل</button><button class="tab" data-tab="jobs"><i class="fa-solid fa-briefcase"></i> إدارة الوظائف</button><button class="tab" data-tab="books"><i class="fa-solid fa-book-open"></i> مكتبة الكتب</button><button class="tab" data-tab="coupons"><i class="fa-solid fa-ticket"></i> العروض والكوبونات</button><button class="tab" data-tab="privacy"><i class="fa-solid fa-shield-halved"></i> سياسة الخصوصية</button><button class="tab" data-tab="contact"><i class="fa-solid fa-headset"></i> وسائل التواصل</button></nav>
 <section id="tab-requests">
 <div class="toolbar requests-toolbar"><div class="stats"><button type="button" class="stat stat-filter selected" data-request-filter="all" aria-pressed="true">كل الطلبات <b id="totalCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="pending" aria-pressed="false">قيد المراجعة <b id="pendingCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="paid" aria-pressed="false">مفعّلة <b id="paidCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="canceled" aria-pressed="false">ملغاة <b id="canceledCount">0</b></button></div><input id="requestSearch" class="search" type="search" placeholder="ابحث بالاسم أو البريد أو الخطة..." aria-label="البحث في طلبات الاشتراك"><button class="btn btn-outline" id="refreshBtn"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
 <div class="card"><div id="requestState" class="state">جاري التحميل...</div><div class="wrap" id="requestWrap" style="display:none"><table><thead><tr><th>المستخدم</th><th>نوع الحساب</th><th>تأكيد البريد</th><th>آخر دخول</th><th>الخطة</th><th>السعر</th><th>تاريخ الطلب</th><th>البداية / النهاية</th><th>الحالة</th><th>إثبات الدفع</th><th>إجراءات</th></tr></thead><tbody id="requestsBody"></tbody></table></div></div>
@@ -153,8 +153,7 @@
  <button type="button" class="books-admin-subtab is-active" id="booksAdminTabpayment" role="tab" aria-selected="true" aria-controls="booksAdminViewpayment" data-books-view="payment">إعدادات الدفع</button>
  <button type="button" class="books-admin-subtab" id="booksAdminTabmanage" role="tab" aria-selected="false" aria-controls="booksAdminViewmanage" data-books-view="manage">إدارة الكتب</button>
  <button type="button" class="books-admin-subtab" id="booksAdminTaborders" role="tab" aria-selected="false" aria-controls="booksAdminVieworders" data-books-view="orders">طلبات شراء الكتب</button>
- <button type="button" class="books-admin-subtab" id="booksAdminTabcoupons" role="tab" aria-selected="false" aria-controls="booksAdminViewcoupons" data-books-view="coupons">كوبونات الخصم</button>
- <button type="button" class="books-admin-subtab" id="booksAdminTabuses" role="tab" aria-selected="false" aria-controls="booksAdminViewuses" data-books-view="uses">سجل استخدام الكوبونات</button>
+
 </nav>
 <div class="books-admin-layout">
   <div id="booksAdminViewpayment" class="books-admin-subpanel" role="tabpanel" aria-labelledby="booksAdminTabpayment">
@@ -182,20 +181,7 @@
    <div id="booksOrdersList" class="books-admin-orders" hidden></div>
   </section>
  </div>
-  <div id="booksAdminViewcoupons" class="books-admin-subpanel" role="tabpanel" aria-labelledby="booksAdminTabcoupons" hidden>
-<section class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>كوبونات الخصم</h2><p>أنشئ كوبونًا لكل الكتب أو لكتب محددة، وتابع إدخال الكود وإرسال الإيصال.</p></div></div>
-   <form id="bookCouponAdminForm" class="book-coupon-admin-form">
-    <label><span>كود الخصم *</span><input id="bookCouponAdminCode" maxlength="40" minlength="3" required placeholder="DIET20"></label><label><span>اسم / وصف الكوبون</span><input id="bookCouponAdminTitle" maxlength="120"></label>
-    <label><span>نوع الخصم</span><select id="bookCouponAdminType"><option value="percent">نسبة مئوية (%)</option><option value="fixed">خصم مبلغ ثابت (جنيه)</option><option value="final_price">السعر النهائي (جنيه)</option></select></label><label><span>قيمة الخصم *</span><input id="bookCouponAdminValue" type="number" min="0.01" step="0.01" required></label>
-    <label><span>بداية الصلاحية</span><input id="bookCouponAdminStart" type="datetime-local"></label><label><span>نهاية الصلاحية</span><input id="bookCouponAdminEnd" type="datetime-local"></label>
-    <label><span>الحد الأقصى للاستخدام</span><input id="bookCouponAdminLimit" type="number" min="1" step="1" placeholder="اتركه فارغًا بلا حد"></label>
-    <label class="book-coupon-admin-all"><input id="bookCouponAdminAllBooks" type="checkbox" checked><span>تطبيق على جميع الكتب المدفوعة</span></label>
-    <label class="book-coupon-admin-books"><span>الكتب المستهدفة (يمكن اختيار أكثر من كتاب)</span><select id="bookCouponAdminBooks" multiple size="5" disabled></select></label><div class="book-coupon-admin-actions"><button id="bookCouponAdminSave" class="btn btn-primary" type="submit">إنشاء الكوبون</button><button id="bookCouponAdminCancel" class="btn btn-outline" type="button" hidden>إلغاء التعديل</button></div>
-   </form><p id="bookCouponEditNotice" class="book-coupon-edit-notice" hidden></p><div id="bookCouponsState" class="books-admin-state">جاري تحميل الكوبونات...</div><div id="bookCouponsList" class="book-coupons-admin-list" hidden></div>
-  </section>
- </div>
-  <div id="booksAdminViewuses" class="books-admin-subpanel" role="tabpanel" aria-labelledby="booksAdminTabuses" hidden>
-<section class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>سجل استخدام الكوبونات</h2><p>يشمل من أدخل الكود ولم يرسل الإيصال، ومن أرسل الإيصال وحالة المراجعة.</p></div></div><div id="bookCouponUsesState" class="books-admin-state">جاري تحميل سجل الاستخدام...</div><div id="bookCouponUsesList" class="book-coupon-uses-admin-list" hidden></div></section>
+
  </div>
  </div>
  <div id="booksAdminModal" class="books-admin-overlay" hidden>
@@ -223,6 +209,21 @@
  <div id="booksAdminToast" class="books-admin-toast" role="status" aria-live="polite"></div>
 </section>
 
+
+  <div id="tab-coupons" style="display:none">
+<section class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>إدارة العروض والكوبونات</h2><p>إدارة الكوبونات من مكان مستقل. النطاق المدعوم حاليًا هو شراء الكتب؛ دعم الباقات يحتاج ربطًا منفصلًا بعملية الاشتراك.</p></div></div>
+   <form id="bookCouponAdminForm" class="book-coupon-admin-form">
+    <label><span>كود الخصم *</span><input id="bookCouponAdminCode" maxlength="40" minlength="3" required placeholder="DIET20"></label><label><span>اسم / وصف الكوبون</span><input id="bookCouponAdminTitle" maxlength="120"></label>
+    <label><span>نوع الخصم</span><select id="bookCouponAdminType"><option value="percent">نسبة مئوية (%)</option><option value="fixed">خصم مبلغ ثابت (جنيه)</option><option value="final_price">السعر النهائي (جنيه)</option></select></label><label><span>قيمة الخصم *</span><input id="bookCouponAdminValue" type="number" min="0.01" step="0.01" required></label>
+    <label><span>بداية الصلاحية</span><input id="bookCouponAdminStart" type="datetime-local"></label><label><span>نهاية الصلاحية</span><input id="bookCouponAdminEnd" type="datetime-local"></label>
+    <label><span>الحد الأقصى للاستخدام</span><input id="bookCouponAdminLimit" type="number" min="1" step="1" placeholder="اتركه فارغًا بلا حد"></label>
+    <label class="book-coupon-admin-all"><input id="bookCouponAdminAllBooks" type="checkbox" checked><span>تطبيق على جميع الكتب المدفوعة</span></label>
+    <label class="book-coupon-admin-books"><span>الكتب المستهدفة (يمكن اختيار أكثر من كتاب)</span><select id="bookCouponAdminBooks" multiple size="5" disabled></select></label><div class="book-coupon-admin-actions"><button id="bookCouponAdminSave" class="btn btn-primary" type="submit">إنشاء الكوبون</button><button id="bookCouponAdminCancel" class="btn btn-outline" type="button" hidden>إلغاء التعديل</button></div>
+   </form><p id="bookCouponEditNotice" class="book-coupon-edit-notice" hidden></p><div id="bookCouponsState" class="books-admin-state">جاري تحميل الكوبونات...</div><div id="bookCouponsList" class="book-coupons-admin-list" hidden></div>
+  </section>
+ </div>
+  <div id="couponUsagePanel" class="books-admin-subpanel">
+<section class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>سجل استخدام الكوبونات</h2><p>يشمل من أدخل الكود ولم يرسل الإيصال، ومن أرسل الإيصال وحالة المراجعة.</p></div></div><div id="bookCouponUsesState" class="books-admin-state">جاري تحميل سجل الاستخدام...</div><div id="bookCouponUsesList" class="book-coupon-uses-admin-list" hidden></div></section>
 <section id="tab-privacy" style="display:none">
  <div class="toolbar">
   <div class="stats"><div class="stat">محتوى سياسة الخصوصية</div></div>
@@ -264,6 +265,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=admin-communication-unified-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261206-library-coupons-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261219-unified-publisher-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=admin-communication-unified-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261206-library-coupons-v2"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261219-unified-publisher-v1"></script>
   
 </body></html>
