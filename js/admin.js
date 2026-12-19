@@ -457,7 +457,6 @@ function openAnnouncementForm(item=null){
 async function saveAnnouncement(event,id){
  event.preventDefault();
  if(announcementSaving)return;
- announcementSaving=true;
  const form=$('announcementForm');
  if(!form.reportValidity())return;
  const title=$('announcementTitle').value.trim(),content=$('announcementContent').value.trim();
@@ -467,6 +466,7 @@ async function saveAnnouncement(event,id){
  const expiryValue=$('announcementExpiry').value;
  const expiresAt=expiryValue?new Date(expiryValue+'T23:59:59').toISOString():null;
  if(expiresAt&&new Date(expiresAt)<=new Date()){toast('تاريخ الانتهاء يجب أن يكون في المستقبل.');return}
+ announcementSaving=true;
  const isActive=$('announcementActive').checked;
  const sendNotification=$('announcementNotify').checked&&isActive;
  const button=form.querySelector('button[type="submit"]');
