@@ -27,7 +27,6 @@
   function syncAudience() {
     const selected = $("communicationAudience")?.value === "selected_users";
     $("communicationRecipientsField").hidden = !selected;
-    $("communicationRecipientSearch").required = selected;
     if (!selected) $("communicationRecipientSearch").setCustomValidity("");
     renderSelectedRecipients();
   }
@@ -240,9 +239,12 @@
     const detail = button.querySelector("small")?.textContent || "";
     const account = button.querySelector(".communication-recipient-account")?.textContent || "";
     if (chosen) selectedRecipients.delete(id);
-    else selectedRecipients.set(id, {
+    else {
+      if (selectedRecipients.size >= 500) { setState("يمكن اختيار 500 مستخدم كحد أقصى في الحملة الواحدة."); return; }
+      selectedRecipients.set(id, {
       id, full_name: label, email: detail, account_type: account === "مريض" ? "patient" : account === "مختص" ? "professional" : null
-    });
+      });
+    }
     searchRecipients();
     renderSelectedRecipients();
   });
