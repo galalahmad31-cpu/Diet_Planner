@@ -152,10 +152,6 @@
     if ($('submitSubscriptionBtn')) { $('submitSubscriptionBtn').style.display = 'inline-block'; $('submitSubscriptionBtn').disabled = false; }
     if ($('pendingActions')) $('pendingActions').style.display = 'none';
     if ($('paymentProof')) $('paymentProof').value = '';
-    if ($('subscriptionCouponCode')) $('subscriptionCouponCode').value = '';
-    if ($('subscriptionCouponResult')) { $('subscriptionCouponResult').textContent = ''; $('subscriptionCouponResult').hidden = true; }
-    state.couponPreview = null;
-    state.couponRequest += 1;
     if ($('paymentNote')) $('paymentNote').value = '';
     if ($('subscriptionCouponCode')) $('subscriptionCouponCode').value = '';
     if ($('subscriptionCouponResult')) { $('subscriptionCouponResult').textContent = ''; $('subscriptionCouponResult').hidden = true; }
