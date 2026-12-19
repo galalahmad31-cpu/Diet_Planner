@@ -22,7 +22,7 @@ begin
   if auth.uid() is null or not public.is_admin() then
     raise exception 'غير مصرح بإنشاء الكوبون.' using errcode='42501';
   end if;
-  if v_code !~ '^[A-Z0-9_-]{3,40}$' or v_type not in ('percent','fixed','final_price')
+  if v_code !~ '^[A-Z0-9_-]{3,40}$' or v_type is null or v_type not in ('percent','fixed','final_price')
      or v_value is null or v_value<=0 or (v_type='percent' and v_value>100) then
     raise exception 'بيانات الكوبون غير صحيحة.' using errcode='22023';
   end if;
@@ -74,7 +74,7 @@ begin
     raise exception 'غير مصرح بإدارة الكوبون.' using errcode='42501';
   end if;
   if p_coupon is null or v_code !~ '^[A-Z0-9_-]{3,40}$'
-     or v_type not in ('percent','fixed','final_price') or v_value is null or v_value<=0
+     or v_type is null or v_type not in ('percent','fixed','final_price') or v_value is null or v_value<=0
      or (v_type='percent' and v_value>100) then
     raise exception 'بيانات الكوبون غير صحيحة.' using errcode='22023';
   end if;
