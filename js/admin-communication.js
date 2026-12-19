@@ -4,7 +4,7 @@
   if (!db) return;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-  let loaded = false, busy = false, searchTimer = null, searchSequence = 0;
+  let busy = false, searchTimer = null, searchSequence = 0;
   const selectedRecipients = new Map();
   const modes = {notification:"إشعار",announcement:"إعلان",both:"إعلان وإشعار"};
   function setState(message){const node=$("communicationState");if(node)node.textContent=message||"";}
@@ -64,7 +64,7 @@
     host.innerHTML=data.map(item=>'<article class="communication-history-item"><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p><small>'+esc(labels[item.audience]||item.audience)+' · '+Number(item.recipient_count).toLocaleString("ar-EG")+' مستلم · '+esc(new Date(item.sent_at).toLocaleString("ar-EG"))+(item.event_type==="admin_book_offer"?" · عرض كوبون":" · إشعار")+'</small></article>').join("");
   }
   async function load(){
-    try{await loadCoupons();loaded=true;renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");}
+    try{await loadCoupons();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");}
     catch(error){console.error("Communication center load failed:",error);$("communicationHistoryState").textContent="تعذر تحميل البيانات: "+(error?.message||"خطأ غير معروف");}
   }
   async function publish(event){
