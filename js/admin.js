@@ -93,7 +93,7 @@ async function loadRequestsPage(page=0){
   if(allCount.error)throw allCount.error;if(profilesResult.error)throw profilesResult.error;
   const profileIds=(profilesResult.data||[]).map(x=>x.id),planIds=q?state.plans.filter(p=>String(p.name||'').toLowerCase().includes(q.toLowerCase())).map(p=>p.id):[],filters=[];
   if(q){filters.push(`full_name.ilike.%${q}%`);if(profileIds.length)filters.push(`user_id.in.(${profileIds.join(',')})`);if(planIds.length)filters.push(`plan_id.in.(${planIds.join(',')})`)}
-  let query=sb.from('subscriptions').select('id,user_id,start_date,expiry_date,status,notes,created_at,updated_at,full_name,plan_id,payment_proof_path,duration_days_snapshot',{count:'exact'}).order('created_at',{ascending:false});
+  let query=sb.from('subscriptions').select('id,user_id,start_date,expiry_date,status,notes,created_at,updated_at,full_name,plan_id,payment_proof_path,duration_days_snapshot,original_amount,discount_amount,final_amount,coupon_id,coupon_code_snapshot',{count:'exact'}).order('created_at',{ascending:false});
   if(state.requestStatus!=='all')query=query.eq('status',state.requestStatus);
   if(q){if(!filters.length){state.subs=[];state.profiles=[];state.requestTotal=0;state.requestAllTotal=allCount.count||0;$('pendingCount').textContent=statuses[0].count||0;$('paidCount').textContent=statuses[1].count||0;$('canceledCount').textContent=statuses[2].count||0;renderRequests();return}query=query.or(filters.join(','))}
   const result=await query.range(from,to);if(result.error)throw result.error;
@@ -118,7 +118,7 @@ async function loadDoctorsPage(page=0){
   state.profiles=await attachProfileAuthStatus(profilesResult.data||[]);state.doctorTotal=profilesResult.count||0;
   const ids=state.profiles.map(p=>p.id);
   if(ids.length){
-   const sr=await sb.from('subscriptions').select('id,user_id,start_date,expiry_date,status,notes,created_at,updated_at,full_name,plan_id,payment_proof_path,duration_days_snapshot').in('user_id',ids).order('created_at',{ascending:false});
+   const sr=await sb.from('subscriptions').select('id,user_id,start_date,expiry_date,status,notes,created_at,updated_at,full_name,plan_id,payment_proof_path,duration_days_snapshot,original_amount,discount_amount,final_amount,coupon_id,coupon_code_snapshot').in('user_id',ids).order('created_at',{ascending:false});
    if(sr.error)throw sr.error;state.subs=sr.data||[];
    const subscriptionIds=state.subs.map(s=>s.id);
    let patientQuery=sb.from('patients').select('id,user_id,subscription_id');
@@ -147,7 +147,7 @@ function renderRequests(){
  body.innerHTML=rows.map(s=>{const profile=state.profiles.find(p=>p.id===s.user_id);return `<tr>
  <td><span class="name">${esc(s.full_name||'بدون اسم')}</span><span class="meta">${esc(profile?.email||'')}</span></td>
  <td>${accountTypeBadge(profile?.account_type,profile?.role)}</td><td>${emailConfirmationBadge(profile?.email_confirmed_at)}</td><td>${lastLoginLabel(profile?.last_sign_in_at)}</td>
- <td>${esc(planName(s.plan_id))}</td><td>${money(state.plans.find(p=>p.id===s.plan_id)?.price)}</td><td>${dateTime(s.created_at)}</td>
+ <td>${esc(planName(s.plan_id))}</td><td>${s.final_amount!=null?money(s.final_amount):money(state.plans.find(p=>p.id===s.plan_id)?.price)}${s.coupon_code_snapshot?'<span class="meta">قبل الخصم: '+money(s.original_amount)+' · خصم: '+money(s.discount_amount)+' · '+esc(s.coupon_code_snapshot)+'</span>':''}</td><td>${dateTime(s.created_at)}</td>
  <td>${date(s.start_date)}<br>${date(s.expiry_date)}</td><td>${statusBadge(s.status,s.expiry_date)}</td>
  <td>${s.payment_proof_path?'<button class="icon-btn" title="عرض الإثبات" data-proof="'+esc(s.id)+'"><i class="fa-solid fa-image"></i></button>':'—'}</td>
  <td class="actions-cell"><button class="icon-btn" title="تعديل" data-edit-sub="${esc(s.id)}"><i class="fa-solid fa-pen"></i></button>

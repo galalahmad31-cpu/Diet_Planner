@@ -182,3 +182,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(max-width:420px){.profile-inline-actions{flex-direction:column}.profile-inline-cancel{width:100%}}
 
 body.subscription-modal-open{overflow:hidden}
+
+/* Subscription coupon entry and server-verified price summary. */
+.profile-subscription-coupon-row{display:flex;gap:8px;align-items:stretch}
+.profile-subscription-coupon-row input{flex:1;min-width:0}
+.profile-subscription-coupon-row button{flex:none;padding:9px 13px;border:1px solid var(--dp-primary,#087f6b);border-radius:10px;background:var(--dp-primary,#087f6b);color:#fff;font:800 11px Cairo,sans-serif;cursor:pointer}
+.profile-subscription-coupon-row button:disabled{opacity:.6;cursor:wait}
+.profile-subscription-coupon-result{margin-top:8px;padding:10px 12px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2);color:var(--dp-text);font-size:11px;line-height:1.8;font-weight:700}
+@media(max-width:420px){.profile-subscription-coupon-row{flex-direction:column}.profile-subscription-coupon-row button{min-height:40px}}

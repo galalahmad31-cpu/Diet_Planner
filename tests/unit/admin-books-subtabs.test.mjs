@@ -25,7 +25,8 @@ test('coupons have one independent top-level workspace and preserve their usage 
   assert.equal((html.match(/id="bookCouponsList"/g) || []).length, 1);
   assert.equal((html.match(/id="bookCouponUsesList"/g) || []).length, 1);
   assert.match(html, /id="tab-coupons"[^>]*style="display:none"/);
-  assert.match(html, /النطاق المدعوم حاليًا هو شراء الكتب/);
+  assert.match(html, /كوبونات الكتب/);
+  assert.match(html, /subscriptionCouponAdminForm/);
   assert.doesNotMatch(html, /id="booksAdminViewcoupons"|id="booksAdminViewuses"/);
 });
 

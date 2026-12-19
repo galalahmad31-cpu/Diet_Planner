@@ -56,3 +56,7 @@
 @media(prefers-reduced-motion:reduce){#tab-books .books-admin-subtab{transition:none}}
 
 .book-coupon-admin-item-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex:none}.book-coupon-admin-item-actions button{min-height:36px}.book-coupon-admin-actions{display:flex;flex-wrap:wrap;gap:8px}.book-coupon-edit-notice{margin:10px 0;padding:10px 12px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2);color:var(--dp-text-2);font-size:11px;line-height:1.8;font-weight:700}.book-coupon-admin-form input:disabled,.book-coupon-admin-form select:disabled{opacity:.65;cursor:not-allowed}
+
+#tab-coupons .books-admin-panel{margin:0}#tab-coupons .books-admin-panel+.books-admin-panel{margin-top:14px}#tab-coupons .book-coupon-admin-form{margin-top:12px}
+
+#tab-coupons .books-admin-panel{margin:0}#tab-coupons .books-admin-panel+.books-admin-panel{margin-top:14px}#tab-coupons .book-coupon-admin-form{margin-top:12px}
