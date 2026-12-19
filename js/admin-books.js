@@ -343,6 +343,7 @@
   if(!status.authenticated||!status.isAdmin)return;
   $("booksNewBtn").addEventListener("click",()=>openForm());
   $("couponAdminForm").addEventListener("submit",saveCoupon);$("couponAdminCancel").addEventListener("click",resetCouponForm);
+  $("couponAdminRefresh").addEventListener("click",()=>{state.loaded=false;void loadAll(true)});
   $("couponAdminKind").addEventListener("change",e=>{const book=e.target.value==="book";$("couponAdminBooksField").hidden=!book;$("couponAdminAllBooksField").hidden=!book;$("couponAdminBooks").disabled=!book||$("couponAdminAllBooks").checked});
   $("couponAdminAllBooks").addEventListener("change",e=>{$("couponAdminBooks").disabled=e.target.checked||state.couponUseCount>0});
   $("couponsAdminList").addEventListener("click",e=>{const edit=e.target.closest("[data-coupon-edit]"),toggle=e.target.closest("[data-coupon-toggle]");if(edit){const kind=edit.dataset.couponKind,c=(kind==="book"?state.coupons:state.subscriptionCoupons).find(x=>x.id===edit.dataset.couponEdit);if(c)openCouponForm(c,kind)}else if(toggle)toggleCoupon(toggle.dataset.couponToggle,toggle.dataset.couponKind,toggle.dataset.active==="true")});
