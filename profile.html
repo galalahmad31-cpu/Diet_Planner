@@ -109,6 +109,14 @@
       <button class="profile-subscribe-close" type="button" data-action="close-modal" aria-label="إغلاق نموذج الاشتراك"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div id="selectedPlanInfo" class="profile-selected-plan-info"></div>
+    <div id="subscriptionCouponGroup" class="profile-subscribe-field form-group">
+      <label for="subscriptionCouponCode">كود الخصم</label>
+      <div class="profile-subscription-coupon-row">
+        <input id="subscriptionCouponCode" type="text" maxlength="40" autocomplete="off" placeholder="أدخل كود الخصم" dir="ltr">
+        <button id="applySubscriptionCouponBtn" type="button" data-action="apply-subscription-coupon">تطبيق الكوبون</button>
+      </div>
+      <div id="subscriptionCouponResult" class="profile-subscription-coupon-result" role="status" aria-live="polite" hidden></div>
+    </div>
     <div id="paymentMethodGroup" class="profile-subscribe-field form-group">
       <label for="paymentMethodSelect">اختر طريقة التحويل</label>
       <select id="paymentMethodSelect"></select>
