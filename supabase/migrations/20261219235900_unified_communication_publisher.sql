@@ -52,4 +52,4 @@ begin
 end;
 $$;
 revoke all on function public.admin_publish_communication(text,text,text,text,uuid[],uuid,text,text,integer,timestamptz) from public, anon;
-grant execute on function public.admin_publish_communication(text,text,text,uuid[],uuid,text,text,integer,timestamptz) to authenticated;
+grant execute on function public.admin_publish_communication(text,text,text,text,uuid[],uuid,text,text,integer,timestamptz) to authenticated;
