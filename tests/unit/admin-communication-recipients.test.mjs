@@ -18,13 +18,13 @@ test('selected recipients remain searchable, bounded, removable and admin-exclud
  assert.match(html,/id="communicationRecipientSearch"/);
  assert.match(js,/selectedRecipients.size>=500/);
  assert.match(js,/data-remove-recipient/);
- assert.match(js,/.neq\("role","admin"\)/);
+ assert.match(js,/\.neq\("role","admin"\)/);
  assert.match(recipientsMigration,/cardinality\(p_recipient_ids\) > 500/);
 });
 test('unified database publishing is transactional and delegates to existing secured RPCs',()=>{
  assert.match(atomicMigration,/public\.admin_send_communication_campaign/);
  assert.match(atomicMigration,/public\.admin_publish_announcement/);
- assert.match(atomicMigration,/p_mode\\s*=\\s*'both'/);
+ assert.match(atomicMigration,/p_mode\s*=\s*'both'/);
  assert.match(atomicMigration,/revoke all on function public\.admin_publish_communication/);
  assert.match(atomicMigration,/grant execute on function public\.admin_publish_communication/);
 });
