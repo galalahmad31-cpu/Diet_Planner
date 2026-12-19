@@ -85,6 +85,7 @@ begin
            v_announcement.content,'admin_announcement:'||v_announcement.id::text
     from public.profiles p
     where p.role is distinct from 'admin'
+      and p.account_type in ('patient','professional')
       and (
         v_announcement.audience='both'
         or (v_announcement.audience='patient' and p.account_type='patient')
