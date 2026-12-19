@@ -664,7 +664,7 @@ $('newPlanBtn').onclick=()=>openPlan(null);
  if(location.hash==='#professional-review')switchTab('professional-review');
  $('doctorSearch').oninput=()=>{clearTimeout(doctorSearchTimer);doctorSearchTimer=setTimeout(()=>{state.doctorSearch=$('doctorSearch').value.trim();state.doctorPage=0;loadDoctorsPage(0)},300)};
 $('refreshPrivacyPolicyBtn').onclick=()=>loadPrivacyPolicy();$('savePrivacyPolicyBtn').onclick=savePrivacyPolicy;
-$('newAnnouncementBtn').onclick=()=>openAnnouncementForm();$('refreshAnnouncementsBtn').onclick=()=>loadAnnouncements();
+$('newAnnouncementBtn').onclick=()=>window.DPAdminCommunication?.openAnnouncementComposer();$('refreshAnnouncementsBtn').onclick=()=>loadAnnouncements();
 $('announcementList').onclick=e=>{
  const edit=e.target.closest('[data-announcement-edit]'),toggle=e.target.closest('[data-announcement-toggle]'),del=e.target.closest('[data-announcement-delete]');
  if(edit){const item=state.announcements.find(a=>a.id===edit.dataset.announcementEdit);if(item)openAnnouncementForm(item)}
