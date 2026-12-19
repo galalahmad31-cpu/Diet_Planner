@@ -57,3 +57,12 @@ test('admin subscription requests display the actual discounted amount and coupo
   assert.match(adminMain, /s\.final_amount!=null\?money\(s\.final_amount\)/);
   assert.match(adminMain, /قبل الخصم:/);
 });
+
+test('coupon admin loading settles each query independently and reports failures instead of leaving permanent loaders', () => {
+  assert.match(adminJs, /Promise\.allSettled\(/);
+  assert.match(adminJs, /تعذر تحميل الكوبونات:/);
+  assert.match(adminJs, /تعذر تحميل سجل الاستخدام:/);
+  assert.match(adminJs, /state\.loaded=true/);
+  assert.match(adminJs, /couponAdminRefresh.*addEventListener\("click"/);
+  assert.equal((adminHtml.match(/id="couponAdminRefresh"/g) || []).length, 1);
+});
