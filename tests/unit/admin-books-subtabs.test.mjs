@@ -59,3 +59,14 @@ test('subtab styles are scoped to books administration', () => {
   assert.match(css, /#tab-books \.books-admin-subtabs/);
   assert.match(css, /#tab-books \.books-admin-subpanel\[hidden\]/);
 });
+
+test('subscription coupon handlers are registered exactly once', () => {
+  assert.equal((js.match(/subscriptionCouponAdminForm"\)\.addEventListener\("submit",saveSubscriptionCoupon\)/g) || []).length, 1);
+  assert.equal((js.match(/subscriptionCouponAdminCancel"\)\.addEventListener\("click",resetSubscriptionCouponForm\)/g) || []).length, 1);
+  assert.equal((js.match(/subscriptionCouponsList"\)\.addEventListener\("click"/g) || []).length, 1);
+});
+
+test('coupon workspace styles are not duplicated', () => {
+  const rule = /#tab-coupons \.books-admin-panel\{margin:0\}/g;
+  assert.equal((css.match(rule) || []).length, 1);
+});
