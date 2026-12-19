@@ -5,7 +5,8 @@
     nutrition_plan_published: "fa-bowl-food",
     message_received: "fa-comment-dots",
     admin_message: "fa-bullhorn",
-    admin_book_offer: "fa-tag"
+    admin_book_offer: "fa-tag",
+    admin_subscription_offer: "fa-tag"
   };
   const REMINDER_WINDOW_DAYS = 7;
 
@@ -63,6 +64,7 @@
     if (type === "nutrition_plan_published") return "patient-health.html#portalPlansPanel";
     if (type === "message_received") return "communications.html";
     if (type === "admin_book_offer") return "books.html";
+    if (type === "admin_subscription_offer") return "profile.html#profilePlansTitle";
     return "patient-portal.html";
   }
 
