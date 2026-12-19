@@ -73,7 +73,7 @@ test("growth chart is integrated with the existing weight_logs source, without a
   assert.equal((html.match(/id="patientGrowthChart"/g) || []).length, 1);
   assert.ok(html.includes("js/growth-who-data.js?v=20261213-who-2006-lms-v1"));
   assert.ok(html.includes("js/growth-cdc-data.js?v=20261213-cdc-2000-lms-v1"));
-  assert.ok(html.includes("js/patient-growth.js?v=20261213-who-cdc-growth-engine-v6"));
+  assert.ok(html.includes("js/patient-growth.js?v=20261213-growth-labels-clean-v1"));
   assert.ok(profile.includes("window.DietPlannerGrowth?.render?."));
   assert.ok(profile.includes("length_height_cm,measurement_position,head_circumference_cm"));
   assert.ok(profile.includes("head_circumference_cm: payload.headCircumference"));
@@ -162,7 +162,7 @@ test("WHO growth display reads persisted birth-term status without an in-chart c
   assert.ok(!preterm.innerHTML.includes("growth-result-summary"));
   const term = makeContainer();
   api.render(term, { ...base, born_at_term: true }, []);
-  assert.ok(term.innerHTML.includes("WHO Child Growth Standards 2006"));
+  assert.ok(term.innerHTML.includes("PEDIATRIC GROWTH · WHO 2006"));
   assert.ok(!term.innerHTML.includes("growth-reference-note"));
 });
 

@@ -223,7 +223,7 @@ async function loadNotifications() {
     ...calculated,
     messages: (events || []).filter(event => !String(event.event_type).startsWith('calculated_')).map(event => ({
       ...event,
-      icon: event.event_type === 'message_received' ? 'fa-comment-dots' : 'fa-bowl-food'
+      icon: event.event_type === 'message_received' ? 'fa-comment-dots' : event.event_type === 'admin_book_offer' ? 'fa-tag' : event.event_type === 'admin_message' ? 'fa-bullhorn' : 'fa-bowl-food'
     }))
   };
 
@@ -290,7 +290,11 @@ document.addEventListener('click', async (event) => {
     const actorId = openButton.dataset.actorId;
     const eventType = openButton.dataset.eventType;
     if (currentAccountType === "professional") {
-      if (eventType === "message_received") {
+      if (eventType === "admin_book_offer") {
+        location.href = "books.html";
+      } else if (eventType === "admin_message") {
+        location.href = "app.html";
+      } else if (eventType === "message_received") {
         location.href = actorId
           ? `communications.html?patient_id=${encodeURIComponent(actorId)}`
           : "communications.html";
@@ -300,7 +304,7 @@ document.addEventListener('click', async (event) => {
         location.href = "communications.html";
       }
     } else {
-      location.href = "patient-portal.html";
+      location.href = eventType === "admin_book_offer" ? "books.html" : "patient-portal.html";
     }
     return;
   }
