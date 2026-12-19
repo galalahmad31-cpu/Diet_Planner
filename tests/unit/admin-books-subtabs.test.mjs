@@ -18,15 +18,15 @@ test('books administration keeps only its three book-management subtabs', () => 
   assert.doesNotMatch(html, /booksAdminTabcoupons|booksAdminTabuses/);
 });
 
-test('coupons have one independent top-level workspace and preserve their usage history', () => {
+test('coupons use one shared form, list and usage history at the top level', () => {
   assert.equal((html.match(/data-tab="coupons"/g) || []).length, 1);
   assert.equal((html.match(/id="tab-coupons"/g) || []).length, 1);
-  assert.equal((html.match(/id="bookCouponAdminForm"/g) || []).length, 1);
-  assert.equal((html.match(/id="bookCouponsList"/g) || []).length, 1);
-  assert.equal((html.match(/id="bookCouponUsesList"/g) || []).length, 1);
+  for (const id of ['couponAdminForm','couponAdminKind','couponsAdminList','couponsAdminUsesList']) {
+    assert.equal((html.match(new RegExp('id="' + id + '"','g')) || []).length, 1);
+  }
   assert.match(html, /id="tab-coupons"[^>]*style="display:none"/);
-  assert.match(html, /كوبونات الكتب/);
-  assert.match(html, /subscriptionCouponAdminForm/);
+  assert.match(html, /إدارة الكوبونات/);
+  assert.doesNotMatch(html, /subscriptionCouponAdminForm|bookCouponAdminForm|subscriptionCouponsList|bookCouponsList/);
   assert.doesNotMatch(html, /id="booksAdminViewcoupons"|id="booksAdminViewuses"/);
 });
 
