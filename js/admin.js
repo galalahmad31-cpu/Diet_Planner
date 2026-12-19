@@ -624,10 +624,8 @@ async function moderateProfessionalProfile(button){
  await applyDecision();
 }
 
-let activeCommunicationView='compose';
 function switchCommunicationView(view){
  if(!['compose','management'].includes(view))return;
- activeCommunicationView=view;
  const compose=view==='compose';
  $('communicationViewCompose').hidden=!compose;
  $('communicationViewManagement').hidden=compose;
