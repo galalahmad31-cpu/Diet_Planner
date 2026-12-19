@@ -1,2 +1,67 @@
 .communication-admin-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;align-items:start}.communication-admin-panel{padding:18px;min-width:0}.communication-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.communication-admin-heading h2{margin:0;font-size:17px}.communication-admin-heading p{margin:5px 0 0;color:var(--text-muted,#718683);font-size:12px;line-height:1.7}.communication-admin-panel form{display:grid;gap:12px}.communication-admin-panel form>label{display:grid;gap:6px;font-size:13px;font-weight:700}.communication-admin-panel input,.communication-admin-panel textarea,.communication-admin-panel select{width:100%;min-width:0;border:1px solid var(--border,#dce6e3);border-radius:10px;padding:10px;background:var(--surface,#fff);color:var(--text,#263238);font:inherit}.communication-admin-note{margin:0;padding:10px;border-radius:9px;background:var(--surface-soft,#f1f5f4);color:var(--text-muted,#60736f);font-size:12px;line-height:1.7}.communication-admin-actions{display:flex;justify-content:flex-start}.communication-history{display:grid;gap:9px}.communication-history-item{padding:12px;border:1px solid var(--border,#e1e9e8);border-radius:11px}.communication-history-item strong{font-size:14px}.communication-history-item p{margin:6px 0;font-size:13px;line-height:1.7;white-space:pre-wrap}.communication-history-item small{color:var(--text-muted,#718683);font-size:11px}@media(max-width:800px){.communication-admin-layout{grid-template-columns:1fr}.communication-admin-panel{padding:13px}.communication-admin-heading{align-items:flex-start;flex-direction:column}}
 .communication-recipients-field{display:grid;gap:8px;padding:12px;border:1px solid var(--border,#dce6e3);border-radius:12px;background:var(--surface-soft,#f7faf9)}.communication-recipients-field[hidden]{display:none}.communication-recipient-results{display:grid;gap:6px;max-height:260px;overflow:auto}.communication-recipient-result{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--border,#dce6e3);border-radius:9px;background:var(--surface,#fff);color:var(--text,#263238);text-align:right;font:inherit;cursor:pointer}.communication-recipient-result.selected{border-color:var(--primary,#087f6b);background:var(--surface-soft,#eaf5f1)}.communication-recipient-result-check{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:var(--surface-soft,#edf3f1);color:var(--primary,#087f6b);font-weight:800}.communication-recipient-result-info{display:grid;gap:2px;min-width:0;flex:1}.communication-recipient-result-info strong,.communication-recipient-result-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.communication-recipient-result-info strong{font-size:13px}.communication-recipient-result-info small,.communication-recipient-account,.communication-recipients-field>small{font-size:11px;color:var(--text-muted,#718683)}.communication-recipient-account{white-space:nowrap}.communication-selected-recipients{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.communication-selected-heading{width:100%;font-size:12px;font-weight:700;color:var(--primary,#087f6b)}.communication-recipient-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--border,#dce6e3);border-radius:20px;background:var(--surface,#fff);font-size:12px}.communication-recipient-chip button{border:0;background:transparent;color:var(--danger,#c64b4b);font-size:17px;line-height:1;cursor:pointer}.communication-empty-selection{font-size:12px;color:var(--text-muted,#718683)}
+
+
+/* Compact communication workspace: scoped to the communication tab only. */
+#tab-communication .communication-workspace{display:grid;gap:14px;min-width:0}
+#tab-communication .communication-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px}
+#tab-communication .communication-workspace-head h1{margin:0;color:var(--text,#263238);font-size:22px;font-weight:900}
+#tab-communication .communication-workspace-head p{margin:3px 0 0;color:var(--text-muted,#718683);font-size:12px}
+#tab-communication .communication-workspace-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--surface-soft,#e7f3ef);color:var(--primary,#087f6b)}
+#tab-communication .communication-workspace-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:14px;align-items:start}
+#tab-communication .communication-admin-panel,#tab-communication .announcement-admin-card{padding:16px;min-width:0}
+#tab-communication .communication-admin-heading{margin-bottom:12px}
+#tab-communication .communication-admin-heading h2{font-size:16px}
+#tab-communication .communication-admin-heading p{font-size:11px;margin-top:3px}
+#tab-communication .communication-compose-form{display:grid;gap:11px}
+#tab-communication .communication-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tab-communication .communication-form-grid .communication-field{display:grid;gap:5px;min-width:0;font-size:11px;font-weight:800}
+#tab-communication .communication-field-title,#tab-communication .communication-field-body{grid-column:1/-1}
+#tab-communication .communication-form-grid :is(input,select,textarea){min-height:40px;padding:8px 10px;border-radius:9px;font:600 12px Cairo,sans-serif}
+#tab-communication .communication-form-grid textarea{min-height:86px;resize:vertical;line-height:1.7}
+#tab-communication .communication-field-coupon[hidden]{display:none}
+#tab-communication .communication-recipients-field{padding:10px;gap:7px}
+#tab-communication .communication-compose-footer{display:grid;gap:9px}
+#tab-communication .communication-admin-note{padding:9px;font-size:10px;line-height:1.65}
+#tab-communication .communication-admin-actions .btn{min-height:42px;padding-inline:22px}
+#tab-communication #communicationState{font-size:12px;line-height:1.6}
+#tab-communication .communication-announcement-toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:10px 0;border-block:1px solid var(--border,#e1e9e8)}
+#tab-communication .communication-announcement-toolbar .stats{gap:6px}
+#tab-communication .communication-announcement-toolbar .stat{padding:6px 9px}
+#tab-communication .communication-announcement-toolbar .announcement-toolbar-actions{gap:6px}
+#tab-communication .communication-announcement-toolbar .btn{padding:8px 10px;font-size:10px}
+#tab-communication .announcement-admin-list{grid-template-columns:1fr;gap:8px;padding:10px 0 0}
+#tab-communication .announcement-admin-item{padding:12px;border-radius:12px;box-shadow:none}
+#tab-communication .announcement-admin-item h3{margin:8px 0 4px;font-size:13px}
+#tab-communication .announcement-admin-item p{font-size:10px;max-height:5.4em}
+#tab-communication .announcement-admin-meta{margin-top:8px;padding-top:7px;font-size:9px}
+#tab-communication .announcement-admin-actions{margin-top:8px;padding-top:8px}
+#tab-communication .communication-history-panel{overflow:hidden}
+#tab-communication .communication-history-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;font-size:13px;font-weight:900;color:var(--text,#263238)}
+#tab-communication .communication-history-panel>summary::-webkit-details-marker{display:none}
+#tab-communication .communication-history-panel>summary span:first-child{display:flex;align-items:center;gap:8px}
+#tab-communication .communication-history-panel>summary i{color:var(--primary,#087f6b)}
+#tab-communication .communication-history-summary-note{font-size:10px;font-weight:600;color:var(--text-muted,#718683)}
+#tab-communication .communication-history-content{padding:0 14px 14px;border-top:1px solid var(--border,#e1e9e8)}
+#tab-communication .communication-history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;font-size:11px;color:var(--text-muted,#718683)}
+#tab-communication .communication-history-toolbar .btn{font-size:10px;padding:7px 10px}
+#tab-communication .communication-history{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#tab-communication .communication-history-item{padding:10px;border-radius:10px}
+#tab-communication .communication-history-item strong{font-size:12px}
+#tab-communication .communication-history-item p{font-size:11px;line-height:1.6;margin:4px 0}
+#tab-communication .communication-history-item small{font-size:9px}
+@media(max-width:850px){#tab-communication .communication-workspace-grid{grid-template-columns:1fr}#tab-communication .communication-announcements-panel{order:2}}
+@media(max-width:560px){
+ #tab-communication .communication-workspace{gap:10px}
+ #tab-communication .communication-workspace-head h1{font-size:19px}
+ #tab-communication .communication-workspace-grid{gap:10px}
+ #tab-communication .communication-admin-panel,#tab-communication .announcement-admin-card{padding:12px}
+ #tab-communication .communication-form-grid{gap:9px}
+ #tab-communication .communication-form-grid :is(input,select,textarea){font-size:12px}
+ #tab-communication .communication-announcement-toolbar{align-items:stretch;flex-direction:column}
+ #tab-communication .communication-announcement-toolbar .announcement-toolbar-actions{width:100%}
+ #tab-communication .communication-announcement-toolbar .announcement-toolbar-actions .btn{flex:1}
+ #tab-communication .communication-history{grid-template-columns:1fr}
+ #tab-communication .communication-history-panel>summary{padding:12px}
+}
+@media(max-width:380px){#tab-communication .communication-form-grid{grid-template-columns:1fr}#tab-communication .communication-field-title,#tab-communication .communication-field-body{grid-column:auto}#tab-communication .communication-history-summary-note{display:none}}
