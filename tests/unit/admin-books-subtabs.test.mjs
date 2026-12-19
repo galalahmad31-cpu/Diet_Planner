@@ -18,15 +18,15 @@ test('books administration keeps only its three book-management subtabs', () => 
   assert.doesNotMatch(html, /booksAdminTabcoupons|booksAdminTabuses/);
 });
 
-test('coupons have one independent top-level workspace and preserve their usage history', () => {
+test('coupons use one shared form, list and usage history at the top level', () => {
   assert.equal((html.match(/data-tab="coupons"/g) || []).length, 1);
   assert.equal((html.match(/id="tab-coupons"/g) || []).length, 1);
-  assert.equal((html.match(/id="bookCouponAdminForm"/g) || []).length, 1);
-  assert.equal((html.match(/id="bookCouponsList"/g) || []).length, 1);
-  assert.equal((html.match(/id="bookCouponUsesList"/g) || []).length, 1);
+  for (const id of ['couponAdminForm','couponAdminKind','couponsAdminList','couponsAdminUsesList']) {
+    assert.equal((html.match(new RegExp('id="' + id + '"','g')) || []).length, 1);
+  }
   assert.match(html, /id="tab-coupons"[^>]*style="display:none"/);
-  assert.match(html, /كوبونات الكتب/);
-  assert.match(html, /subscriptionCouponAdminForm/);
+  assert.match(html, /إدارة الكوبونات/);
+  assert.doesNotMatch(html, /subscriptionCouponAdminForm|bookCouponAdminForm|subscriptionCouponsList|bookCouponsList/);
   assert.doesNotMatch(html, /id="booksAdminViewcoupons"|id="booksAdminViewuses"/);
 });
 
@@ -60,10 +60,14 @@ test('subtab styles are scoped to books administration', () => {
   assert.match(css, /#tab-books \.books-admin-subpanel\[hidden\]/);
 });
 
-test('subscription coupon handlers are registered exactly once', () => {
-  assert.equal((js.match(/subscriptionCouponAdminForm"\)\.addEventListener\("submit",saveSubscriptionCoupon\)/g) || []).length, 1);
-  assert.equal((js.match(/subscriptionCouponAdminCancel"\)\.addEventListener\("click",resetSubscriptionCouponForm\)/g) || []).length, 1);
-  assert.equal((js.match(/subscriptionCouponsList"\)\.addEventListener\("click"/g) || []).length, 1);
+test('unified coupon form and delegated list handlers are registered once', () => {
+  assert.equal((js.match(/couponAdminForm"\)\.addEventListener\("submit",saveCoupon\)/g) || []).length, 1);
+  assert.equal((js.match(/couponAdminCancel"\)\.addEventListener\("click",resetCouponForm\)/g) || []).length, 1);
+  assert.equal((js.match(/couponsAdminList"\)\.addEventListener\("click"/g) || []).length, 1);
+  for (const name of ['renderCoupons','renderCouponUses','resetCouponForm','openCouponForm','saveCoupon','toggleCoupon']) {
+    assert.equal((js.match(new RegExp('function ' + name + '\\s*\\(', 'g')) || []).length, 1);
+  }
+  assert.doesNotMatch(js, /subscriptionCouponAdminForm|bookCouponAdminForm|renderSubscriptionCoupons|saveSubscriptionCoupon|function createCoupon/);
 });
 
 test('coupon workspace styles are not duplicated', () => {

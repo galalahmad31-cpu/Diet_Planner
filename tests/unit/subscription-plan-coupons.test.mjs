@@ -39,14 +39,17 @@ test('checkout previews the coupon and submits only a server-verified code', () 
   assert.match(checkout, /couponRequest/);
 });
 
-test('admin coupon workspace separates subscription and book coupons', () => {
-  for (const id of ['subscriptionCouponAdminForm','subscriptionCouponsList','subscriptionCouponUsesList','bookCouponAdminForm','bookCouponsList']) {
+test('admin uses one coupon form, one mixed list and one mixed usage history', () => {
+  for (const id of ['couponAdminForm','couponAdminKind','couponsAdminList','couponsAdminUsesList']) {
     assert.equal((adminHtml.match(new RegExp('id="' + id + '"','g')) || []).length, 1);
   }
-  assert.match(adminJs, /from\("subscription_coupons"\)/);
-  assert.match(adminJs, /from\("subscription_coupon_uses"\)/);
-  assert.match(adminJs, /renderSubscriptionCoupons\(\)/);
-  assert.match(adminJs, /saveSubscriptionCoupon\(event\)/);
+  assert.doesNotMatch(adminHtml, /subscriptionCouponAdminForm|bookCouponAdminForm|subscriptionCouponsList|bookCouponsList/);
+  assert.match(adminJs, /renderCoupons\(\)/);
+  assert.match(adminJs, /renderCouponUses\(\)/);
+  assert.match(adminJs, /admin_save_subscription_coupon/);
+  assert.match(adminJs, /admin_create_book_coupon/);
+  assert.match(adminJs, /admin_update_book_coupon/);
+  assert.doesNotMatch(adminJs, /function renderSubscriptionCoupons|function saveSubscriptionCoupon|function createCoupon/);
 });
 
 test('admin subscription requests display the actual discounted amount and coupon snapshot', () => {
