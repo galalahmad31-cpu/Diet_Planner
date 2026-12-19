@@ -12,7 +12,7 @@ create or replace function public.admin_publish_communication(
   p_announcement_expires_at timestamptz default null
 ) returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 declare
