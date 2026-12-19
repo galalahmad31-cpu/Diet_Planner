@@ -58,7 +58,7 @@ test('announcement notification delivery is audience-scoped and idempotent', () 
   assert.match(announcementMigration, /on conflict \(recipient_id,source_key\) do update/i);
   assert.match(announcementMigration, /p\.role is distinct from 'admin'/);
   assert.match(announcementMigration, /v_announcement\.audience='both'/);
-  assert.match(announcementMigration, /p_account_type/ === '' ? /never/ : /p\.account_type='professional'/);
+  assert.match(announcementMigration, /p\.account_type='professional'/);
   assert.match(announcementMigration, /p\.account_type='patient'/);
   assert.match(announcementMigration, /revoke all on function public\.admin_publish_announcement/);
   assert.match(announcementMigration, /grant execute on function public\.admin_publish_announcement/);
