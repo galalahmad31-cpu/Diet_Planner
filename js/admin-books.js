@@ -2,7 +2,7 @@
  "use strict";
  const access=window.DietPlannerAccess,sb=access?.supabaseClient;
  const $=id=>document.getElementById(id);
- const state={books:[],links:new Map(),orders:[],coupons:[],couponUses:[],profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false,editingCouponId:null,couponUseCount:0};
+ const state={books:[],links:new Map(),orders:[],coupons:[],couponUses:[],subscriptionCoupons:[],subscriptionCouponUses:[],editingSubscriptionCouponId:null,subscriptionCouponUseCount:0,profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false,editingCouponId:null,couponUseCount:0};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
  const date=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
