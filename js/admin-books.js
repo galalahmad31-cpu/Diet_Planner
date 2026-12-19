@@ -181,6 +181,7 @@
   if(!Number.isFinite(value)||value<=0||(type==="percent"&&value>100))return toast("قيمة الخصم غير صحيحة.");
   if(start&&end&&new Date(end)<=new Date(start))return toast("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");
   const max=limitRaw===""?null:Number(limitRaw);if(max!==null&&(!Number.isInteger(max)||max<1))return toast("الحد الأقصى يجب أن يكون عددًا صحيحًا موجبًا.");
+  if(state.editingSubscriptionCouponId&&max!==null&&max<state.subscriptionCouponUseCount)return toast("الحد الأقصى أقل من عدد مرات الاستخدام المسجلة.");
   const payload={code,title,discount_type:type,discount_value:value,starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max,updated_at:new Date().toISOString()};
   const button=$("subscriptionCouponAdminSave");button.disabled=true;
   try{
