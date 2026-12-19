@@ -31,7 +31,7 @@ test('books data loads only when the main library or an unloaded view is opened'
   assert.match(js, /if\(!state\.loaded&&!state\.busy\)void loadAll\(\)/);
   assert.match(js, /data-books-view/);
   assert.doesNotMatch(js, /await loadAll\(true\);\s*\$\("booksNewBtn"\)/);
-  assert.match(js, /data-tab="books"\)\?\.addEventListener\("click",\(\)=>switchBooksView\("payment"\)\)/);
+  assert.match(js, /querySelector\(\x27\[data-tab="books"\]\x27\)\?\.addEventListener\("click",\(\)=>switchBooksView\("payment"\)\)/);
 });
 
 test('subtab styles are scoped to books administration', () => {
