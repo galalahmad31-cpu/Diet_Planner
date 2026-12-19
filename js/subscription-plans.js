@@ -3,7 +3,7 @@
 
   const sb = window.DietPlannerAccess?.supabaseClient;
   const $ = (id) => document.getElementById(id);
-  const state = { user: null, plans: [], subscriptions: [], selectedPlanId: null, selectedPaymentMethodId: null, currentSubscription: null, confirm: null, toastTimer: null, modalReturnFocus: null };
+  const state = { user: null, plans: [], subscriptions: [], selectedPlanId: null, selectedPaymentMethodId: null, currentSubscription: null, couponPreview: null, couponRequest: 0, confirm: null, toastTimer: null, modalReturnFocus: null };
 
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[c]));
 
@@ -127,6 +127,8 @@
   function setTrialMode(isTrial) {
     const proof = $('paymentProof')?.closest('.form-group');
     const note = $('paymentNote')?.closest('.form-group');
+    const coupon = $('subscriptionCouponGroup');
+    if (coupon) coupon.style.display = isTrial ? 'none' : '';
     const method = $('paymentMethodGroup');
     if (method) method.style.display = isTrial ? 'none' : '';
     if (proof) proof.style.display = isTrial ? 'none' : '';
@@ -150,7 +152,15 @@
     if ($('submitSubscriptionBtn')) { $('submitSubscriptionBtn').style.display = 'inline-block'; $('submitSubscriptionBtn').disabled = false; }
     if ($('pendingActions')) $('pendingActions').style.display = 'none';
     if ($('paymentProof')) $('paymentProof').value = '';
+    if ($('subscriptionCouponCode')) $('subscriptionCouponCode').value = '';
+    if ($('subscriptionCouponResult')) { $('subscriptionCouponResult').textContent = ''; $('subscriptionCouponResult').hidden = true; }
+    state.couponPreview = null;
+    state.couponRequest += 1;
     if ($('paymentNote')) $('paymentNote').value = '';
+    if ($('subscriptionCouponCode')) $('subscriptionCouponCode').value = '';
+    if ($('subscriptionCouponResult')) { $('subscriptionCouponResult').textContent = ''; $('subscriptionCouponResult').hidden = true; }
+    state.couponPreview = null;
+    state.couponRequest += 1;
     if ($('paymentMethodSelect')) $('paymentMethodSelect').innerHTML = '';
     if ($('paymentMethodDetails')) $('paymentMethodDetails').textContent = '';
     state.selectedPaymentMethodId = null;
@@ -196,6 +206,48 @@
     select.onchange = updateSelectedPaymentMethod;
     group.style.display = plan?.is_free_trial ? 'none' : '';
     updateSelectedPaymentMethod();
+  }
+
+  async function applySubscriptionCoupon() {
+    const planId = state.selectedPlanId;
+    const code = String($('subscriptionCouponCode')?.value || '').trim().toUpperCase();
+    const button = $('applySubscriptionCouponBtn');
+    const result = $('subscriptionCouponResult');
+    if (!planId || !code) {
+      state.couponPreview = null;
+      if (result) { result.textContent = 'أدخل كود الخصم أولًا.'; result.hidden = false; }
+      return;
+    }
+    if (!/^[A-Z0-9_-]{3,40}$/.test(code)) {
+      state.couponPreview = null;
+      if (result) { result.textContent = 'صيغة الكود غير صحيحة.'; result.hidden = false; }
+      return;
+    }
+    const requestId = ++state.couponRequest;
+    if (button) { button.disabled = true; button.textContent = 'جاري التحقق...'; }
+    if (result) { result.textContent = 'جارٍ التحقق من الكوبون...'; result.hidden = false; }
+    try {
+      const { data, error } = await sb.rpc('preview_subscription_coupon', { p_plan_id: planId, p_code: code });
+      if (error) throw error;
+      if (requestId !== state.couponRequest || state.selectedPlanId !== planId) return;
+      if (!data?.coupon_id || data.code !== code) throw new Error('تعذر التحقق من الكوبون.');
+      state.couponPreview = data;
+      if (result) {
+        result.textContent = 'تم تطبيق ' + (data.title || data.code) + ' — السعر قبل الخصم: ' +
+          Number(data.original_amount).toLocaleString('ar-EG') + ' ج.م، الخصم: ' +
+          Number(data.discount_amount).toLocaleString('ar-EG') + ' ج.م، المستحق: ' +
+          Number(data.final_amount).toLocaleString('ar-EG') + ' ج.م.';
+        result.hidden = false;
+      }
+    } catch (error) {
+      if (requestId !== state.couponRequest) return;
+      state.couponPreview = null;
+      if (result) { result.textContent = error?.message === 'coupon_usage_limit_reached'
+        ? 'تم الوصول إلى الحد الأقصى لاستخدام هذا الكوبون.'
+        : 'الكوبون غير صالح أو منتهي أو غير متاح لهذه الخطة.'; result.hidden = false; }
+    } finally {
+      if (requestId === state.couponRequest && button) { button.disabled = false; button.textContent = 'تطبيق الكوبون'; }
+    }
   }
 
   function openSubscribe(planId) {
@@ -251,6 +303,8 @@
     const button = $('submitSubscriptionBtn');
     const file = $('paymentProof').files[0];
     const note = $('paymentNote').value.trim();
+    const couponCode = String($('subscriptionCouponCode')?.value || '').trim().toUpperCase();
+    if (!trial && couponCode && (!state.couponPreview || state.couponPreview.code !== couponCode)) return toast('تحقق من الكوبون أولًا قبل إرسال الطلب.');
     const selectedMethod = getPaymentMethods(plan).find(method => String(method.id) === String(state.selectedPaymentMethodId));
     const fullName = state.user.user_metadata?.full_name || state.user.user_metadata?.name || state.user.email || null;
 
@@ -285,7 +339,8 @@
           selectedMethod.instructions ? 'تعليمات: ' + selectedMethod.instructions : '',
           note ? 'ملاحظات المستخدم: ' + note : ''
         ].filter(Boolean).join('\n')),
-        p_payment_proof_path: filePath
+        p_payment_proof_path: filePath,
+        p_coupon_code: trial ? null : (state.couponPreview?.code || null)
       });
       if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'تعذر إتمام عملية الاشتراك.');
@@ -363,6 +418,7 @@
     if (action === 'subscribe') openSubscribe(id);
     else if (action === 'open-pending') openPending(id);
     else if (action === 'submit-subscription') submitSubscription();
+    else if (action === 'apply-subscription-coupon') applySubscriptionCoupon();
     else if (action === 'replace-proof') replacePendingProof();
     else if (action === 'cancel-pending') cancelPending();
     else if (action === 'close-modal') closeModal();
