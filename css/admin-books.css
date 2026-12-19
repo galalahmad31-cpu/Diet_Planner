@@ -21,13 +21,36 @@
 
 .book-coupon-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-surface-2)}.book-coupon-admin-form label{display:grid;gap:5px;min-width:0;color:var(--dp-text-2);font-size:10px;font-weight:800}.book-coupon-admin-form input,.book-coupon-admin-form select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface);color:var(--dp-text);font:inherit}.book-coupon-admin-form .book-coupon-admin-all{display:flex;align-items:center;gap:8px}.book-coupon-admin-form .book-coupon-admin-all input{width:16px;min-height:16px;accent-color:var(--dp-primary)}.book-coupon-admin-books{grid-column:1/-1}.book-coupon-admin-books select{min-height:110px}.book-coupon-admin-actions{grid-column:1/-1}.book-coupons-admin-list,.book-coupon-uses-admin-list{display:grid;gap:8px}.book-coupon-admin-item,.book-coupon-use-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2)}.book-coupon-admin-item strong,.book-coupon-use-item strong{display:block;color:var(--dp-text);font-size:11px}.book-coupon-admin-item small,.book-coupon-use-item small{display:block;margin-top:3px;color:var(--dp-text-2);font-size:9px;line-height:1.7}.book-coupon-admin-item button{flex:none;padding:7px 12px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface);color:var(--dp-text);font:800 10px var(--dp-font,Cairo,sans-serif);cursor:pointer}.book-coupon-use-state{flex:none;max-width:190px;color:var(--dp-primary);font-size:10px;font-weight:800;text-align:left}@media(max-width:520px){.book-coupon-admin-form{grid-template-columns:1fr}.book-coupon-admin-books,.book-coupon-admin-actions{grid-column:auto}.book-coupon-use-item{align-items:flex-start;flex-direction:column}.book-coupon-use-state{text-align:right}}
 
-/* Books administration: compact, single-level section navigation. */
-#tab-books .books-admin-subtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px;padding:5px;border:1px solid var(--dp-border);border-radius:13px;background:var(--dp-surface-2)}
-#tab-books .books-admin-subtab{min-width:0;min-height:42px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--dp-text-2);font:800 11px var(--dp-font,Cairo,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
-#tab-books .books-admin-subtab.is-active{background:var(--dp-surface);color:var(--dp-primary);box-shadow:0 1px 4px var(--dp-shadow)}
+/* Books administration: horizontal, touch-scrollable section strip. */
+#tab-books .books-admin-subtabs{
+ display:flex;flex-wrap:nowrap;align-items:center;gap:7px;
+ width:100%;margin:0 0 14px;padding:6px;
+ overflow-x:auto;overflow-y:hidden;direction:rtl;
+ border:1px solid var(--dp-border);border-radius:14px;
+ background:var(--dp-surface-2);-webkit-overflow-scrolling:touch;
+ overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+ scrollbar-width:none;
+}
+#tab-books .books-admin-subtabs::-webkit-scrollbar{display:none}
+#tab-books .books-admin-subtab{
+ display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
+ min-height:42px;max-width:none;padding:9px 16px;
+ white-space:nowrap;scroll-snap-align:start;
+ border:1px solid transparent;border-radius:11px;
+ background:transparent;color:var(--dp-text-2);
+ font:800 12px var(--dp-font,Cairo,sans-serif);cursor:pointer;
+ transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+#tab-books .books-admin-subtab.is-active{
+ background:var(--dp-primary);border-color:var(--dp-primary);
+ color:#fff;box-shadow:0 2px 7px rgba(8,127,107,.18)
+}
 #tab-books .books-admin-subtab:focus-visible{outline:3px solid var(--dp-focus-ring);outline-offset:2px}
 #tab-books .books-admin-subpanel[hidden]{display:none!important}
 #tab-books .books-admin-layout{display:block}
 #tab-books .books-admin-subpanel>.books-admin-panel{margin:0}
-@media(max-width:760px){#tab-books .books-admin-subtabs{grid-template-columns:repeat(2,minmax(0,1fr))}#tab-books .books-admin-subtab:last-child{grid-column:1/-1}}
+@media(max-width:520px){
+ #tab-books .books-admin-subtabs{gap:6px;padding:5px}
+ #tab-books .books-admin-subtab{min-height:40px;padding:8px 13px;font-size:11px}
+}
 @media(prefers-reduced-motion:reduce){#tab-books .books-admin-subtab{transition:none}}

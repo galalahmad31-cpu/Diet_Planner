@@ -34,6 +34,14 @@ test('books data loads only when the main library or an unloaded view is opened'
   assert.match(js, /querySelector\(\x27\[data-tab="books"\]\x27\)\?\.addEventListener\("click",\(\)=>switchBooksView\("payment"\)\)/);
 });
 
+test('subtabs render as a horizontal touch-scrollable strip', () => {
+  assert.match(css, /display:flex;flex-wrap:nowrap/);
+  assert.match(css, /overflow-x:auto/);
+  assert.match(css, /scroll-snap-type:x mandatory/);
+  assert.match(css, /-webkit-overflow-scrolling:touch/);
+  assert.doesNotMatch(css, /grid-template-columns:repeat\(5/);
+});
+
 test('subtab styles are scoped to books administration', () => {
   assert.match(css, /#tab-books \.books-admin-subtabs/);
   assert.match(css, /#tab-books \.books-admin-subpanel\[hidden\]/);
