@@ -160,16 +160,20 @@
   setLoading("booksOrdersState","جاري تحميل الطلبات...");
   setLoading("couponsAdminState","جاري تحميل الكوبونات...");
   setLoading("couponsAdminUsesState","جاري تحميل سجل الاستخدام...");
-  const read=async query=>{const result=await query;if(result.error)throw result.error;return result.data??[]};
+  const withTimeout=(promise,label)=>new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error("انتهت مهلة تحميل "+label+" بعد 12 ثانية.")),12000);
+   Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
+  });
+  const read=async(query,label)=>{const result=await withTimeout(query,label);if(result.error)throw result.error;return result.data??[]};
   const tasks=await Promise.allSettled([
-   read(sb.from("books").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false})),
-   read(sb.from("book_delivery_links").select("book_id,delivery_url")),
-   read(sb.from("book_orders").select("id,user_id,book_id,amount,original_amount,discount_amount,coupon_id,coupon_code_snapshot,coupon_use_id,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false})),
-   (async()=>{const result=await sb.from("book_store_settings").select("*").eq("id",true).maybeSingle();if(result.error)throw result.error;return result.data||{}})(),
-   read(sb.from("book_coupons").select("*").order("created_at",{ascending:false})),
-   read(sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200)),
-   read(sb.from("subscription_coupons").select("*").order("created_at",{ascending:false})),
-   read(sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200))
+   read(sb.from("books").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false}),"الكتب"),
+   read(sb.from("book_delivery_links").select("book_id,delivery_url"),"روابط تسليم الكتب"),
+   read(sb.from("book_orders").select("id,user_id,book_id,amount,original_amount,discount_amount,coupon_id,coupon_code_snapshot,coupon_use_id,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false}),"طلبات الكتب"),
+   withTimeout((async()=>{const result=await sb.from("book_store_settings").select("*").eq("id",true).maybeSingle();if(result.error)throw result.error;return result.data||{}})(),"إعدادات الكتب"),
+   read(sb.from("book_coupons").select("*").order("created_at",{ascending:false}),"كوبونات الكتب"),
+   read(sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الكتب"),
+   read(sb.from("subscription_coupons").select("*").order("created_at",{ascending:false}),"كوبونات الاشتراكات"),
+   read(sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الاشتراكات")
   ]);
   const value=(index,fallback=[])=>tasks[index].status==="fulfilled"?tasks[index].value:fallback;
   const failure=index=>tasks[index].status==="rejected"?tasks[index].reason:null;
