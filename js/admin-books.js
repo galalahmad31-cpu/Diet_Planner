@@ -202,6 +202,76 @@
   if(result.error){toast(result.error.message||"تعذر تحديث كوبون الاشتراك.");return}
   state.loaded=false;await loadAll(true);
  }
+ function renderSubscriptionCoupons(){
+  const list=$("subscriptionCouponsList");
+  if(!state.subscriptionCoupons.length){list.hidden=true;setState("subscriptionCouponsState","لا توجد كوبونات اشتراك حتى الآن.");return}
+  setState("subscriptionCouponsState","",true);list.hidden=false;
+  list.innerHTML=state.subscriptionCoupons.map(c=>'<article class="book-coupon-admin-item"><div><strong>'+esc(c.code)+'</strong><small>'+esc(c.title||"كوبون اشتراك")+' · '+esc(c.discount_type==="percent"?c.discount_value+"%":c.discount_type==="fixed"?c.discount_value+" ج.م خصم":"سعر نهائي "+c.discount_value+" ج.م")+' · '+(c.max_uses==null?"بلا حد استخدام":"الحد: "+c.max_uses)+'</small><small>'+(c.is_active?"نشط":"موقوف")+'</small></div><div class="book-coupon-admin-item-actions"><button type="button" data-subscription-coupon-edit="'+esc(c.id)+'">تعديل</button><button type="button" data-subscription-coupon-toggle="'+esc(c.id)+'" data-active="'+String(c.is_active)+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button></div></article>').join("");
+ }
+ function renderSubscriptionCouponUses(){
+  const list=$("subscriptionCouponUsesList");
+  if(!state.subscriptionCouponUses.length){list.hidden=true;setState("subscriptionCouponUsesState","لم يُستخدم أي كوبون اشتراك حتى الآن.");return}
+  setState("subscriptionCouponUsesState","",true);list.hidden=false;
+  list.innerHTML=state.subscriptionCouponUses.map(u=>{const p=state.profiles.get(u.user_id)||{};return '<article class="book-coupon-use-item"><div><strong>'+esc(u.code_snapshot)+'</strong><small>'+esc(p.full_name||p.email||u.user_id)+' · '+esc(date(u.created_at))+'</small><small>الأصل: '+esc(money(u.original_amount))+' · الخصم: '+esc(money(u.discount_amount))+' · النهائي: '+esc(money(u.final_amount))+'</small></div></article>'}).join("");
+ }
+ function resetSubscriptionCouponForm(){
+  state.editingSubscriptionCouponId=null;state.subscriptionCouponUseCount=0;
+  $("subscriptionCouponAdminForm").reset();
+  ["Code","Type","Value"].forEach(key=>{$("subscriptionCouponAdmin"+key).disabled=false});
+  $("subscriptionCouponAdminSave").textContent="إنشاء كوبون الاشتراك";
+  $("subscriptionCouponAdminCancel").hidden=true;$("subscriptionCouponAdminNotice").hidden=true;
+ }
+ async function openSubscriptionCouponForm(coupon){
+  const button=$("subscriptionCouponAdminSave");button.disabled=true;
+  try{
+   const result=await sb.from("subscription_coupon_uses").select("id",{count:"exact",head:true}).eq("coupon_id",coupon.id);
+   if(result.error)throw result.error;
+   state.editingSubscriptionCouponId=coupon.id;state.subscriptionCouponUseCount=result.count||0;
+   $("subscriptionCouponAdminCode").value=coupon.code;$("subscriptionCouponAdminTitle").value=coupon.title||"";
+   $("subscriptionCouponAdminType").value=coupon.discount_type;$("subscriptionCouponAdminValue").value=coupon.discount_value;
+   $("subscriptionCouponAdminStart").value=toDateTimeLocal(coupon.starts_at);$("subscriptionCouponAdminEnd").value=toDateTimeLocal(coupon.expires_at);
+   $("subscriptionCouponAdminLimit").value=coupon.max_uses??"";
+   const used=state.subscriptionCouponUseCount>0;
+   ["Code","Type","Value"].forEach(key=>{$("subscriptionCouponAdmin"+key).disabled=used});
+   $("subscriptionCouponAdminSave").textContent="حفظ التعديلات";
+   $("subscriptionCouponAdminCancel").hidden=false;$("subscriptionCouponAdminNotice").hidden=false;
+   $("subscriptionCouponAdminNotice").textContent=used
+    ?"استخدم هذا الكوبون "+state.subscriptionCouponUseCount+" مرة. لا يمكن تغيير الكود أو نوع/قيمة الخصم لحماية الطلبات السابقة؛ يمكن تعديل الوصف والصلاحية والحد الأقصى."
+    :"لم يُستخدم الكوبون بعد؛ يمكنك تعديل جميع بياناته.";
+   $("subscriptionCouponAdminForm").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){console.error(error);toast(error.message||"تعذر فتح كوبون الاشتراك للتعديل.");state.editingSubscriptionCouponId=null}
+  finally{button.disabled=false}
+ }
+ async function saveSubscriptionCoupon(event){
+  event.preventDefault();if(state.busy)return;
+  const code=$("subscriptionCouponAdminCode").value.trim().toUpperCase(),title=$("subscriptionCouponAdminTitle").value.trim();
+  const type=$("subscriptionCouponAdminType").value,value=Number($("subscriptionCouponAdminValue").value);
+  const start=$("subscriptionCouponAdminStart").value,end=$("subscriptionCouponAdminEnd").value,limitRaw=$("subscriptionCouponAdminLimit").value;
+  if(!/^[A-Z0-9_-]{3,40}$/.test(code))return toast("الكود يجب أن يتكون من 3 إلى 40 حرفًا أو رقمًا.");
+  if(!Number.isFinite(value)||value<=0||(type==="percent"&&value>100))return toast("قيمة الخصم غير صحيحة.");
+  if(start&&end&&new Date(end)<=new Date(start))return toast("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");
+  const max=limitRaw===""?null:Number(limitRaw);if(max!==null&&(!Number.isInteger(max)||max<1))return toast("الحد الأقصى يجب أن يكون عددًا صحيحًا موجبًا.");
+  const payload={code,title,discount_type:type,discount_value:value,starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max,updated_at:new Date().toISOString()};
+  const button=$("subscriptionCouponAdminSave");button.disabled=true;
+  try{
+   if(state.editingSubscriptionCouponId){
+    const result=await sb.from("subscription_coupons").update(payload).eq("id",state.editingSubscriptionCouponId);
+    if(result.error)throw result.error;
+    resetSubscriptionCouponForm();toast("تم تحديث كوبون الاشتراك.");
+   }else{
+    const result=await sb.from("subscription_coupons").insert(payload);
+    if(result.error)throw result.error;
+    $("subscriptionCouponAdminForm").reset();toast("تم إنشاء كوبون الاشتراك.");
+   }
+   state.loaded=false;await loadAll(true);
+  }catch(error){console.error(error);toast(error.message||"تعذر حفظ كوبون الاشتراك.");}
+  finally{button.disabled=false}
+ }
+ async function toggleSubscriptionCoupon(id,active){
+  const result=await sb.from("subscription_coupons").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);
+  if(result.error){toast(result.error.message||"تعذر تحديث كوبون الاشتراك.");return}
+  state.loaded=false;await loadAll(true);
+ }
  async function createCoupon(event){
   event.preventDefault();if(state.busy)return;
   const code=$("bookCouponAdminCode").value.trim().toUpperCase(),title=$("bookCouponAdminTitle").value.trim(),type=$("bookCouponAdminType").value,value=Number($("bookCouponAdminValue").value),all=$("bookCouponAdminAllBooks").checked,selected=[...$("bookCouponAdminBooks").selectedOptions].map(o=>o.value),limitRaw=$("bookCouponAdminLimit").value,start=$("bookCouponAdminStart").value,end=$("bookCouponAdminEnd").value;
@@ -284,24 +354,26 @@
   state.busy=true;$("booksAdminState").hidden=false;$("booksAdminState").textContent="جاري تحميل الكتب...";
   $("booksOrdersState").hidden=false;$("booksOrdersState").textContent="جاري تحميل الطلبات...";
   try{
-   const [books,links,orders,settings,coupons,couponUses]=await Promise.all([
+   const [books,links,orders,settings,coupons,couponUses,subscriptionCoupons,subscriptionCouponUses]=await Promise.all([
     sb.from("books").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
     sb.from("book_delivery_links").select("book_id,delivery_url"),
     sb.from("book_orders").select("id,user_id,book_id,amount,original_amount,discount_amount,coupon_id,coupon_code_snapshot,coupon_use_id,payment_proof_path,status,created_at,books(title)").order("created_at",{ascending:false}),
     sb.from("book_store_settings").select("*").eq("id",true).maybeSingle(),
     sb.from("book_coupons").select("*").order("created_at",{ascending:false}),
-    sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200)
+    sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200),
+    sb.from("subscription_coupons").select("*").order("created_at",{ascending:false}),
+    sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200)
    ]);
-   for(const result of [books,links,orders,settings,coupons,couponUses])if(result.error)throw result.error;
-   state.books=books.data||[];state.links=new Map((links.data||[]).map(item=>[item.book_id,item.delivery_url]));state.orders=orders.data||[];state.settings=settings.data||{};state.coupons=coupons.data||[];state.couponUses=couponUses.data||[];
+   for(const result of [books,links,orders,settings,coupons,couponUses,subscriptionCoupons,subscriptionCouponUses])if(result.error)throw result.error;
+   state.books=books.data||[];state.links=new Map((links.data||[]).map(item=>[item.book_id,item.delivery_url]));state.orders=orders.data||[];state.settings=settings.data||{};state.coupons=coupons.data||[];state.couponUses=couponUses.data||[];state.subscriptionCoupons=subscriptionCoupons.data||[];state.subscriptionCouponUses=subscriptionCouponUses.data||[];
    $("bookCouponAdminBooks").innerHTML=state.books.filter(b=>!b.is_free).map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join("");$("bookCouponAdminBooks").disabled=$("bookCouponAdminAllBooks").checked;
-   const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id)])];
+   const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id),...state.subscriptionCouponUses.map(use=>use.user_id)])];
    state.profiles.clear();
    if(ids.length){const profiles=await sb.from("profiles").select("id,full_name,email").in("id",ids);if(profiles.error)throw profiles.error;(profiles.data||[]).forEach(profile=>state.profiles.set(profile.id,profile))}
    $("booksPaymentMethod").value=state.settings.payment_method||"";
    $("booksPaymentDetails").value=state.settings.payment_details||"";
    $("booksPaymentInstructions").value=state.settings.payment_instructions||"";
-   renderBooks();renderOrders();renderCoupons();renderCouponUses();state.loaded=true;
+   renderBooks();renderOrders();renderCoupons();renderCouponUses();renderSubscriptionCoupons();renderSubscriptionCouponUses();state.loaded=true;
   }catch(error){console.error("Books admin load failed:",error);setState("booksAdminState","تعذر تحميل بيانات الكتب: "+(error.message||"خطأ غير معروف"));setState("booksOrdersState","تعذر تحميل طلبات الشراء.");}
   finally{state.busy=false}
  }
@@ -430,6 +502,8 @@
   if(!status.authenticated||!status.isAdmin)return;
   $("booksNewBtn").addEventListener("click",()=>openForm());
   $("bookCouponAdminForm").addEventListener("submit",createCoupon);$("bookCouponAdminCancel").addEventListener("click",resetCouponForm);
+  $("subscriptionCouponAdminForm").addEventListener("submit",saveSubscriptionCoupon);$("subscriptionCouponAdminCancel").addEventListener("click",resetSubscriptionCouponForm);
+  $("subscriptionCouponsList").addEventListener("click",e=>{const edit=e.target.closest("[data-subscription-coupon-edit]"),toggle=e.target.closest("[data-subscription-coupon-toggle]");if(edit){const coupon=state.subscriptionCoupons.find(item=>item.id===edit.dataset.subscriptionCouponEdit);if(coupon)openSubscriptionCouponForm(coupon)}else if(toggle)toggleSubscriptionCoupon(toggle.dataset.subscriptionCouponToggle,toggle.dataset.active==="true")});
   $("subscriptionCouponAdminForm").addEventListener("submit",saveSubscriptionCoupon);$("subscriptionCouponAdminCancel").addEventListener("click",resetSubscriptionCouponForm);
   $("subscriptionCouponsList").addEventListener("click",e=>{const edit=e.target.closest("[data-subscription-coupon-edit]"),toggle=e.target.closest("[data-subscription-coupon-toggle]");if(edit){const coupon=state.subscriptionCoupons.find(item=>item.id===edit.dataset.subscriptionCouponEdit);if(coupon)openSubscriptionCouponForm(coupon)}else if(toggle)toggleSubscriptionCoupon(toggle.dataset.subscriptionCouponToggle,toggle.dataset.active==="true")});
   $("bookCouponAdminAllBooks").addEventListener("change",e=>{$("bookCouponAdminBooks").disabled=e.target.checked||state.couponUseCount>0});
