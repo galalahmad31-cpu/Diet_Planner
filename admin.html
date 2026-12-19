@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/admin-jobs.css?v=20261121-jobs-v1">
 <link rel="stylesheet" href="css/admin-books.css?v=20261206-library-coupons-v1">
 <link rel="stylesheet" href="css/admin-contact.css?v=20261124-contact-v1">
-<link rel="stylesheet" href="css/admin-communication.css?v=20261219-compact-workspace-v1">
+<link rel="stylesheet" href="css/admin-communication.css?v=20261219-unified-publisher-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261124-plan-editor-dark-v1">
@@ -56,19 +56,23 @@
   </header>
   <div class="communication-workspace-grid">
    <section class="card communication-admin-panel communication-compose-panel" aria-labelledby="communicationComposeTitle">
-    <div class="communication-admin-heading"><div><h2 id="communicationComposeTitle">إرسال إشعار أو عرض كتاب</h2><p>يصل الإشعار إلى مركز الإشعارات داخل التطبيق.</p></div></div>
+    <div class="communication-admin-heading"><div><h2 id="communicationComposeTitle">نشر موحّد</h2><p>انشر إشعارًا أو إعلانًا أو الاثنين معًا من نموذج واحد.</p></div></div>
     <form id="communicationCampaignForm" class="communication-compose-form">
      <div class="communication-form-grid">
-      <label class="communication-field communication-field-kind">نوع التواصل<select id="communicationKind"><option value="message">إشعار</option><option value="offer">عرض كتاب بكوبون موجود</option></select></label>
-      <label class="communication-field communication-field-title">عنوان الإشعار<input id="communicationTitle" maxlength="160" minlength="3" required placeholder="اكتب عنوان الإشعار"></label>
-      <label class="communication-field communication-field-body">نص الرسالة<textarea id="communicationBody" maxlength="500" rows="3" required placeholder="اكتب محتوى الرسالة"></textarea></label>
-      <label class="communication-field communication-field-audience">الجمهور<select id="communicationAudience"><option value="all">كل المستخدمين</option><option value="active_subscribers">المشتركون النشطون</option><option value="professionals">المختصون</option><option value="patients">المرضى</option><option value="selected_users">أشخاص محددون</option></select></label>
-      <label id="communicationCouponField" class="communication-field communication-field-coupon" hidden>الكوبون الحالي<select id="communicationCoupon"><option value="">اختر كوبونًا نشطًا</option></select></label>
+      <label class="communication-field communication-field-kind">طريقة النشر<select id="communicationPublishMode"><option value="notification">إشعار داخل التطبيق</option><option value="announcement">إعلان بالصفحة الرئيسية</option><option value="both">إعلان + إشعار معًا</option></select></label>
+      <label class="communication-field communication-field-title">العنوان<input id="communicationTitle" maxlength="160" minlength="3" required placeholder="اكتب عنوان الرسالة"></label>
+      <label class="communication-field communication-field-body">نص المحتوى<textarea id="communicationBody" maxlength="5000" rows="4" required placeholder="اكتب محتوى الإعلان أو الإشعار"></textarea></label>
+      <label class="communication-field communication-field-audience" id="communicationAudienceField">جمهور الإشعار<select id="communicationAudience"><option value="all">كل المستخدمين</option><option value="active_subscribers">المشتركون النشطون</option><option value="professionals">المختصون</option><option value="patients">المرضى</option><option value="selected_users">أشخاص محددون</option></select></label>
+      <label class="communication-field" id="communicationAnnouncementAudienceField" hidden>مكان ظهور الإعلان<select id="communicationAnnouncementAudience"><option value="both">مساحة المريض والمختص</option><option value="patient">مساحة المريض فقط</option><option value="professional">مساحة المختص فقط</option></select></label>
+      <label class="communication-field" id="communicationAnnouncementTypeField" hidden>نوع الإعلان<select id="communicationAnnouncementType"><option value="update">تحديث جديد</option><option value="announcement">إعلان مهم</option><option value="tip">نصيحة واستخدام</option><option value="alert">تنبيه</option></select></label>
+      <label class="communication-field" id="communicationPriorityField" hidden>أولوية الإعلان (0–100)<input id="communicationPriority" type="number" min="0" max="100" step="1" value="0"></label>
+      <label class="communication-field" id="communicationExpiryField" hidden>تاريخ انتهاء الإعلان (اختياري)<input id="communicationExpiry" type="date"></label>
+      <label id="communicationCouponField" class="communication-field communication-field-coupon" hidden>كوبون الكتاب<select id="communicationCoupon"><option value="">بدون كوبون</option></select></label>
      </div>
-     <div id="communicationRecipientsField" class="communication-recipients-field" hidden><label for="communicationRecipientSearch">ابحث عن المستخدمين بالاسم أو البريد أو الهاتف</label><input id="communicationRecipientSearch" type="search" autocomplete="off" placeholder="اكتب اسمًا أو بريدًا أو رقم هاتف..."><div id="communicationRecipientResults" class="communication-recipient-results" role="listbox" aria-label="نتائج البحث عن المستخدمين"></div><div id="communicationSelectedRecipients" class="communication-selected-recipients" aria-live="polite"></div><small>يمكن اختيار أكثر من شخص. لن تظهر حسابات الإدارة ضمن النتائج.</small></div>
+     <div id="communicationRecipientsField" class="communication-recipients-field" hidden><label for="communicationRecipientSearch">ابحث عن المستخدمين بالاسم أو البريد أو الهاتف</label><input id="communicationRecipientSearch" type="search" autocomplete="off" placeholder="اكتب اسمًا أو بريدًا أو رقم هاتف..."><div id="communicationRecipientResults" class="communication-recipient-results" role="listbox" aria-label="نتائج البحث عن المستخدمين"></div><div id="communicationSelectedRecipients" class="communication-selected-recipients" aria-live="polite"></div><small>يمكن اختيار حتى 500 مستخدم. حسابات الإدارة مستبعدة.</small></div>
      <div class="communication-compose-footer">
-      <p class="communication-admin-note">المشترك النشط: اشتراك مدفوع يبدأ اليوم أو قبله وينتهي اليوم أو بعده. لن تصل الرسالة إلى حسابات الإدارة.</p>
-      <div class="communication-admin-actions"><button class="btn btn-primary" id="communicationSend" type="submit"><i class="fa-solid fa-paper-plane"></i> إرسال الإشعار</button></div>
+      <p class="communication-admin-note">عند اختيار «إعلان + إشعار» يُنفذ النشران داخل معاملة واحدة؛ إما ينجح الاثنان أو لا يُحفظ أي منهما. لا تصل الرسائل إلى حسابات الإدارة.</p>
+      <div class="communication-admin-actions"><button class="btn btn-primary" id="communicationSend" type="submit"><i class="fa-solid fa-paper-plane"></i> نشر الآن</button></div>
       <div id="communicationState" role="status" aria-live="polite"></div>
      </div>
     </form>
@@ -237,6 +241,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=admin-communication-unified-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261206-library-coupons-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261219-multi-recipients-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=admin-communication-unified-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261206-library-coupons-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261219-unified-publisher-v1"></script>
   
 </body></html>
