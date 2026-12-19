@@ -6,7 +6,7 @@ const [html, js, recipientsMigration, adminJs, atomicMigration] = await Promise.
  readFile(new URL('../../js/admin-communication.js',import.meta.url),'utf8'),
  readFile(new URL('../../supabase/migrations/20261219210000_add_selected_communication_recipients.sql',import.meta.url),'utf8'),
  readFile(new URL('../../js/admin.js',import.meta.url),'utf8'),
- readFile(new URL('../../supabase/migrations/20261219240000_unified_communication_publisher.sql',import.meta.url),'utf8')
+ readFile(new URL('../../supabase/migrations/20261219235900_unified_communication_publisher.sql',import.meta.url),'utf8')
 ]);
 test('single composer exposes notification, announcement and combined publishing modes',()=>{
  assert.match(html,/id="communicationPublishMode"/);
