@@ -52,16 +52,27 @@
   }
   function scheduleRecipientSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(searchRecipients,250);}
   async function loadCoupons(){
-    const select=$("communicationCoupon"),{data,error}=await db.from("book_coupons").select("id,code,title,discount_type,discount_value,starts_at,expires_at").eq("is_active",true).order("created_at",{ascending:false});
-    if(error)throw error;const now=Date.now(),valid=(data||[]).filter(c=>(!c.starts_at||new Date(c.starts_at).getTime()<=now)&&(!c.expires_at||new Date(c.expires_at).getTime()>now));
-    select.innerHTML='<option value="">بدون كوبون</option>'+valid.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.code)+" — "+esc(c.title||"كوبون")+"</option>").join("");
+    const select=$("communicationCoupon");
+    const [books,subscriptions]=await Promise.all([
+      db.from("book_coupons").select("id,code,title,discount_type,discount_value,starts_at,expires_at,max_uses").eq("is_active",true).order("created_at",{ascending:false}),
+      db.from("subscription_coupons").select("id,code,title,discount_type,discount_value,starts_at,expires_at,max_uses").eq("is_active",true).order("created_at",{ascending:false})
+    ]);
+    if(books.error)throw new Error("تعذر تحميل كوبونات الكتب: "+books.error.message);
+    if(subscriptions.error)throw new Error("تعذر تحميل كوبونات الاشتراكات: "+subscriptions.error.message);
+    const now=Date.now(),isValid=c=>(!c.starts_at||new Date(c.starts_at).getTime()<=now)&&(!c.expires_at||new Date(c.expires_at).getTime()>now);
+    const bookCoupons=(books.data||[]).filter(isValid),subscriptionCoupons=(subscriptions.data||[]).filter(isValid);
+    const option=c=>'<option value="'+c.kind+':'+esc(c.id)+'">'+esc(c.code)+' — '+esc(c.title||"كوبون")+' ('+(c.discount_type==="percent"?Number(c.discount_value).toLocaleString("ar-EG")+"%":c.discount_type==="final_price"?"سعر نهائي "+Number(c.discount_value).toLocaleString("ar-EG")+" ج":"خصم "+Number(c.discount_value).toLocaleString("ar-EG")+" ج")+')</option>';
+    select.innerHTML='<option value="">بدون كوبون</option>'+
+      (bookCoupons.length?'<optgroup label="كوبونات الكتب">'+bookCoupons.map(c=>option({...c,kind:"book"})).join("")+'</optgroup>':'')+
+      (subscriptionCoupons.length?'<optgroup label="كوبونات الاشتراكات">'+subscriptionCoupons.map(c=>option({...c,kind:"subscription"})).join("")+'</optgroup>':'');
+    if(!bookCoupons.length&&!subscriptionCoupons.length)select.innerHTML='<option value="">لا توجد كوبونات نشطة وصالحة حاليًا</option>';
   }
   async function loadHistory(){
     const state=$("communicationHistoryState"),host=$("communicationHistory");state.textContent="جاري تحميل السجل...";host.replaceChildren();
-    const {data,error}=await db.from("admin_communication_campaigns").select("id,title,body,audience,event_type,coupon_id,recipient_count,sent_at").order("sent_at",{ascending:false}).limit(50);
+    const {data,error}=await db.from("admin_communication_campaigns").select("id,title,body,audience,event_type,coupon_type,coupon_code_snapshot,recipient_count,sent_at").order("sent_at",{ascending:false}).limit(50);
     if(error)throw error;if(!data?.length){state.textContent="لا توجد إشعارات مرسلة حتى الآن.";return;}
     state.textContent="";const labels={all:"كل المستخدمين",active_subscribers:"المشتركون النشطون",professionals:"المختصون",patients:"المرضى",selected_users:"أشخاص محددون"};
-    host.innerHTML=data.map(item=>'<article class="communication-history-item"><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p><small>'+esc(labels[item.audience]||item.audience)+' · '+Number(item.recipient_count).toLocaleString("ar-EG")+' مستلم · '+esc(new Date(item.sent_at).toLocaleString("ar-EG"))+(item.event_type==="admin_book_offer"?" · عرض كوبون":" · إشعار")+'</small></article>').join("");
+    host.innerHTML=data.map(item=>'<article class="communication-history-item"><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p><small>'+esc(labels[item.audience]||item.audience)+' · '+Number(item.recipient_count).toLocaleString("ar-EG")+' مستلم · '+esc(new Date(item.sent_at).toLocaleString("ar-EG"))+(item.coupon_type==="book"?" · كوبون كتب: "+esc(item.coupon_code_snapshot||"") : item.coupon_type==="subscription"?" · كوبون اشتراك: "+esc(item.coupon_code_snapshot||""):" · إشعار")+'</small></article>').join("");
   }
   async function load(){
     try{await loadCoupons();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");}
@@ -72,7 +83,11 @@
     const form=$("communicationCampaignForm");if(!form.reportValidity())return;
     const mode=$("communicationPublishMode").value,title=$("communicationTitle").value.trim(),body=$("communicationBody").value.trim();
     const hasNotice=mode!=="announcement",hasAnnouncement=mode!=="notification",audience=$("communicationAudience").value;
-    const couponId=hasNotice?($("communicationCoupon").value||null):null;
+    const couponSelection=hasNotice?($("communicationCoupon").value||""):"";
+    const couponParts=couponSelection?couponSelection.split(":"):[];
+    const couponType=couponParts.length===2&&["book","subscription"].includes(couponParts[0])?couponParts[0]:null;
+    const couponId=couponType?couponParts[1]:null;
+    if(couponSelection&&!couponId){setState("اختيار الكوبون غير صالح. حدّث القائمة وحاول مرة أخرى.");return;}
     const recipientIds=hasNotice&&audience==="selected_users"?[...selectedRecipients.keys()]:null;
     const priority=Number($("communicationPriority").value),expiryValue=$("communicationExpiry").value;
     const expiresAt=expiryValue?new Date(expiryValue+"T23:59:59").toISOString():null;
@@ -87,7 +102,7 @@
       const audienceLabel=audience==="selected_users"?recipientIds.length+" مستخدم محدد":({all:"كل المستخدمين",active_subscribers:"المشتركون النشطون",professionals:"المختصون",patients:"المرضى"}[audience]);
       const confirmed=await window.DPConfirm.ask({title:"تأكيد "+modes[mode],message:mode==="both"?"سيُنشر الإعلان وتُرسل نسخة إشعار إلى "+audienceLabel+" ضمن معاملة واحدة.":mode==="announcement"?"سيظهر الإعلان في الصفحة الرئيسية للجمهور المحدد.":"سيُرسل الإشعار إلى "+audienceLabel+".",confirmText:"تأكيد النشر"});
       if(confirmed!==true)return;
-      const {data,error}=await db.rpc("admin_publish_communication",{p_mode:mode,p_title:title,p_body:body,p_notification_audience:hasNotice?audience:null,p_recipient_ids:recipientIds,p_coupon_id:couponId,p_announcement_audience:hasAnnouncement?$("communicationAnnouncementAudience").value:null,p_announcement_type:hasAnnouncement?$("communicationAnnouncementType").value:null,p_announcement_priority:hasAnnouncement?priority:null,p_announcement_expires_at:hasAnnouncement?expiresAt:null});
+      const {data,error}=await db.rpc("admin_publish_communication",{p_mode:mode,p_title:title,p_body:body,p_notification_audience:hasNotice?audience:null,p_recipient_ids:recipientIds,p_coupon_id:couponId,p_coupon_type:couponType,p_announcement_audience:hasAnnouncement?$("communicationAnnouncementAudience").value:null,p_announcement_type:hasAnnouncement?$("communicationAnnouncementType").value:null,p_announcement_priority:hasAnnouncement?priority:null,p_announcement_expires_at:hasAnnouncement?expiresAt:null});
       if(error)throw error;if(!data?.success)throw new Error("لم يؤكد النظام اكتمال عملية النشر.");
       const pieces=[];if(data.announcement_id)pieces.push("نُشر الإعلان");if(data.recipient_count!==undefined&&hasNotice)pieces.push("أُرسل الإشعار إلى "+Number(data.recipient_count).toLocaleString("ar-EG")+" حساب");
       setState(pieces.join("، ")+" بنجاح.");form.reset();selectedRecipients.clear();$("communicationPublishMode").value="notification";$("communicationAudience").value="all";$("communicationRecipientSearch").value="";syncMode();syncAudience();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");
