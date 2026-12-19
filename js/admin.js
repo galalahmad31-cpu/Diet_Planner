@@ -640,11 +640,12 @@ function switchCommunicationView(view){
 }
 function switchTab(tab){
   state.activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  ['requests','plans','doctors','professional-review','communication','jobs','books','privacy','contact'].forEach(x=>{$('tab-'+x).style.display=x===tab?'block':'none'});
+  ['requests','plans','doctors','professional-review','communication','jobs','books','coupons','privacy','contact'].forEach(x=>{$('tab-'+x).style.display=x===tab?'block':'none'});
   if(tab==='requests')loadRequestsPage();
   if(tab==='doctors')loadDoctorsPage();
   if(tab==='professional-review')loadProfessionalReviewPage(0);
   if(tab==='communication')window.DPAdminCommunication?.load?.();
+  if(tab==='coupons')window.DPAdminBooks?.load?.();
   if(tab==='privacy')loadPrivacyPolicy();
   if(tab==='contact')window.DietPlannerAdminContact?.load?.();
 }
