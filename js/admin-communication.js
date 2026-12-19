@@ -91,7 +91,7 @@
       if(error)throw error;if(!data?.success)throw new Error("لم يؤكد النظام اكتمال عملية النشر.");
       const pieces=[];if(data.announcement_id)pieces.push("نُشر الإعلان");if(data.recipient_count!==undefined&&hasNotice)pieces.push("أُرسل الإشعار إلى "+Number(data.recipient_count).toLocaleString("ar-EG")+" حساب");
       setState(pieces.join("، ")+" بنجاح.");form.reset();selectedRecipients.clear();$("communicationPublishMode").value="notification";$("communicationAudience").value="all";$("communicationRecipientSearch").value="";syncMode();syncAudience();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");
-      await Promise.all([loadHistory(),window.DPAdmin?.refreshAnnouncements?.()]);
+      await Promise.all([loadHistory(),new Promise(resolve=>{const refresh=$("refreshAnnouncementsBtn");if(refresh){refresh.click();window.setTimeout(resolve,0);}else resolve();})]);
     }catch(error){console.error("Unified communication publishing failed:",error);setState(error?.message||"تعذر إتمام النشر.");}
     finally{busy=false;button.disabled=false;syncMode();}
   }
