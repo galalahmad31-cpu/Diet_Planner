@@ -2,7 +2,7 @@
  "use strict";
  const access=window.DietPlannerAccess,sb=access?.supabaseClient;
  const $=id=>document.getElementById(id);
- const state={books:[],links:new Map(),orders:[],coupons:[],couponUses:[],profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false};
+ const state={books:[],links:new Map(),orders:[],coupons:[],couponUses:[],profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false,editingCouponId:null,couponUseCount:0};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
  const date=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
@@ -124,7 +124,7 @@
  function renderCoupons(){
   const list=$("bookCouponsList");if(!state.coupons.length){list.hidden=true;setState("bookCouponsState","لا توجد كوبونات حتى الآن.");return}
   setState("bookCouponsState","",true);list.hidden=false;
-  list.innerHTML=state.coupons.map(c=>'<article class="book-coupon-admin-item"><div><strong>'+esc(c.code)+'</strong><small>'+esc(c.title||"كوبون خصم")+' · '+esc(c.discount_type==="percent"?c.discount_value+"%":c.discount_type==="fixed"?c.discount_value+" ج.م خصم":"سعر نهائي "+c.discount_value+" ج.م")+' · '+(c.max_uses==null?"بلا حد استخدام":"الحد: "+c.max_uses)+'</small><small>'+(c.applies_to_all?"كل الكتب":"كتب محددة")+' · '+(c.is_active?"نشط":"موقوف")+'</small></div><button type="button" data-coupon-toggle="'+esc(c.id)+'" data-active="'+String(c.is_active)+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button></article>').join("");
+  list.innerHTML=state.coupons.map(c=>'<article class="book-coupon-admin-item"><div><strong>'+esc(c.code)+'</strong><small>'+esc(c.title||"كوبون خصم")+' · '+esc(c.discount_type==="percent"?c.discount_value+"%":c.discount_type==="fixed"?c.discount_value+" ج.م خصم":"سعر نهائي "+c.discount_value+" ج.م")+' · '+(c.max_uses==null?"بلا حد استخدام":"الحد: "+c.max_uses)+'</small><small>'+(c.applies_to_all?"كل الكتب":"كتب محددة")+' · '+(c.is_active?"نشط":"موقوف")+'</small></div><div class="book-coupon-admin-item-actions"><button type="button" data-coupon-edit="'+esc(c.id)+'">تعديل</button><button type="button" data-coupon-toggle="'+esc(c.id)+'" data-active="'+String(c.is_active)+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button></div></article>').join("");
  }
  function renderCouponUses(){
   const list=$("bookCouponUsesList");if(!state.couponUses.length){list.hidden=true;setState("bookCouponUsesState","لم يُستخدم أي كوبون حتى الآن.");return}
@@ -141,10 +141,60 @@
   if(start&&end&&new Date(end)<=new Date(start)){toast("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");return}
   const max=limitRaw===""?null:Number(limitRaw);if(max!==null&&(!Number.isInteger(max)||max<1)){toast("الحد الأقصى يجب أن يكون عددًا صحيحًا موجبًا.");return}
   const button=$("bookCouponAdminSave");button.disabled=true;
-  try{const {data,error}=await sb.from("book_coupons").insert({code,title,discount_type:type,discount_value:value,starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max,applies_to_all:all,is_active:true}).select("id").single();if(error)throw error;
-   if(!all){const m=await sb.from("book_coupon_books").insert(selected.map(book_id=>({coupon_id:data.id,book_id})));if(m.error){await sb.from("book_coupons").delete().eq("id",data.id);throw m.error}}
-   $("bookCouponAdminForm").reset();toast("تم إنشاء الكوبون.");state.loaded=false;await loadAll(true);
-  }catch(error){console.error(error);toast(error.message||"تعذر إنشاء الكوبون.")}finally{button.disabled=false}
+  try{
+   if(state.editingCouponId){
+    const {data,error}=await sb.rpc("admin_update_book_coupon",{p_coupon_id:state.editingCouponId,p_coupon:{code,title,discount_type:type,discount_value:value,starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max,applies_to_all:all},p_book_ids:selected});
+    if(error)throw error;
+    resetCouponForm();toast(Number(data)>0?"تم تحديث بيانات الكوبون مع الحفاظ على سجل الاستخدام.":"تم تحديث الكوبون.");
+   }else{
+    const {data,error}=await sb.from("book_coupons").insert({code,title,discount_type:type,discount_value:value,starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max,applies_to_all:all,is_active:true}).select("id").single();if(error)throw error;
+    if(!all){const m=await sb.from("book_coupon_books").insert(selected.map(book_id=>({coupon_id:data.id,book_id})));if(m.error){await sb.from("book_coupons").delete().eq("id",data.id);throw m.error}}
+    $("bookCouponAdminForm").reset();toast("تم إنشاء الكوبون.");
+   }
+   state.loaded=false;await loadAll(true);
+  }catch(error){console.error(error);toast(error.message||"تعذر حفظ الكوبون.")}finally{button.disabled=false}
+ }
+ function toDateTimeLocal(value){
+  if(!value)return "";
+  const d=new Date(value);if(Number.isNaN(d.getTime()))return "";
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+ }
+ function resetCouponForm(){
+  state.editingCouponId=null;state.couponUseCount=0;
+  $("bookCouponAdminForm").reset();
+  $("bookCouponAdminCode").disabled=false;$("bookCouponAdminType").disabled=false;$("bookCouponAdminValue").disabled=false;
+  $("bookCouponAdminAllBooks").disabled=false;$("bookCouponAdminBooks").disabled=$("bookCouponAdminAllBooks").checked;
+  $("bookCouponAdminSave").textContent="إنشاء الكوبون";
+  $("bookCouponAdminCancel").hidden=true;$("bookCouponEditNotice").hidden=true;
+ }
+ async function openCouponForm(coupon){
+  const button=$("bookCouponAdminSave");button.disabled=true;
+  try{
+   const results=await Promise.all([
+    sb.from("book_coupon_uses").select("id",{count:"exact",head:true}).eq("coupon_id",coupon.id),
+    sb.from("book_coupon_books").select("book_id").eq("coupon_id",coupon.id)
+   ]);
+   const countResult=results[0],booksResult=results[1];
+   if(countResult.error)throw countResult.error;if(booksResult.error)throw booksResult.error;
+   state.editingCouponId=coupon.id;state.couponUseCount=countResult.count||0;
+   $("bookCouponAdminCode").value=coupon.code;$("bookCouponAdminTitle").value=coupon.title||"";
+   $("bookCouponAdminType").value=coupon.discount_type;$("bookCouponAdminValue").value=coupon.discount_value;
+   $("bookCouponAdminStart").value=toDateTimeLocal(coupon.starts_at);$("bookCouponAdminEnd").value=toDateTimeLocal(coupon.expires_at);
+   $("bookCouponAdminLimit").value=coupon.max_uses??"";
+   $("bookCouponAdminAllBooks").checked=coupon.applies_to_all;
+   const selectedIds=new Set((booksResult.data||[]).map(row=>row.book_id));
+   [...$("bookCouponAdminBooks").options].forEach(option=>option.selected=selectedIds.has(option.value));
+   const used=state.couponUseCount>0;
+   $("bookCouponAdminCode").disabled=used;$("bookCouponAdminType").disabled=used;$("bookCouponAdminValue").disabled=used;
+   $("bookCouponAdminAllBooks").disabled=used;$("bookCouponAdminBooks").disabled=used||coupon.applies_to_all;
+   $("bookCouponAdminSave").textContent="حفظ التعديلات";
+   $("bookCouponAdminCancel").hidden=false;$("bookCouponEditNotice").hidden=false;
+   $("bookCouponEditNotice").textContent=used
+    ?"تم استخدام هذا الكوبون "+state.couponUseCount+" مرة. لحماية الاستخدامات السابقة، لا يمكن تغيير الكود أو نوع/قيمة الخصم أو نطاق الكتب. يمكنك تعديل الوصف والصلاحية والحد الأقصى دون حذف سجل الاستخدام."
+    :"لم يُستخدم هذا الكوبون بعد؛ يمكنك تعديل جميع بياناته ونطاق الكتب.";
+   $("bookCouponAdminForm").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){console.error(error);toast(error.message||"تعذر فتح بيانات الكوبون للتعديل.");state.editingCouponId=null}
+  finally{button.disabled=false}
  }
  async function toggleCoupon(id,active){const {error}=await sb.from("book_coupons").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(error.message||"تعذر تحديث الكوبون.");return}state.loaded=false;await loadAll(true)}
  function switchBooksView(view){
@@ -309,9 +359,9 @@
   const status=await access.getAccessStatus();
   if(!status.authenticated||!status.isAdmin)return;
   $("booksNewBtn").addEventListener("click",()=>openForm());
-  $("bookCouponAdminForm").addEventListener("submit",createCoupon);
-  $("bookCouponAdminAllBooks").addEventListener("change",e=>{$("bookCouponAdminBooks").disabled=e.target.checked});
-  $("bookCouponsList").addEventListener("click",e=>{const b=e.target.closest("[data-coupon-toggle]");if(b)toggleCoupon(b.dataset.couponToggle,b.dataset.active==="true")});
+  $("bookCouponAdminForm").addEventListener("submit",createCoupon);$("bookCouponAdminCancel").addEventListener("click",resetCouponForm);
+  $("bookCouponAdminAllBooks").addEventListener("change",e=>{$("bookCouponAdminBooks").disabled=e.target.checked||state.couponUseCount>0});
+  $("bookCouponsList").addEventListener("click",e=>{const edit=e.target.closest("[data-coupon-edit]"),toggle=e.target.closest("[data-coupon-toggle]");if(edit){const coupon=state.coupons.find(item=>item.id===edit.dataset.couponEdit);if(coupon)openCouponForm(coupon)}else if(toggle)toggleCoupon(toggle.dataset.couponToggle,toggle.dataset.active==="true")});
   $("booksAdminClose").addEventListener("click",closeForm);$("booksAdminCancel").addEventListener("click",closeForm);
   $("booksAdminModal").addEventListener("click",event=>{if(event.target===$("booksAdminModal"))closeForm()});
   $("booksAdminForm").addEventListener("submit",saveBook);
