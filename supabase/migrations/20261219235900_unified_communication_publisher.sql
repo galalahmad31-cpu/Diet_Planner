@@ -22,7 +22,7 @@ begin
   if auth.uid() is null or not public.is_admin() then
     raise exception 'Only administrators can publish communication' using errcode='42501';
   end if;
-  if p_mode not in ('notification','announcement','both') then
+  if p_mode is null or p_mode not in ('notification','announcement','both') then
     raise exception 'طريقة النشر غير صالحة';
   end if;
   if p_mode in ('notification','both') then
@@ -36,7 +36,7 @@ begin
 
   if p_mode in ('announcement','both') then
     if p_announcement_audience is null then raise exception 'حدد مكان ظهور الإعلان'; end if;
-        select public.admin_publish_announcement(
+    select public.admin_publish_announcement(
       null,p_title,p_body,p_announcement_type,p_announcement_audience,
       true,coalesce(p_announcement_priority,0),p_announcement_expires_at,false
     ) into v_announcement;
