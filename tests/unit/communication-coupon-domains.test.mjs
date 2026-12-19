@@ -13,7 +13,7 @@ test('communication center loads both active coupon domains into one typed selec
   assert.match(communication, /from\("subscription_coupons"\)/);
   assert.match(communication, /kind:"book"/);
   assert.match(communication, /kind:"subscription"/);
-  assert.match(communication, /p_coupon_type:p_couponType/);
+  assert.match(communication, /p_coupon_type:couponType/);
 });
 
 test('campaign migration stores coupon domains with separate foreign keys', () => {
