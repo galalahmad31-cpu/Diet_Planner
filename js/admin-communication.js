@@ -4,7 +4,7 @@
   if (!db) return;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-  let loaded = false, busy = false, searchTimer = null, searchSequence = 0;
+  let busy = false, searchTimer = null, searchSequence = 0;
   const selectedRecipients = new Map();
   const modes = {notification:"إشعار",announcement:"إعلان",both:"إعلان وإشعار"};
   function setState(message){const node=$("communicationState");if(node)node.textContent=message||"";}
@@ -64,8 +64,8 @@
     host.innerHTML=data.map(item=>'<article class="communication-history-item"><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p><small>'+esc(labels[item.audience]||item.audience)+' · '+Number(item.recipient_count).toLocaleString("ar-EG")+' مستلم · '+esc(new Date(item.sent_at).toLocaleString("ar-EG"))+(item.event_type==="admin_book_offer"?" · عرض كوبون":" · إشعار")+'</small></article>').join("");
   }
   async function load(){
-    try{await Promise.all([loadCoupons(),loadHistory()]);loaded=true;renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");}
-    catch(error){console.error("Communication center load failed:",error);$("communicationHistoryState").textContent="تعذر تحميل البيانات: "+(error?.message||"خطأ غير معروف");}
+    try{await loadCoupons();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");}
+    catch(error){console.error("Communication center load failed:",error);setState("تعذر تحميل إعدادات النشر: "+(error?.message||"خطأ غير معروف"));}
   }
   async function publish(event){
     event.preventDefault();if(busy)return;
@@ -114,6 +114,6 @@
   $("communicationSelectedRecipients")?.addEventListener("click",event=>{const button=event.target.closest("[data-remove-recipient]");if(!button)return;selectedRecipients.delete(button.dataset.removeRecipient);renderSelectedRecipients();searchRecipients();});
   $("communicationCampaignForm")?.addEventListener("submit",publish);
   $("communicationRefresh")?.addEventListener("click",()=>loadHistory().catch(error=>{$("communicationHistoryState").textContent="تعذر تحديث السجل.";console.error(error);}));
-  window.DPAdminCommunication={load,openAnnouncementComposer};
+  window.DPAdminCommunication={load,loadHistory,openAnnouncementComposer};
   syncMode();syncAudience();
 })();

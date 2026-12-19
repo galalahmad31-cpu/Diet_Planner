@@ -54,8 +54,12 @@
    <div><h1>مركز التواصل</h1><p>إدارة الإشعارات والإعلانات من مساحة واحدة.</p></div>
    <span class="communication-workspace-mark"><i class="fa-solid fa-paper-plane"></i></span>
   </header>
-  <div class="communication-workspace-grid">
-   <section class="card communication-admin-panel communication-compose-panel" aria-labelledby="communicationComposeTitle">
+  <div class="communication-view-tabs" role="tablist" aria-label="أقسام مركز التواصل">
+   <button id="communicationViewComposeTab" class="communication-view-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="communicationViewCompose" data-communication-view="compose">طريقة النشر</button>
+   <button id="communicationViewManagementTab" class="communication-view-tab" type="button" role="tab" aria-selected="false" aria-controls="communicationViewManagement" data-communication-view="management">المنشورة</button>
+  </div>
+  <section id="communicationViewCompose" class="communication-view-panel" role="tabpanel" aria-labelledby="communicationViewComposeTab">
+<section class="card communication-admin-panel communication-compose-panel" aria-labelledby="communicationComposeTitle">
     <div class="communication-admin-heading"><div><h2 id="communicationComposeTitle">نشر موحّد</h2><p>انشر إشعارًا أو إعلانًا أو الاثنين معًا من نموذج واحد.</p></div></div>
     <form id="communicationCampaignForm" class="communication-compose-form">
      <div class="communication-form-grid">
@@ -77,7 +81,9 @@
      </div>
     </form>
    </section>
-   <section class="card announcement-admin-card communication-announcements-panel" aria-labelledby="unifiedAnnouncementsTitle">
+  </section>
+  <section id="communicationViewManagement" class="communication-view-panel" role="tabpanel" aria-labelledby="communicationViewManagementTab" hidden>
+<section class="card announcement-admin-card communication-announcements-panel" aria-labelledby="unifiedAnnouncementsTitle">
     <div class="communication-admin-heading"><div><h2 id="unifiedAnnouncementsTitle">الإعلانات المنشورة</h2><p>تظهر في الصفحة الرئيسية للمريض والمختص.</p></div></div>
     <div class="communication-announcement-toolbar">
      <div class="stats"><div class="stat">كل الإعلانات <b id="announcementCount">0</b></div><div class="stat">منشورة <b id="announcementActiveCount">0</b></div></div>
@@ -85,11 +91,11 @@
     </div>
     <div class="announcement-admin-content"><div id="announcementState" class="state">جاري تحميل الإعلانات...</div><div id="announcementList" class="announcement-admin-list" style="display:none"></div></div>
    </section>
-  </div>
-  <details class="card communication-history-panel">
+<details class="card communication-history-panel">
    <summary><span><i class="fa-solid fa-clock-rotate-left"></i> سجل التواصل</span><span class="communication-history-summary-note">آخر الرسائل المرسلة</span></summary>
    <div class="communication-history-content"><div class="communication-history-toolbar"><span id="communicationHistoryState">جاري تحميل السجل...</span><button class="btn btn-outline" id="communicationRefresh" type="button">تحديث السجل</button></div><div id="communicationHistory" class="communication-history"></div></div>
   </details>
+  </section>
  </div>
 </section>
 

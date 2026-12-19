@@ -624,13 +624,27 @@ async function moderateProfessionalProfile(button){
  await applyDecision();
 }
 
+function switchCommunicationView(view){
+ if(!['compose','management'].includes(view))return;
+ const compose=view==='compose';
+ $('communicationViewCompose').hidden=!compose;
+ $('communicationViewManagement').hidden=compose;
+ $('communicationViewComposeTab').classList.toggle('is-active',compose);
+ $('communicationViewManagementTab').classList.toggle('is-active',!compose);
+ $('communicationViewComposeTab').setAttribute('aria-selected',String(compose));
+ $('communicationViewManagementTab').setAttribute('aria-selected',String(!compose));
+ if(!compose){
+  window.DPAdminCommunication?.loadHistory?.().catch(error=>{const state=$('communicationHistoryState');if(state)state.textContent='تعذر تحميل سجل التواصل.';console.error('Communication history load failed:',error)});
+  loadAnnouncements();
+ }
+}
 function switchTab(tab){
   state.activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   ['requests','plans','doctors','professional-review','communication','jobs','books','privacy','contact'].forEach(x=>{$('tab-'+x).style.display=x===tab?'block':'none'});
   if(tab==='requests')loadRequestsPage();
   if(tab==='doctors')loadDoctorsPage();
   if(tab==='professional-review')loadProfessionalReviewPage(0);
-  if(tab==='communication'){window.DPAdminCommunication?.load?.();loadAnnouncements();}
+  if(tab==='communication')window.DPAdminCommunication?.load?.();
   if(tab==='privacy')loadPrivacyPolicy();
   if(tab==='contact')window.DietPlannerAdminContact?.load?.();
 }
@@ -646,7 +660,8 @@ $('newPlanBtn').onclick=()=>openPlan(null);
  if(location.hash==='#professional-review')switchTab('professional-review');
  $('doctorSearch').oninput=()=>{clearTimeout(doctorSearchTimer);doctorSearchTimer=setTimeout(()=>{state.doctorSearch=$('doctorSearch').value.trim();state.doctorPage=0;loadDoctorsPage(0)},300)};
 $('refreshPrivacyPolicyBtn').onclick=()=>loadPrivacyPolicy();$('savePrivacyPolicyBtn').onclick=savePrivacyPolicy;
-$('newAnnouncementBtn').onclick=()=>window.DPAdminCommunication?.openAnnouncementComposer();$('refreshAnnouncementsBtn').onclick=()=>loadAnnouncements();
+$('communicationViewComposeTab').onclick=()=>switchCommunicationView('compose');$('communicationViewManagementTab').onclick=()=>switchCommunicationView('management');
+$('newAnnouncementBtn').onclick=()=>{switchCommunicationView('compose');window.DPAdminCommunication?.openAnnouncementComposer();};$('refreshAnnouncementsBtn').onclick=()=>loadAnnouncements();
 $('announcementList').onclick=e=>{
  const edit=e.target.closest('[data-announcement-edit]'),toggle=e.target.closest('[data-announcement-toggle]'),del=e.target.closest('[data-announcement-delete]');
  if(edit){const item=state.announcements.find(a=>a.id===edit.dataset.announcementEdit);if(item)openAnnouncementForm(item)}
