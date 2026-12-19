@@ -223,7 +223,7 @@ async function loadNotifications() {
     ...calculated,
     messages: (events || []).filter(event => !String(event.event_type).startsWith('calculated_')).map(event => ({
       ...event,
-      icon: event.event_type === 'message_received' ? 'fa-comment-dots' : event.event_type === 'admin_book_offer' ? 'fa-tag' : event.event_type === 'admin_message' ? 'fa-bullhorn' : 'fa-bowl-food'
+      icon: event.event_type === 'message_received' ? 'fa-comment-dots' : (event.event_type === 'admin_book_offer' || event.event_type === 'admin_subscription_offer') ? 'fa-tag' : event.event_type === 'admin_message' ? 'fa-bullhorn' : 'fa-bowl-food'
     }))
   };
 
@@ -290,7 +290,7 @@ document.addEventListener('click', async (event) => {
     const actorId = openButton.dataset.actorId;
     const eventType = openButton.dataset.eventType;
     if (currentAccountType === "professional") {
-      if (eventType === "admin_book_offer") {
+      if (eventType === "admin_subscription_offer") {\n        location.href = "profile.html#profilePlansTitle";\n      } else if (eventType === "admin_book_offer") {
         location.href = "books.html";
       } else if (eventType === "admin_message") {
         location.href = "app.html";
@@ -304,7 +304,7 @@ document.addEventListener('click', async (event) => {
         location.href = "communications.html";
       }
     } else {
-      location.href = eventType === "admin_book_offer" ? "books.html" : "patient-portal.html";
+      location.href = eventType === "admin_book_offer" ? "books.html" : eventType === "admin_subscription_offer" ? "profile.html#profilePlansTitle" : "patient-portal.html";
     }
     return;
   }
