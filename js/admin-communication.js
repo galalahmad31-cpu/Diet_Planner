@@ -9,6 +9,9 @@
   })[char]);
   let loaded = false;
   let busy = false;
+  let searchTimer = null;
+  let searchSequence = 0;
+  const selectedRecipients = new Map();
 
   function setState(message) {
     const node = $("communicationState");
@@ -19,6 +22,82 @@
     const offer = $("communicationKind")?.value === "offer";
     $("communicationCouponField").hidden = !offer;
     $("communicationCoupon").required = offer;
+  }
+
+  function syncAudience() {
+    const selected = $("communicationAudience")?.value === "selected_users";
+    $("communicationRecipientsField").hidden = !selected;
+    if (!selected) $("communicationRecipientSearch").setCustomValidity("");
+    renderSelectedRecipients();
+  }
+
+  function renderSelectedRecipients() {
+    const host = $("communicationSelectedRecipients");
+    const items = [...selectedRecipients.values()];
+    host.innerHTML = items.length
+      ? '<div class="communication-selected-heading">تم اختيار ' + items.length.toLocaleString("ar-EG") + ' مستخدم</div>' +
+        items.map(user => '<span class="communication-recipient-chip">' +
+          esc(user.full_name || user.email || "مستخدم") +
+          '<button type="button" data-remove-recipient="' + esc(user.id) + '" aria-label="إزالة ' + esc(user.full_name || user.email || "المستخدم") + '">×</button></span>'
+        ).join("")
+      : '<span class="communication-empty-selection">لم يتم اختيار أي مستخدم بعد.</span>';
+  }
+
+  function renderRecipientResults(users, message) {
+    const host = $("communicationRecipientResults");
+    if (message) {
+      host.textContent = message;
+      return;
+    }
+    if (!users.length) {
+      host.textContent = "لا توجد نتائج مطابقة.";
+      return;
+    }
+    host.innerHTML = users.map(user => {
+      const chosen = selectedRecipients.has(user.id);
+      const kind = user.account_type === "patient" ? "مريض" :
+        user.account_type === "professional" ? "مختص" : "حساب";
+      return '<button type="button" class="communication-recipient-result' + (chosen ? ' selected' : '') +
+        '" data-add-recipient="' + esc(user.id) + '" aria-pressed="' + String(chosen) + '">' +
+        '<span class="communication-recipient-result-check">' + (chosen ? '✓' : '+') + '</span>' +
+        '<span class="communication-recipient-result-info"><strong>' + esc(user.full_name || "بدون اسم") +
+        '</strong><small>' + esc(user.email || user.phone || "لا توجد وسيلة اتصال") + '</small></span>' +
+        '<span class="communication-recipient-account">' + kind + '</span></button>';
+    }).join("");
+  }
+
+  async function searchRecipients() {
+    const term = $("communicationRecipientSearch").value.trim();
+    const sequence = ++searchSequence;
+    if (term.length < 2) {
+      renderRecipientResults([], "اكتب حرفين على الأقل لبدء البحث.");
+      return;
+    }
+    const safeTerm = term.replace(/[,%()]/g, " ").trim();
+    if (!safeTerm) {
+      renderRecipientResults([], "أدخل اسمًا أو بريدًا أو رقم هاتف صالحًا.");
+      return;
+    }
+    renderRecipientResults([], "جاري البحث...");
+    try {
+      const { data, error } = await db.from("profiles")
+        .select("id,full_name,email,phone,account_type,role")
+        .neq("role", "admin")
+        .or("full_name.ilike.%" + safeTerm + "%,email.ilike.%" + safeTerm + "%,phone.ilike.%" + safeTerm + "%")
+        .order("full_name", { ascending: true })
+        .limit(20);
+      if (error) throw error;
+      if (sequence !== searchSequence) return;
+      renderRecipientResults((data || []).filter(user => user.role !== "admin"));
+    } catch (error) {
+      console.error("Communication recipient search failed:", error);
+      if (sequence === searchSequence) renderRecipientResults([], "تعذر البحث عن المستخدمين. تحقق من الاتصال والصلاحيات.");
+    }
+  }
+
+  function scheduleRecipientSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(searchRecipients, 250);
   }
 
   async function loadCoupons() {
@@ -60,7 +139,7 @@
     state.textContent = "";
     const audienceLabels = {
       all:"كل المستخدمين", active_subscribers:"المشتركون النشطون",
-      professionals:"المختصون", patients:"المرضى"
+      professionals:"المختصون", patients:"المرضى", selected_users:"أشخاص محددون"
     };
     host.innerHTML = data.map(item =>
       '<article class="communication-history-item"><div><strong>' +
@@ -81,6 +160,7 @@
     try {
       await Promise.all([loadCoupons(), loadHistory()]);
       loaded = true;
+      renderRecipientResults([], "اكتب حرفين على الأقل لبدء البحث.");
     } catch (error) {
       console.error("Communication center load failed:", error);
       $("communicationHistoryState").textContent =
@@ -98,6 +178,11 @@
     const audience = $("communicationAudience").value;
     const isOffer = $("communicationKind").value === "offer";
     const couponId = isOffer ? $("communicationCoupon").value : null;
+    const recipientIds = audience === "selected_users" ? [...selectedRecipients.keys()] : null;
+    if (audience === "selected_users" && !recipientIds.length) {
+      setState("اختر مستخدمًا واحدًا على الأقل قبل الإرسال.");
+      return;
+    }
     if (isOffer && !couponId) {
       setState("اختر كوبونًا موجودًا قبل إرسال العرض.");
       return;
@@ -108,21 +193,29 @@
     button.textContent = "جارٍ إرسال الإشعارات...";
     setState("");
     try {
-      const confirmed = await window.DPConfirm?.ask?.({
+      if (!window.DPConfirm?.ask) throw new Error("نافذة تأكيد الإرسال غير متاحة؛ أعد تحميل الصفحة.");
+      const confirmed = await window.DPConfirm.ask({
         title: "تأكيد إرسال الإشعار",
-        message: "سيتم إرسال الرسالة إلى الجمهور المحدد ولا يمكن سحب الإشعارات بعد إرسالها.",
+        message: audience === "selected_users"
+          ? "سيتم إرسال الرسالة إلى " + recipientIds.length + " مستخدم محدد. لا يمكن سحب الإشعارات بعد إرسالها."
+          : "سيتم إرسال الرسالة إلى الجمهور المحدد ولا يمكن سحب الإشعارات بعد إرسالها.",
         confirmText: "إرسال الآن"
       });
-      if (confirmed === false) return;
+      if (confirmed !== true) return;
       const { data, error } = await db.rpc("admin_send_communication_campaign", {
-        p_title: title, p_body: body, p_audience: audience, p_coupon_id: couponId
+        p_title: title, p_body: body, p_audience: audience,
+        p_coupon_id: couponId, p_recipient_ids: recipientIds
       });
       if (error) throw error;
       if (!data?.success) throw new Error("لم يؤكد النظام إرسال الحملة.");
       setState("تم إرسال الإشعار إلى " +
         Number(data.recipient_count || 0).toLocaleString("ar-EG") + " حساب.");
       form.reset();
+      selectedRecipients.clear();
       syncKind();
+      syncAudience();
+      $("communicationRecipientSearch").value = "";
+      renderRecipientResults([], "اكتب حرفين على الأقل لبدء البحث.");
       await loadHistory();
     } catch (error) {
       console.error("Communication campaign send failed:", error);
@@ -135,6 +228,33 @@
   }
 
   $("communicationKind")?.addEventListener("change", syncKind);
+  $("communicationAudience")?.addEventListener("change", syncAudience);
+  $("communicationRecipientSearch")?.addEventListener("input", scheduleRecipientSearch);
+  $("communicationRecipientResults")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-add-recipient]");
+    if (!button) return;
+    const id = button.dataset.addRecipient;
+    const chosen = selectedRecipients.has(id);
+    const label = button.querySelector("strong")?.textContent || "";
+    const detail = button.querySelector("small")?.textContent || "";
+    const account = button.querySelector(".communication-recipient-account")?.textContent || "";
+    if (chosen) selectedRecipients.delete(id);
+    else {
+      if (selectedRecipients.size >= 500) { setState("يمكن اختيار 500 مستخدم كحد أقصى في الحملة الواحدة."); return; }
+      selectedRecipients.set(id, {
+      id, full_name: label, email: detail, account_type: account === "مريض" ? "patient" : account === "مختص" ? "professional" : null
+      });
+    }
+    searchRecipients();
+    renderSelectedRecipients();
+  });
+  $("communicationSelectedRecipients")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-remove-recipient]");
+    if (!button) return;
+    selectedRecipients.delete(button.dataset.removeRecipient);
+    renderSelectedRecipients();
+    searchRecipients();
+  });
   $("communicationCampaignForm")?.addEventListener("submit", send);
   $("communicationRefresh")?.addEventListener("click", () =>
     loadHistory().catch(error => {
@@ -144,4 +264,5 @@
   );
   window.DPAdminCommunication = { load };
   syncKind();
+  syncAudience();
 })();
