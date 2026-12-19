@@ -3,7 +3,7 @@
 const access=window.DietPlannerAccess, sb=access?.supabaseClient;
 const PAGE_SIZE=20;
 const state={plans:[],subs:[],profiles:[],patients:[],announcements:[],privacyPolicy:null,currentUserId:null,activeTab:'requests',requestSearch:'',requestStatus:'all',requestPage:0,requestTotal:0,requestAllTotal:0,doctorSearch:'',doctorPage:0,doctorTotal:0,doctorActiveTotal:0,professionalReviewFilter:'pending_review',professionalReviewSearch:'',professionalReviewPage:0,professionalReviewTotal:0,professionalReviewProfiles:[]};
-let requestSearchTimer=null,doctorSearchTimer=null,professionalReviewSearchTimer=null;
+let requestSearchTimer=null,doctorSearchTimer=null,professionalReviewSearchTimer=null,announcementSaving=false;
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
@@ -456,6 +456,8 @@ function openAnnouncementForm(item=null){
 }
 async function saveAnnouncement(event,id){
  event.preventDefault();
+ if(announcementSaving)return;
+ announcementSaving=true;
  const form=$('announcementForm');
  if(!form.reportValidity())return;
  const title=$('announcementTitle').value.trim(),content=$('announcementContent').value.trim();
@@ -491,7 +493,7 @@ async function saveAnnouncement(event,id){
   toast(sendNotification?'تم نشر الإعلان وإرسال الإشعار إلى '+Number(data.recipient_count||0).toLocaleString('ar-EG')+' حساب.':id?'تم تحديث الإعلان بنجاح.':'تم حفظ الإعلان بنجاح.');
   await loadAnnouncements();
  }catch(error){console.error('Announcement save failed:',error);toast(error?.message||'تعذر حفظ الإعلان.')}
- finally{if(button.isConnected){button.disabled=false;button.innerHTML=original}}
+ finally{announcementSaving=false;if(button.isConnected){button.disabled=false;button.innerHTML=original}}
 }
 async function persistAnnouncementState(item,isActive,sendNotification){
  const {data,error}=await sb.rpc('admin_publish_announcement',{
@@ -505,7 +507,9 @@ async function persistAnnouncementState(item,isActive,sendNotification){
  return data;
 }
 async function toggleAnnouncement(id){
+ if(announcementSaving)return;
  const item=state.announcements.find(a=>a.id===id);if(!item)return;
+ announcementSaving=true;
  const activating=!item.is_active;
  try{
   if(activating){
@@ -521,6 +525,7 @@ async function toggleAnnouncement(id){
   toast(activating?'تم نشر الإعلان وإرسال الإشعار إلى '+Number(result.recipient_count||0).toLocaleString('ar-EG')+' حساب.':'تم إيقاف نشر الإعلان.');
   await loadAnnouncements();
  }catch(error){console.error('Announcement status update failed:',error);toast(error?.message||'تعذر تحديث حالة الإعلان.')}
+ finally{announcementSaving=false}
 }
 function deleteAnnouncement(id){
  const item=state.announcements.find(a=>a.id===id);if(!item)return;
