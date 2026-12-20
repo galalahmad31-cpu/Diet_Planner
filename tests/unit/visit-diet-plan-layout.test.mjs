@@ -11,6 +11,11 @@ const [editor, styles, profile, html] = await Promise.all([
 
 test('diet plan renders one selected day with a compact, semantic day selector', () => {
   assert.match(editor, /className='day-active-content'/);
+  assert.match(editor, /class=\"day-meals-workspace\"/);
+  assert.match(editor, /class=\"day-meal-navigation\"/);
+  assert.match(editor, /class=\"day-meal-editor-panel\"/);
+  assert.match(editor, /function selectMeal\(dayId,mealId\)/);
+  assert.match(editor, /selectMeal, closeDayDetails/);
   assert.match(editor, /data-day-select/);
   assert.doesNotMatch(editor, /قائمة الأيام/);
   assert.match(editor, /aria-label="اختر اليوم"/);
@@ -42,9 +47,11 @@ test('day edit, save, duplicate, delete and food workflows remain connected', ()
 test('diet plan styles have a single compact layout definition without appended override layers', () => {
   assert.equal((styles.match(/Diet-plan editor — single source of layout rules/g)||[]).length, 1);
   assert.ok((styles.match(/#daysContainer \.day-toolbar-row\{/g)||[]).length >= 1);
-  assert.equal((styles.match(/#daysContainer \.day-meal-heading\{/g)||[]).length, 1);
+  assert.equal((styles.match(/#daysContainer \.day-meal-nav-item\{/g)||[]).length, 1);
   assert.match(styles, /\.dpn-ring\{display:none\}/);
   assert.match(styles, /#daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(styles, /#daysContainer \.day-meals-workspace\{display:grid;grid-template-columns:minmax\(220px,28%\) minmax\(0,1fr\)/);
+  assert.match(styles, /@media\(max-width:850px\)[\s\S]*?\.day-meals-workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(styles, /#daysContainer \.day-select-wrap\{display:grid;grid-template-columns:auto minmax\(0,1fr\)/);
   assert.match(styles, /#daysContainer \.day-select-wrap select\{display:block;width:100%;min-width:0/);
   assert.match(styles, /#daysContainer \.visit-diet-actions\{display:flex;flex:0 0 auto/);
