@@ -75,3 +75,22 @@
 #tab-communication #communicationViewManagement .communication-announcements-panel{order:0}
 #tab-communication #communicationViewManagement .communication-history-panel{order:1}
 @media(max-width:560px){#tab-communication .communication-view-tab{min-height:40px;font-size:12px}}
+
+/* Sent campaign lifecycle controls and the single-purpose edit dialog. */
+#tab-communication .communication-history-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border,#e1e9e8)}
+#tab-communication .communication-history-action{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:6px 10px;border:1px solid var(--border,#dce6e3);border-radius:8px;background:var(--surface,#fff);color:var(--text,#263238);font:700 11px Cairo,sans-serif;cursor:pointer}
+#tab-communication .communication-history-edit{color:var(--primary,#087f6b)}
+#tab-communication .communication-history-delete{color:var(--danger,#c64b4b)}
+#tab-communication .communication-history-action:disabled{opacity:.55;cursor:wait}
+#tab-communication .communication-edit-dialog{width:min(560px,calc(100vw - 28px));max-width:560px;max-height:min(88vh,760px);padding:0;border:1px solid var(--border,#dce6e3);border-radius:16px;background:var(--surface,#fff);color:var(--text,#263238);box-shadow:0 20px 60px rgba(0,0,0,.22)}
+#tab-communication .communication-edit-dialog::backdrop{background:rgba(13,35,31,.55);backdrop-filter:blur(2px)}
+#tab-communication .communication-edit-form{display:grid;gap:10px;padding:18px}
+#tab-communication .communication-edit-heading h3{margin:0;font-size:17px}
+#tab-communication .communication-edit-heading p{margin:4px 0 8px;color:var(--text-muted,#718683);font-size:11px;line-height:1.7}
+#tab-communication .communication-edit-form>label{font-size:12px;font-weight:800}
+#tab-communication .communication-edit-form input,#tab-communication .communication-edit-form textarea{width:100%;min-width:0;border:1px solid var(--border,#dce6e3);border-radius:9px;padding:10px;background:var(--surface,#fff);color:var(--text,#263238);font:600 13px Cairo,sans-serif}
+#tab-communication .communication-edit-form textarea{resize:vertical;line-height:1.8}
+#tab-communication .communication-edit-note{padding:9px;border-radius:8px;background:var(--surface-soft,#f1f5f4);color:var(--text-muted,#60736f);font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+#tab-communication .communication-edit-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:4px}
+#tab-communication #communicationEditState{font-size:11px;color:var(--text-muted,#60736f);line-height:1.7}
+@media(max-width:560px){#tab-communication .communication-edit-form{padding:14px}#tab-communication .communication-history-actions{justify-content:stretch}#tab-communication .communication-history-action{flex:1;justify-content:center}}
