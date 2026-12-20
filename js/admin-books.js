@@ -259,7 +259,7 @@
    read(sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الكتب"),
    read(sb.from("subscription_coupons").select("*").order("created_at",{ascending:false}),"كوبونات الاشتراكات"),
    read(sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الاشتراكات"),
-   read(sb.from("subscription_plans").select("id,name,price,is_active,is_free_trial").order("price",{ascending:true}),"باقات الاشتراك")
+   read(sb.from("subscription_plans").select("id,name,price,is_active,is_free_trial").eq("is_active",true).eq("is_free_trial",false).gt("price",0).order("price",{ascending:true}),"باقات الاشتراك")
   ]);
   const value=(index,fallback=[])=>tasks[index].status==="fulfilled"?tasks[index].value:fallback;
   const failure=index=>tasks[index].status==="rejected"?tasks[index].reason:null;
@@ -294,7 +294,7 @@
     if(useErrors.length)setState("couponsAdminUsesState","تم تحميل جزء من سجل الاستخدام فقط. تعذر تحميل أحد النوعين: "+(failure(useErrors[0]).message||"خطأ غير معروف"));
    }
    $("couponAdminBooks").innerHTML=state.books.filter(book=>!book.is_free).map(book=>'<option value="'+esc(book.id)+'">'+esc(book.title)+'</option>').join("");
-   $("couponAdminPlans").innerHTML=state.plans.filter(plan=>!plan.is_free_trial&&Number(plan.price)>0).map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+(plan.is_active?"":" · غير نشطة")+" · "+esc(money(plan.price))+'</option>').join("");
+   $("couponAdminPlans").innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+" · "+esc(money(plan.price))+'</option>').join("");
    syncCouponTargetFields();
    const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id),...state.subscriptionCouponUses.map(use=>use.user_id)])];
    state.profiles.clear();
