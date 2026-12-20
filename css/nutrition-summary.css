@@ -17,3 +17,38 @@
 #dailySummary .dpn-total-card>strong{white-space:normal;}
 #dailySummary .dpn-micros{display:flex;width:100%;min-width:0;}
 @media(max-width:640px){#dailySummary .dpn-total-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+
+/* Patient day summary: visible progress rings and balanced desktop/tablet composition. */
+.visit-main-shell #daysContainer .dpn-summary{display:grid;gap:12px;width:100%;min-width:0;box-sizing:border-box;padding:clamp(12px,1.4vw,20px);border:1px solid var(--dp-border);border-radius:14px;background:var(--dp-surface)}
+.visit-main-shell #daysContainer .dpn-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.visit-main-shell #daysContainer .dpn-heading>div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.visit-main-shell #daysContainer .dpn-heading strong{color:var(--dp-text);font-size:14px;font-weight:900}
+.visit-main-shell #daysContainer .dpn-heading span{color:var(--dp-muted);font-size:10px}
+.visit-main-shell #daysContainer .dpn-ring-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);width:100%;min-width:0}
+.visit-main-shell #daysContainer .dpn-ring-card{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0;padding:clamp(10px,1.2vw,16px) 8px;border:1px solid var(--dp-border);border-radius:13px;background:var(--dp-surface-2)}
+.visit-main-shell #daysContainer .dpn-ring-label{color:var(--dp-text-2);font-size:clamp(10px,.95vw,12px);font-weight:900}
+.visit-main-shell #daysContainer .dpn-ring{display:grid;place-items:center;width:clamp(72px,7.2vw,104px);aspect-ratio:1;padding:7px;border-radius:50%;background:conic-gradient(var(--dpn-color,var(--dp-primary)) var(--dpn-progress,0%),var(--dp-surface-3) 0)}
+.visit-main-shell #daysContainer .dpn-ring>div{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border:1px solid var(--dp-border);border-radius:50%;background:var(--dp-surface);overflow:hidden}
+.visit-main-shell #daysContainer .dpn-ring>div b{color:var(--dp-text);font-size:clamp(13px,1.4vw,19px);font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.visit-main-shell #daysContainer .dpn-ring>div small{color:var(--dp-muted);font-size:9px;font-weight:800}
+.visit-main-shell #daysContainer .dpn-ring-meta{display:grid;justify-items:center;gap:3px;text-align:center}
+.visit-main-shell #daysContainer .dpn-ring-meta strong{color:var(--dpn-color,var(--dp-primary));font-size:15px;font-weight:900}
+.visit-main-shell #daysContainer .dpn-ring-meta small{color:var(--dp-muted);font-size:9px}
+.visit-main-shell #daysContainer .dpn-ring-meta small b{color:var(--dp-text);font-size:11px}
+.visit-main-shell #daysContainer .dpn-micros{display:flex;align-items:center;flex-wrap:wrap;gap:7px;width:100%;padding-top:10px;border-top:1px solid var(--dp-border)}
+.visit-main-shell #daysContainer .dpn-micros span{display:inline-flex;align-items:baseline;gap:5px;padding:6px 9px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface-2);color:var(--dp-text-2);font-size:10px}
+.visit-main-shell #daysContainer .dpn-micros strong{color:var(--dp-text);font-weight:900}
+@media(max-width:640px){
+ .visit-main-shell #daysContainer .dpn-summary{gap:9px;padding:9px}
+ .visit-main-shell #daysContainer .dpn-ring-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .visit-main-shell #daysContainer .dpn-ring-card{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;justify-items:start;align-items:center;gap:4px 8px;padding:8px}
+ .visit-main-shell #daysContainer .dpn-ring-label{grid-column:1;grid-row:1;font-size:9px}
+ .visit-main-shell #daysContainer .dpn-ring{grid-column:2;grid-row:1 / span 2;width:58px;padding:5px}
+ .visit-main-shell #daysContainer .dpn-ring-meta{grid-column:1;grid-row:2;justify-items:start;text-align:start}
+ .visit-main-shell #daysContainer .dpn-ring-meta strong{font-size:13px}
+ .visit-main-shell #daysContainer .dpn-ring-meta small{font-size:8px}
+ .visit-main-shell #daysContainer .dpn-micros{gap:5px}
+ .visit-main-shell #daysContainer .dpn-micros span{padding:4px 6px;font-size:8px}
+}
+@media print{.visit-main-shell #daysContainer .dpn-ring-card{break-inside:avoid}}
