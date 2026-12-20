@@ -10,12 +10,15 @@ test("compact food rows keep every field on one horizontal row at phone widths",
  assert.match(builder,/renderTable\(rows,\{editable,caption,compact:true\}\)/);
  assert.match(builder,/class="dpb-empty-row"/);
  const phoneBlock=styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1]||"";
- assert.ok(phoneBlock.includes(".dpb-table--compact tr{display:grid;grid-template-columns:4fr 2fr 2fr 3fr 1fr"));
- assert.match(phoneBlock,/\.dpb-table--compact td\{[^}]*grid-row:1/);
+ assert.ok(phoneBlock.includes(".dpb-table--compact tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"));
+ assert.match(phoneBlock,/\.dpb-table--compact td\{[^}]*grid-row/);
  for (const field of ["food","grams","household","notes","actions"]) {
-  assert.match(phoneBlock,new RegExp("td\\.dpb-"+field+"\\{[^}]*grid-column:"),field+" must have a single horizontal column");
+  assert.match(phoneBlock,new RegExp("td\\.dpb-"+field+"\\{[^}]*grid-column:"),field+" must have an explicit responsive position");
  }
- assert.doesNotMatch(phoneBlock,/grid-template-rows:auto auto/);
- assert.doesNotMatch(styles.slice(0,styles.indexOf("/* Phone compact rows:")),/dpb-table--compact/);
- assert.match(pageStyles,/\.dpb-table--compact\{width:100%;min-width:760px;table-layout:fixed\}/);
+ assert.match(phoneBlock,/td\.dpb-household::before\{content:"المقياس المنزلي"/);
+ assert.match(phoneBlock,/td\.dpb-household\{grid-column:2;grid-row:2;/);
+ assert.match(phoneBlock,/td\.dpb-food\{grid-column:1\/-1;grid-row:1;/);
+ assert.match(phoneBlock,/td\.dpb-notes\{grid-column:1\/-1;grid-row:3;/);
+ assert.doesNotMatch(styles.slice(0,styles.indexOf("/* Responsive food rows:")),/dpb-table--compact/);
+ assert.doesNotMatch(pageStyles,/dpb-table--compact/);
 });
