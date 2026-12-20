@@ -19,7 +19,8 @@ test('public professional directory uses RLS-filtered profile reads and active o
 });
 
 test('admin review is isolated behind an authenticated admin-checked RPC', () => {
-  assert.match(adminJs, /rpc\('admin_professional_directory_review'/);\n  assert.match(adminJs, /function renderProfessionalReviewPager\(\)/);
+  assert.match(adminJs, /rpc\('admin_professional_directory_review'/);
+  assert.match(adminJs, /function renderProfessionalReviewPager\(\)/);
   assert.doesNotMatch(adminJs, /from\('professional_directory_profiles'\)\.select\('user_id'/);
   assert.match(migration, /if auth\.uid\(\) is null or not public\.is_admin\(\) then raise exception 'admin_required'/);
   assert.match(migration, /revoke all on function public\.admin_professional_directory_review[\s\S]*?from public,anon/);
