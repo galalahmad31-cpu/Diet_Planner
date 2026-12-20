@@ -59,12 +59,11 @@ async function loadProfiles(){
  state.loading=true;const more=$("directoryMore");more.disabled=true;
  $("directoryStatus").textContent=state.profiles.length?"جاري تحميل المزيد...":"جاري تحميل المتخصصين...";
  try{
-  let query=db.from("professional_directory_profiles").select("user_id,display_name,professional_title,bio,specialties,city,governorate,experience_years,service_modes").eq("listing_status","published").eq("is_verified",true).order("governorate");
-  const {data,error}=await query.range(state.offset,state.offset+PAGE_SIZE-1);
+  const {data,error}=await db.rpc("list_public_professional_directory",{p_limit:PAGE_SIZE,p_offset:state.offset,p_profile_id:null});
   if(error)throw error;
-  const page=Array.isArray(data)?data:[];
+  const payload=data||{},page=Array.isArray(payload.profiles)?payload.profiles:[];
   await loadOffers(page);
-  state.profiles.push(...page);state.offset+=page.length;renderGovernorates();renderProfiles();more.hidden=page.length<PAGE_SIZE;
+  state.profiles.push(...page);state.offset+=page.length;renderGovernorates();renderProfiles();more.hidden=state.offset>=Number(payload.total||0);
  }catch(error){console.error("[Professional Directory] Load failed:",error);$("directoryStatus").textContent="تعذر تحميل المتخصصين. أعد المحاولة بعد التحقق من الاتصال.";more.hidden=state.profiles.length===0;}
  finally{state.loading=false;more.disabled=false;}
 }
@@ -169,11 +168,9 @@ async function openRequestedProfile(){
  if(!profileId)return;
  let profile=state.profiles.find(item=>item.user_id===profileId);
  if(!profile){
-  const {data,error}=await db.from("professional_directory_profiles")
-   .select("user_id,display_name,professional_title,bio,specialties,city,governorate,experience_years,service_modes")
-   .eq("user_id",profileId).eq("listing_status","published").eq("is_verified",true).maybeSingle();
+  const {data,error}=await db.rpc("list_public_professional_directory",{p_limit:1,p_offset:0,p_profile_id:profileId});
   if(error){console.error("[Professional Directory] Requested profile load failed:",error);}
-  profile=data||null;
+  profile=data?.profiles?.[0]||null;
   if(profile){
    await loadOffers([profile]);
    state.profiles.push(profile);
