@@ -95,6 +95,21 @@
    <summary><span><i class="fa-solid fa-clock-rotate-left"></i> سجل التواصل</span><span class="communication-history-summary-note">آخر الرسائل المرسلة</span></summary>
    <div class="communication-history-content"><div class="communication-history-toolbar"><span id="communicationHistoryState">جاري تحميل السجل...</span><button class="btn btn-outline" id="communicationRefresh" type="button">تحديث السجل</button></div><div id="communicationHistory" class="communication-history"></div></div>
   </details>
+  <dialog id="communicationEditDialog" class="communication-edit-dialog" aria-labelledby="communicationEditTitleHeading">
+   <form id="communicationEditForm" class="communication-edit-form">
+    <div class="communication-edit-heading"><h3 id="communicationEditTitleHeading">تعديل الإشعار المرسل</h3><p>سيتم تحديث الإشعار لدى المستلمين الحاليين دون إعادة إرساله.</p></div>
+    <label for="communicationEditTitle">عنوان الإشعار</label>
+    <input id="communicationEditTitle" type="text" maxlength="160" minlength="3" required>
+    <label for="communicationEditBody">نص الإشعار</label>
+    <textarea id="communicationEditBody" rows="6" maxlength="500" required></textarea>
+    <small id="communicationEditNote" class="communication-edit-note">الجمهور ونوع الكوبون ثابتان بعد الإرسال.</small>
+    <div id="communicationEditState" role="status" aria-live="polite"></div>
+    <div class="communication-edit-actions">
+     <button class="btn btn-outline" id="communicationEditCancel" type="button">إلغاء</button>
+     <button class="btn btn-primary" id="communicationEditSave" type="submit">حفظ التعديل</button>
+    </div>
+   </form>
+  </dialog>
   </section>
  </div>
 </section>
@@ -270,6 +285,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=admin-communication-unified-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261219-coupon-loader-timeout-v2"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261219-multi-coupon-v2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=admin-communication-unified-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261219-coupon-loader-timeout-v2"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261220-audited-history-actions-v1"></script>
   
 </body></html>
