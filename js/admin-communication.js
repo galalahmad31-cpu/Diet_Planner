@@ -118,8 +118,13 @@
       if(error)throw error;
       if(!data?.success)throw new Error("لم يؤكد النظام حفظ التعديل.");
       dialog.close();
-      $("communicationHistoryState").textContent="تم تعديل الإشعار وتحديث "+Number(data.updated_notifications||0).toLocaleString("ar-EG")+" إشعار لدى المستلمين.";
-      await loadHistory();
+      try{
+        await loadHistory();
+        $("communicationHistoryState").textContent="تم تعديل الإشعار وتحديث "+Number(data.updated_notifications||0).toLocaleString("ar-EG")+" إشعار لدى المستلمين.";
+      }catch(refreshError){
+        console.error("Communication history refresh after update failed:",refreshError);
+        $("communicationHistoryState").textContent="تم حفظ التعديل، لكن تعذر تحديث عرض السجل. اضغط تحديث السجل.";
+      }
     }catch(error){
       console.error("Communication campaign update failed:",error);
       $("communicationEditState").textContent=error?.message||"تعذر تعديل الإشعار.";
@@ -142,8 +147,13 @@
       const {data,error}=await db.rpc("admin_delete_communication_campaign",{p_campaign_id:id});
       if(error)throw error;
       if(!data?.success)throw new Error("لم يؤكد النظام حذف الإشعار.");
-      await loadHistory();
-      $("communicationHistoryState").textContent="تم حذف الإشعار من "+Number(data.deleted_notifications||0).toLocaleString("ar-EG")+" صندوق إشعارات.";
+      try{
+        await loadHistory();
+        $("communicationHistoryState").textContent="تم حذف الإشعار من "+Number(data.deleted_notifications||0).toLocaleString("ar-EG")+" صندوق إشعارات.";
+      }catch(refreshError){
+        console.error("Communication history refresh after deletion failed:",refreshError);
+        $("communicationHistoryState").textContent="تم الحذف، لكن تعذر تحديث عرض السجل. اضغط تحديث السجل.";
+      }
     }catch(error){
       console.error("Communication campaign deletion failed:",error);
       $("communicationHistoryState").textContent=error?.message||"تعذر حذف الإشعار.";
