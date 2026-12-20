@@ -45,7 +45,7 @@ test("the compact phone layout keeps quantity, household measure, notes and inli
   assert.ok(css.includes(".dpb-table--compact .dpb-inline-delete"));
   assert.ok(!css.includes("td:nth-child(3){display:none}"));
   assert.ok(css.includes(".dpb-table--compact colgroup,.dpb-table--compact thead{display:none}"));
-  assert.ok(profileJs.includes("js/diet-builder.js?v=20261220-compact-meal-items-v4"));
+  assert.ok(profileJs.includes("js/diet-builder.js?v=20261220-mobile-household-cards-v3"));
   assert.ok(profileHtml.includes("diet-builder.css?v=20261220-compact-meal-items-v4"));
   assert.ok(dietHtml.includes('href="css/diet-builder.css?v=20261220-compact-meal-items-v4"'));
   assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261220-mobile-household-cards-v3"'));
