@@ -20,7 +20,7 @@ test('coupon form shows only the selected coupon kind and loads active paid plan
   assert.match(adminJs, /couponAdminPlansField"\)\.hidden=book/);
   assert.match(adminJs, /from\("subscription_plans"\)[\s\S]*?\.eq\("is_active",true\)[\s\S]*?\.eq\("is_free_trial",false\)[\s\S]*?\.gt\("price",0\)/);
   assert.match(adminJs, /state\.plans\.map\(plan=>/);
-  assert.match((readFileSync(new URL('../../css/admin-books.css', import.meta.url), 'utf8')), /#tab-coupons \.book-coupon-admin-form \\[hidden\\]\{display:none!important\}/);
+  assert.match((readFileSync(new URL('../../css/admin-books.css', import.meta.url), 'utf8')), /#tab-coupons \.book-coupon-admin-form \[hidden\]\{display:none!important\}/);
 });
 
 test('admin save validates paid active plans and persists a single all-or-selected scope', () => {
