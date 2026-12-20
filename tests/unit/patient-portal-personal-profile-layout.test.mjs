@@ -24,7 +24,7 @@ test('patient personal profile uses a compact semantic account workspace', () =>
 
 test('patient profile layout has one responsive field system with compact mobile stacking', () => {
   assert.match(css, /\.portal-profile-fields\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media\(max-width:600px\)[\s\S]*?\.portal-profile-fields\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(css, /@media\\(max-width:600px\\)[\\s\\S]*?\\.portal-profile-fields\\{grid-template-columns:minmax\\(0,1fr\\);/);
   assert.match(css, /\.portal-profile-form-footer \.portal-primary-button\{min-width:180px/);
   assert.match(css, /\.portal-profile-note\{/);
   assert.equal((css.match(/\.portal-profile-fields\{/g) || []).length, 2);
