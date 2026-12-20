@@ -1,44 +1,65 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
-const read = path => readFile(new URL(path, import.meta.url), "utf8");
+const [editor, styles, profile, html] = await Promise.all([
+  readFile(new URL('../../js/visit-diet-plan.js', import.meta.url), 'utf8'),
+  readFile(new URL('../../css/diet-plan.css', import.meta.url), 'utf8'),
+  readFile(new URL('../../js/patient-profile.js', import.meta.url), 'utf8'),
+  readFile(new URL('../../patient-profile.html', import.meta.url), 'utf8')
+]);
 
-test("patient module tabs fill tablet and desktop navigation width while phones keep swipe tabs", async () => {
-  const css = await read("../../css/patient-profile.css");
-  const html = await read("../../patient-profile.html");
-  assert.ok(html.includes('class="patient-module-tabs"'));
-  assert.ok(css.includes(".patient-module-tab{display:inline-flex;flex:1 1 0;"));
-  assert.ok(css.includes(".patient-module-tab{flex:0 0 auto;min-height:34px;"));
-  assert.ok(css.includes(".patient-module-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;min-width:0;"));
+test('diet plan renders one selected day with a compact, semantic day selector', () => {
+  assert.match(editor, /className='day-active-content'/);
+  assert.match(editor, /class=\"day-meals-workspace\"/);
+  assert.match(editor, /class=\"day-meal-navigation\"/);
+  assert.match(editor, /class=\"day-meal-editor-panel\"/);
+  assert.match(editor, /function selectMeal\(dayId,mealId\)/);
+  assert.match(editor, /selectMeal, closeDayDetails/);
+  assert.match(editor, /data-day-select/);
+  assert.doesNotMatch(editor, /قائمة الأيام/);
+  assert.match(editor, /aria-label="اختر اليوم"/);
+  assert.match(editor, /className='day-toolbar-row no-print'/);
+  assert.match(editor, /openDayDetails\(select\.value\)/);
+  assert.match(editor, /container\.innerHTML=renderDayCard\(day,dayIndex\)/);
+  assert.doesNotMatch(editor, /day-list-status|day-list-calories|وجبات · .*أصناف/);
+  assert.doesNotMatch(editor, /class="meal-rename-btn"/);
+  assert.match(editor, /class="meal-more-menu"/);
+  assert.match(editor, /class="day-more-menu/);
+  assert.match(editor, /data-day-notes-select/);
+  assert.match(editor, /function selectDayNotes\(dayId\)/);
+  assert.match(editor, /class="day-notes-editor"/);
+  assert.match(editor, /class="day-notes-textarea"/);
+  assert.doesNotMatch(editor, /day-notes-disclosure|day-note-input/);
 });
 
-test("diet plan table columns use one explicit colgroup and adapt to the available workspace width", async () => {
-  const [renderer, styles, html, builderCss] = await Promise.all([
-    read("../../js/diet-builder.js"),
-    read("../../css/diet-plan.css"),
-    read("../../patient-profile.html"),
-    read("../../css/diet-builder.css")
-  ]);
-  assert.ok(renderer.includes("const columnWidths=editable?[31,12,25,20,12]:[36,14,29,21]"));
-  assert.ok(renderer.includes("const columns='<colgroup>'+columnWidths.map(width=>'<col style=\"width:'+width+'%\">').join('')+'</colgroup>';"));
-  assert.ok(styles.includes(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:10px}"));
-  assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 3);
-  assert.match(styles, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{width:100%;min-width:0/);
-  assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
-  assert.ok(html.includes("diet-plan.css?v=20261220-clinical-workspace-v1"));
+test('day edit, save, duplicate, delete and food workflows remain connected', () => {
+  assert.match(editor, /function saveDay\(id\)[\s\S]*?saveDayNow\(id\)/);
+  assert.match(editor, /save_nutrition_plan_day/);
+  assert.match(editor, /delete_nutrition_plan_day/);
+  assert.match(editor, /order\('item_order',\{ascending:true\}\)/);
+  assert.match(editor, /function duplicateDay\(id\)/);
+  assert.match(editor, /function deleteDay\(id\)/);
+  assert.match(editor, /function openFoodModal\(dayId,mealId\)/);
+  assert.match(editor, /updateMealItemGrams/);
+  assert.match(editor, /updateMealItemNotes/);
+  assert.match(editor, /activeDayDetailsId=String\(day\.id\)/);
+  assert.match(profile, /window\.dietPlan\.openPlan\(planId, !planId\)/);
+  assert.match(html, /id="daysContainer"/);
 });
 
-test("the compact phone table layout and dynamic loader cache keys stay intact", async () => {
-  const [css, profileJs, profileHtml, dietHtml] = await Promise.all([
-    read("../../css/diet-builder.css"),
-    read("../../js/patient-profile.js"),
-    read("../../patient-profile.html"),
-    read("../../diet.html")
-  ]);
-  assert.ok(css.includes(".dpb-table--compact{display:block;width:100%;min-width:0;table-layout:fixed"));
-  assert.ok(css.includes(".dpb-table--compact thead{display:none}"));
-  assert.ok(profileJs.includes("js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"));
-  assert.ok(profileHtml.includes("patient-profile.js?v=20261220-clinical-workspace-v1"));
-  assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"'));
+test('diet plan styles have a single compact layout definition without appended override layers', () => {
+  assert.equal((styles.match(/Diet-plan editor — single source of layout rules/g)||[]).length, 1);
+  assert.ok((styles.match(/#daysContainer \.day-toolbar-row\{/g)||[]).length >= 1);
+  assert.ok((styles.match(/#daysContainer \.day-meal-nav-item\{/g)||[]).length >= 1);
+  assert.match(styles, /\.dpn-ring\{display:none\}/);
+  assert.match(styles, /#daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(styles, /#daysContainer \.day-meals-workspace\{display:grid;grid-template-columns:minmax\(220px,28%\) minmax\(0,1fr\)/);
+  assert.match(styles, /@media\(max-width:850px\)[\s\S]*?\.day-meals-workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(styles, /#daysContainer \.day-select-wrap\{display:grid;grid-template-columns:auto minmax\(0,1fr\)/);
+  assert.match(styles, /#daysContainer \.day-select-wrap select\{display:block;width:100%;min-width:0/);
+  assert.match(styles, /#daysContainer \.visit-diet-actions\{display:flex;flex:0 0 auto/);
+  assert.match(styles, /\.day-notes-editor\{display:grid/);
+  assert.match(styles, /\.day-notes-textarea\{display:block;width:100%/);
+  assert.match(styles, /\.dpb-table--compact\{min-width:700px\}/);
 });
