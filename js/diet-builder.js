@@ -6,17 +6,20 @@ function renderTable(rows,{editable=true,caption='أصناف الوجبة',compa
  const list=Array.isArray(rows)?rows:[];
  const body=list.map((row,index)=>{
   const key=esc(row.key??index);
+  const foodActions=editable&&compact?'<button type="button" class="dpb-inline-delete" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف '+esc(row.name||'الصنف')+'" title="حذف الصنف">حذف</button>':'';
+  const foodContent='<div class="dpb-food-content"><span class="dpb-food-name-ar">'+esc(row.name||'صنف غير موجود')+'</span>'+(row.nameEn?'<span class="dpb-food-name-en">'+esc(row.nameEn)+'</span>':'')+'</div>';
   return '<tr class="dpb-row" data-dpb-key="'+key+'">'+
-   '<td class="dpb-food" '+(row.pickKey!==undefined?'data-pick="'+esc(row.pickKey)+'"':'')+'><span class="dpb-food-name-ar">'+esc(row.name||'صنف غير موجود')+'</span>'+(row.nameEn?'<span class="dpb-food-name-en">'+esc(row.nameEn)+'</span>':'')+'</td>'+
+   '<td class="dpb-food" '+(row.pickKey!==undefined?'data-pick="'+esc(row.pickKey)+'"':'')+'>'+foodContent+foodActions+'</td>'+
    '<td class="dpb-grams">'+(editable?'<input type="number" min="0" step="1" data-dpb-field="grams" value="'+esc(row.grams??0)+'" aria-label="الكمية بالجرام" '+(row.gramsChange||'')+'><span>جم</span>':esc(row.grams??0)+' جم')+'</td>'+
    '<td class="dpb-household">'+esc(row.household||'—')+'</td>'+
-   '<td class="dpb-notes">'+(editable?'<input type="text" data-dpb-field="notes" value="'+esc(row.notes||'')+'" placeholder="'+(compact?'':'ملاحظة الصنف')+'" aria-label="ملاحظة الصنف" '+(row.notesChange||'')+'>':esc(row.notes||'—'))+'</td>'+
-   (editable?'<td class="dpb-actions no-print"><button type="button" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف الصنف" title="حذف الصنف">حذف</button></td>':'')+
+   '<td class="dpb-notes">'+(editable?'<input type="text" data-dpb-field="notes" value="'+esc(row.notes||'')+'" placeholder="'+(compact?'إضافة ملاحظة':'ملاحظة الصنف')+'" aria-label="ملاحظة الصنف" '+(row.notesChange||'')+'>':esc(row.notes||'—'))+'</td>'+
+   (editable&&!compact?'<td class="dpb-actions no-print"><button type="button" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف الصنف" title="حذف الصنف">حذف</button></td>':'')+
   '</tr>';
  }).join('');
- const columnWidths=editable?[28,14,28,18,12]:[36,14,29,21];
+ const columnWidths=compact?[36,16,30,18]:(editable?[28,14,28,18,12]:[36,14,29,21]);
  const columns='<colgroup>'+columnWidths.map(width=>'<col style="width:'+width+'%">').join('')+'</colgroup>';
- return '<div class="dpb-table-wrap'+(compact?' dpb-table-wrap--compact':'')+'"><table class="dpb-table'+(compact?' dpb-table--compact':'')+'"><caption class="dpb-caption">'+esc(caption)+'</caption>'+columns+'<thead><tr><th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable?'<th class="no-print">إجراء</th>':'')+'</tr></thead><tbody>'+(body||'<tr class="dpb-empty-row"><td colspan="'+(editable?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
+ const headers='<th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable&&!compact?'<th class="no-print">إجراء</th>':'');
+ return '<div class="dpb-table-wrap'+(compact?' dpb-table-wrap--compact':'')+'"><table class="dpb-table'+(compact?' dpb-table--compact':'')+'"><caption class="dpb-caption">'+esc(caption)+'</caption>'+columns+'<thead><tr>'+headers+'</tr></thead><tbody>'+(body||'<tr class="dpb-empty-row"><td colspan="'+(editable&&!compact?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
 }
 function bind(root,handlers){
  if(!root)return;
