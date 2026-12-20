@@ -110,7 +110,7 @@ test('patient care subscription fields use one compact two-column grid without n
   assert.match(css, /\.patient-finance-next-follow-up\{grid-column:1\/-1\}/);
   assert.doesNotMatch(css, /\.patient-finance-row/);
   assert.doesNotMatch(css, /\.patient-finance-fields\{grid-template-columns:1fr/);
-  assert.ok(html.includes('css/patient-profile.css?v=20261220-clinical-workspace-v1&rev=20261220-plan-menu-v2'));
+  assert.ok(html.includes('css/patient-profile.css?v=20261220-clinical-workspace-v1&rev=20261220-plan-menu-v3'));
 });
 
 test('patient data panel is a compact non-collapsible clinical profile with edit actions below', () => {
@@ -151,7 +151,14 @@ test('patient macro percentages remain readable as a labeled row on phones', () 
   assert.match(css, /\.macro-grams::before\{[\s\S]*?content:"الكمية"/);
   assert.match(css, /\.macro-percent input\{[\s\S]*?width:46px/);
   assert.match(css, /\.macro-name\{[\s\S]*?grid-column:1/);
-  assert.match(html, /patient-profile\.css\?v=20261220-clinical-workspace-v1\&rev=20261220-plan-menu-v2/);
+  assert.match(html, /patient-profile\.css\?v=20261220-clinical-workspace-v1\&rev=20261220-plan-menu-v3/);
+});
+
+test('patient plan dropdown is not clipped by the module panel and scrolls internally', () => {
+  assert.match(css, /body\.patient-profile-page #plansPanel\{[\s\S]*?overflow:visible/);
+  assert.match(css, /body\.patient-profile-page #plansPanel>\.dashboard-panel\{overflow:visible\}/);
+  assert.match(css, /\.followup-plan-popover\{[\s\S]*?box-sizing:border-box[\s\S]*?overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain/);
+  assert.match(css, /#visitsList\.followup-days-list\{[\s\S]*?min-height:0/);
 });
 
 test('nutrition plan dropdown keeps its state after deletion and renders structured rows', () => {
