@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 const [directoryJs, adminJs, migration] = await Promise.all([
   readFile(new URL('../../js/professional-directory.js', import.meta.url), 'utf8'),
   readFile(new URL('../../js/admin.js', import.meta.url), 'utf8'),
-  readFile(new URL('../../supabase/migrations/20261220030000_enforce_active_subscription_for_public_professional_directory.sql', import.meta.url), 'utf8')
+  readFile(new URL('../../supabase/migrations/20261220023950_enforce_active_subscription_for_public_professional_directory.sql', import.meta.url), 'utf8')
 ]);
 
 test('public professional directory uses RLS-filtered profile reads and active offers', () => {
