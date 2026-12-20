@@ -20,17 +20,17 @@ test("diet plan table columns use one explicit colgroup and adapt to the availab
     read("../../patient-profile.html"),
     read("../../css/diet-builder.css")
   ]);
-  assert.ok(renderer.includes("const columnWidths=editable?[30,13,28,17,12]:[36,14,29,21]"));
+  assert.ok(renderer.includes("const columnWidths=compact?[36,16,30,18]:(editable?[28,14,28,18,12]:[36,14,29,21])"));
   assert.ok(renderer.includes("const columns="));
   assert.ok(renderer.includes("<colgroup>"));
   assert.ok(renderer.includes("</colgroup>"));
   assert.doesNotMatch(styles, /#daysContainer \.dpb-table(?:-wrap)?(?:--compact)?\{/);
-  assert.ok(builderCss.includes(".dpb-table--compact .dpb-household{width:28%;min-width:190px;"));
+  assert.ok(builderCss.includes(".dpb-table--compact .dpb-household{width:30%;min-width:0;"));
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
-  assert.ok(html.includes("diet-plan.css?v=20261220-mobile-household-cards-v3"));
+  assert.ok(html.includes("diet-plan.css?v=20261220-compact-meal-items-v4"));
 });
 
-test("the compact phone table layout and dynamic loader cache keys stay intact", async () => {
+test("the compact phone layout keeps quantity, household measure, notes and inline delete", async () => {
   const [css, profileJs, profileHtml, dietHtml] = await Promise.all([
     read("../../css/diet-builder.css"),
     read("../../js/patient-profile.js"),
@@ -41,10 +41,12 @@ test("the compact phone table layout and dynamic loader cache keys stay intact",
   assert.ok(css.includes(".dpb-table--compact td.dpb-household::before{content:\"المقياس المنزلي\""));
   assert.ok(css.includes(".dpb-table--compact td.dpb-household{grid-column:2;grid-row:2;"));
   assert.ok(css.includes(".dpb-table--compact td.dpb-food{grid-column:1/-1;grid-row:1;"));
-  assert.ok(css.includes("min-width:760px;table-layout:fixed"));
+  assert.ok(css.includes(".dpb-table--compact td.dpb-notes{grid-column:1/-1;grid-row:3;"));
+  assert.ok(css.includes(".dpb-table--compact .dpb-inline-delete"));
   assert.ok(!css.includes("td:nth-child(3){display:none}"));
-  assert.ok(css.includes(".dpb-table--compact thead{display:none}"));
-  assert.ok(profileJs.includes("js/diet-builder.js?v=20261220-mobile-household-cards-v3"));
-  assert.ok(profileHtml.includes("patient-profile.js?v=20261220-day-notes-measure-v1"));
-  assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"'));
+  assert.ok(css.includes(".dpb-table--compact colgroup,.dpb-table--compact thead{display:none}"));
+  assert.ok(profileJs.includes("js/diet-builder.js?v=20261220-compact-meal-items-v4"));
+  assert.ok(profileHtml.includes("diet-builder.css?v=20261220-compact-meal-items-v4"));
+  assert.ok(dietHtml.includes('href="css/diet-builder.css?v=20261220-compact-meal-items-v4"'));
+  assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261220-mobile-household-cards-v3"'));
 });
