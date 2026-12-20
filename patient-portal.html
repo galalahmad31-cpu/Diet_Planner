@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
   <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
   <link rel="stylesheet" href="css/dp-confirm.css?v=20261122-simple-confirm-v1">
-  <link rel="stylesheet" href="css/patient-portal.css?v=20261123-multi-file-messaging-primary-v4">
+  <link rel="stylesheet" href="css/patient-portal.css?v=20261220-personal-profile-workspace-v1">
   <link rel="stylesheet" href="css/weight-logs-table.css?v=20261213-growth-measurements-v1">
   <link rel="stylesheet" href="css/announcements.css?v=20261122-shared-announcements-v1">
   <link rel="stylesheet" href="css/home-shell.css?v=20261121-home-shell-v1">
@@ -29,7 +29,7 @@
   <script src="js/patient-notifications.js?v=20261219-subscription-offers-v2" defer></script>
   <script src="js/food-picker.js?v=20261123-single-source-v1" defer></script>
   <script src="js/weight-logs-table.js?v=20261213-growth-measurements-v2" defer></script>
-  <script src="js/patient-portal.js?v=20261213-growth-measurements-v2" defer></script>
+  <script src="js/patient-portal.js?v=20261220-personal-profile-workspace-v1" defer></script>
 <link rel="stylesheet" href="css/app-header.css?v=20261202-topbar-drawer-1100-v1">
 </head>
 <body class="patient-portal-page">
@@ -115,18 +115,41 @@
       <p id="portalToolsStatus" class="portal-inline-message" role="status"></p>
 
     </section>
-    <section id="portalProfileArea" class="portal-profile-area" hidden>
-      <div class="portal-section-heading"><div><span class="portal-section-kicker">PERSONAL PROFILE</span><h2>الملف الشخصي</h2><p>إدارة بيانات حسابك ووسائل التواصل.</p></div><span class="portal-section-icon"><i class="fa-solid fa-user-pen"></i></span></div>
-      <form id="patientSelfProfileForm" class="portal-measurement-form">
-        <div class="portal-form-grid">
-          <div><label for="selfProfileName">الاسم</label><input id="selfProfileName" type="text" maxlength="120" autocomplete="name" required></div>
-          <div><label for="selfProfilePhone">رقم الهاتف</label><input id="selfProfilePhone" type="tel" maxlength="25" autocomplete="tel" dir="ltr"></div>
-          <div><label for="selfProfileEmail">البريد الإلكتروني</label><input id="selfProfileEmail" type="email" readonly disabled></div>
-          <div><label for="selfProfileType">نوع الحساب</label><input id="selfProfileType" type="text" readonly disabled></div>
+    <section id="portalProfileArea" class="portal-profile-area" hidden aria-labelledby="portalProfileTitle">
+      <header class="portal-profile-heading">
+        <div class="portal-profile-heading-copy">
+          <span class="portal-section-kicker">PERSONAL PROFILE</span>
+          <h2 id="portalProfileTitle">الملف الشخصي</h2>
+          <p>إدارة بيانات حسابك الشخصية ووسائل التواصل.</p>
         </div>
-        <div class="portal-form-footer"><p id="selfProfileMessage" class="portal-inline-message" role="status"></p><button type="submit" class="portal-primary-button">حفظ البيانات</button></div>
+        <span class="portal-profile-heading-icon" aria-hidden="true"><i class="fa-solid fa-user-pen"></i></span>
+      </header>
+
+      <form id="patientSelfProfileForm" class="portal-profile-form" novalidate>
+        <div class="portal-profile-fields">
+          <label class="portal-profile-field" for="selfProfileName">
+            <span>الاسم بالكامل</span>
+            <input id="selfProfileName" type="text" maxlength="120" autocomplete="name" required>
+          </label>
+          <label class="portal-profile-field" for="selfProfilePhone">
+            <span>رقم الهاتف</span>
+            <input id="selfProfilePhone" type="tel" maxlength="25" autocomplete="tel" inputmode="tel" dir="ltr">
+          </label>
+          <div class="portal-profile-readonly">
+            <span>البريد الإلكتروني</span>
+            <div id="selfProfileEmail" dir="ltr">—</div>
+          </div>
+          <div class="portal-profile-readonly portal-profile-account-type">
+            <span>نوع الحساب</span>
+            <div><i class="fa-solid fa-user" aria-hidden="true"></i><strong id="selfProfileType">حساب مريض</strong></div>
+          </div>
+        </div>
+        <footer class="portal-profile-form-footer">
+          <p id="selfProfileMessage" class="portal-inline-message" role="status" aria-live="polite"></p>
+          <button type="submit" class="portal-primary-button"><i class="fa-solid fa-check" aria-hidden="true"></i> حفظ البيانات</button>
+        </footer>
       </form>
-      <p class="portal-home-note">يمكن تعديل بيانات الحساب ووسائل التواصل هنا. البيانات الطبية والخطة والقياسات تدار داخل الملف الصحي، ولا تتغير بتعديل الملف الشخصي.</p>
+      <p class="portal-profile-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>البيانات الطبية والقياسات والخطة الغذائية تُدار من الملف الصحي، ولا تتأثر بتعديل بيانات الحساب.</span></p>
     </section>
     
   </main>
