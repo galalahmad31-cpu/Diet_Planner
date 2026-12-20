@@ -167,5 +167,5 @@ test('nutrition plan dropdown keeps its state after deletion and renders structu
   assert.match(js, /const planDate = formatPlanDate\(plan\.start_date\)/);
   assert.match(css, /#visitsList \.followup-day-row\{box-sizing:border-box;display:grid;grid-template-columns:minmax\(0,1fr\) 34px/);
   assert.match(css, /#visitsList \.followup-day-copy\{display:grid;gap:4px;min-width:0/);
-  assert.match(css, /\.followup-plan-popover\{[\s\S]*?overflow-y:auto;overflow-x:hidden/);
+  assert.match(css, /\.followup-plan-popover\{[\s\S]*?overflow-x:hidden;overflow-y:auto/);
 });
