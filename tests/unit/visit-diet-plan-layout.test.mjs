@@ -55,11 +55,20 @@ test('diet plan styles have a single compact layout definition without appended 
   assert.match(styles, /\.dpn-ring\{display:none\}/);
   assert.match(styles, /#daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.match(styles, /#daysContainer \.day-meals-workspace\{display:grid;grid-template-columns:minmax\(220px,28%\) minmax\(0,1fr\)/);
-  assert.match(styles, /@media\(max-width:850px\)[\s\S]*?\.day-meals-workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(styles, /@media\(max-width:1100px\)[\s\S]*?\.day-meals-workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(styles, /#daysContainer \.day-select-wrap\{display:grid;grid-template-columns:auto minmax\(0,1fr\)/);
   assert.match(styles, /#daysContainer \.day-select-wrap select\{display:block;width:100%;min-width:0/);
   assert.match(styles, /#daysContainer \.visit-diet-actions\{display:flex;flex:0 0 auto/);
   assert.match(styles, /\.day-notes-editor\{display:grid/);
   assert.match(styles, /\.day-notes-textarea\{display:block;width:100%/);
-  assert.match(styles, /\.dpb-table--compact\{min-width:700px\}/);
+  assert.match(styles, /\.dpb-table--compact\{min-width:760px\}/);
+});
+
+test('patient daily summary keeps four visible circular progress indicators on wide screens', async () => {
+  const summary = await readFile(new URL('../../css/nutrition-summary.css', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../../patient-profile.html', import.meta.url), 'utf8');
+  assert.match(summary, /#daysContainer \.dpn-ring\{display:grid;place-items:center/);
+  assert.match(summary, /#daysContainer \.dpn-ring-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(summary, /@media\(max-width:640px\)[\s\S]*?\.dpn-ring-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.ok(html.includes('nutrition-summary.css?v=20261220-progress-rings-table-layout-v2'));
 });
