@@ -714,16 +714,3 @@ html body #addMealModal.hidden,html body #fixedMealsModal.hidden{display:none!im
  .visit-main-shell .embedded-diet-plan #daysContainer .dpn-ring-meta strong{font-size:11px}
  .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{font-size:9px}
 }
-/* Patient profile: full-width clinical workspace, responsive without nested max-width constraints. */
-body.patient-profile-page>main.patient-profile-main{width:100%;max-width:1680px;margin-inline:auto;padding:clamp(10px,1.35vw,22px);box-sizing:border-box}
-body.patient-profile-page #modulesSection,body.patient-profile-page #plansPanel,body.patient-profile-page #plansPanel>.dashboard-panel{width:100%;max-width:none;min-width:0;box-sizing:border-box}
-body.patient-profile-page #plansPanel>.dashboard-panel{display:grid;gap:10px}
-body.patient-profile-page .patient-plan-workspace-panel{width:100%;max-width:none;min-width:0;margin-top:8px}
-body.patient-profile-page #planWorkspace{width:100%;max-width:none;min-width:0;margin:0;padding:0;box-sizing:border-box}
-body.patient-profile-page #planWorkspace .embedded-diet-plan{width:100%;max-width:none;min-width:0}
-body.patient-profile-page .followup-days-card{padding:9px 11px;border-radius:12px}
-body.patient-profile-page .followup-plan-toolbar{grid-template-columns:minmax(220px,1fr) auto auto;gap:8px}
-body.patient-profile-page .followup-plan-menu>summary,body.patient-profile-page .followup-add-button{min-height:38px}
-@media(min-width:1100px){body.patient-profile-page>main.patient-profile-main{padding-inline:22px}body.patient-profile-page #plansPanel>.dashboard-panel{gap:9px}}
-@media(max-width:850px){body.patient-profile-page>main.patient-profile-main{padding:10px}body.patient-profile-page .followup-plan-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:6px}body.patient-profile-page .followup-plan-menu{grid-column:1/-1}}
-@media(max-width:600px){body.patient-profile-page>main.patient-profile-main{padding:8px}body.patient-profile-page .followup-days-card{padding:7px}body.patient-profile-page .followup-plan-toolbar{grid-template-columns:1fr 1fr;gap:6px}body.patient-profile-page .followup-plan-menu{grid-column:1/-1}body.patient-profile-page .followup-add-button{width:100%;min-width:0;font-size:9px}}
