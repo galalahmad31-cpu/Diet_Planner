@@ -714,3 +714,26 @@ html body #addMealModal.hidden,html body #fixedMealsModal.hidden{display:none!im
  .visit-main-shell .embedded-diet-plan #daysContainer .dpn-ring-meta strong{font-size:11px}
  .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{font-size:9px}
 }
+
+/* Day notes are a first-class final item in the meal navigation. */
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-nav-item .day-meal-nav-icon{background:var(--dp-tab-active-bg);color:var(--dp-primary)}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor{display:grid;gap:12px;min-width:0;padding:clamp(14px,2vw,22px)}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor-header{display:flex;align-items:center;gap:10px}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--dp-tab-active-bg);font-size:19px}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor-header>div{display:grid;gap:3px}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor-header strong{color:var(--dp-text);font-size:14px;font-weight:900}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor-header small,.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor-hint{color:var(--dp-muted);font-size:10px}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-textarea{display:block;width:100%;min-width:0;min-height:220px;resize:vertical;box-sizing:border-box;padding:14px;border:1px solid var(--dp-input-border);border-radius:11px;background:var(--dp-input);color:var(--dp-text);font:inherit;font-size:12px;line-height:1.9;outline:none}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-textarea:focus{border-color:var(--dp-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-primary) 13%,transparent)}
+.visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor-hint{margin:0}
+@media(min-width:641px){
+ .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table--compact{min-width:700px}
+}
+@media(max-width:850px) and (min-width:641px){
+ .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table--compact{min-width:680px}
+ .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table-wrap--compact{overflow-x:auto}
+}
+@media(max-width:640px){
+ .visit-main-shell .embedded-diet-plan #daysContainer .day-notes-editor{padding:10px}
+ .visit-main-shell .embedded-diet-plan #daysContainer .day-notes-textarea{min-height:200px;padding:11px;font-size:11px}
+}
