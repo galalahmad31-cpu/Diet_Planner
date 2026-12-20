@@ -26,7 +26,11 @@ test('diet plan renders one selected day with a compact, semantic day selector',
   assert.doesNotMatch(editor, /class="meal-rename-btn"/);
   assert.match(editor, /class="meal-more-menu"/);
   assert.match(editor, /class="day-more-menu/);
-  assert.match(editor, /class="day-notes-disclosure/);
+  assert.match(editor, /data-day-notes-select/);
+  assert.match(editor, /function selectDayNotes\(dayId\)/);
+  assert.match(editor, /class="day-notes-editor"/);
+  assert.match(editor, /class="day-notes-textarea"/);
+  assert.doesNotMatch(editor, /day-notes-disclosure|day-note-input/);
 });
 
 test('day edit, save, duplicate, delete and food workflows remain connected', () => {
@@ -55,5 +59,7 @@ test('diet plan styles have a single compact layout definition without appended 
   assert.match(styles, /#daysContainer \.day-select-wrap\{display:grid;grid-template-columns:auto minmax\(0,1fr\)/);
   assert.match(styles, /#daysContainer \.day-select-wrap select\{display:block;width:100%;min-width:0/);
   assert.match(styles, /#daysContainer \.visit-diet-actions\{display:flex;flex:0 0 auto/);
-  assert.match(styles, /\.day-notes-disclosure/);
+  assert.match(styles, /\.day-notes-editor\{display:grid/);
+  assert.match(styles, /\.day-notes-textarea\{display:block;width:100%/);
+  assert.match(styles, /\.dpb-table--compact\{min-width:700px\}/);
 });
