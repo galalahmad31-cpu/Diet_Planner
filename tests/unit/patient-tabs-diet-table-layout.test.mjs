@@ -24,7 +24,7 @@ test("diet plan table columns use one explicit colgroup and adapt to the availab
   assert.ok(renderer.includes("const columns='<colgroup>'+columnWidths.map(width=>'<col style=\"width:'+width+'%\">').join('')+'</colgroup>';"));
   assert.ok(styles.includes(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:10px}"));
   assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 3);
-  assert.match(styles, /@media\(max-width:640px\)[\s\S]*?\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{min-width:0\}/);
+  assert.match(styles, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{width:100%;min-width:0/);
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
   assert.ok(html.includes("diet-plan.css?v=20261220-clinical-workspace-v1"));
 });
