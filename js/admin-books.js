@@ -158,7 +158,7 @@
     if(r[0].error)throw r[0].error;if(r[1].error)throw r[1].error;
     count=r[0].count||0;selectedPlans=(r[1].data||[]).map(x=>x.plan_id);
    }
-   state.editingCouponId=coupon.id;state.couponUseCount=count;state.editingCouponKind=kind;
+   state.editingCouponId=coupon.id;state.couponUseCount=count||0;state.editingCouponKind=kind;
    $("couponAdminKind").value=kind;$("couponAdminKind").disabled=true;
    $("couponAdminCode").value=coupon.code;$("couponAdminTitle").value=coupon.title||"";
    $("couponAdminType").value=coupon.discount_type;$("couponAdminValue").value=coupon.discount_value;
