@@ -2,7 +2,7 @@
  "use strict";
  const access=window.DietPlannerAccess,sb=access?.supabaseClient;
  const $=id=>document.getElementById(id);
- const state={books:[],plans:[],links:new Map(),orders:[],coupons:[],couponUses:[],subscriptionCoupons:[],subscriptionCouponUses:[],subscriptionCouponPlans:new Map(),profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false,couponBusy:false,editingCouponId:null,couponUseCount:0,editingCouponKind:null};
+ const state={books:[],plans:[],links:new Map(),orders:[],coupons:[],couponUses:[],subscriptionCoupons:[],subscriptionCouponUses:[],profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false,couponBusy:false,editingCouponId:null,couponUseCount:0,editingCouponKind:null};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
  const date=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
@@ -124,7 +124,7 @@
  function renderCoupons(){
  const list=$("couponsAdminList"),items=[...state.coupons.map(c=>({...c,coupon_kind:"book"})),...state.subscriptionCoupons.map(c=>({...c,coupon_kind:"subscription"}))].sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
  if(!items.length){list.hidden=true;setState("couponsAdminState","لا توجد كوبونات حتى الآن.");return}setState("couponsAdminState","",true);list.hidden=false;
- list.innerHTML=items.map(c=>'<article class="book-coupon-admin-item"><div><strong>'+esc(c.code)+' <span class="coupon-kind-tag">'+(c.coupon_kind==="book"?"كتب":"اشتراكات")+'</span></strong><small>'+esc(c.title||"كوبون خصم")+' · '+esc(c.discount_type==="percent"?c.discount_value+"%":c.discount_type==="fixed"?c.discount_value+" ج.م خصم":"سعر نهائي "+c.discount_value+" ج.م")+' · '+(c.max_uses==null?"بلا حد استخدام":"الحد: "+c.max_uses)+'</small><small>'+(c.coupon_kind==="book"?(c.applies_to_all?"كل الكتب":"كتب محددة")+" · ":"")+(c.is_active?"نشط":"موقوف")+'</small></div><div class="book-coupon-admin-item-actions"><button type="button" data-coupon-edit="'+esc(c.id)+'" data-coupon-kind="'+c.coupon_kind+'">تعديل</button><button type="button" data-coupon-toggle="'+esc(c.id)+'" data-coupon-kind="'+c.coupon_kind+'" data-active="'+String(c.is_active)+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button></div></article>').join("");
+ list.innerHTML=items.map(c=>'<article class="book-coupon-admin-item"><div><strong>'+esc(c.code)+' <span class="coupon-kind-tag">'+(c.coupon_kind==="book"?"كتب":"اشتراكات")+'</span></strong><small>'+esc(c.title||"كوبون خصم")+' · '+esc(c.discount_type==="percent"?c.discount_value+"%":c.discount_type==="fixed"?c.discount_value+" ج.م خصم":"سعر نهائي "+c.discount_value+" ج.م")+' · '+(c.max_uses==null?"بلا حد استخدام":"الحد: "+c.max_uses)+'</small><small>'+(c.coupon_kind==="book"?(c.applies_to_all?"كل الكتب":"كتب محددة"):(c.applies_to_all===false?"باقات محددة":"كل الباقات"))+" · "+(c.is_active?"نشط":"موقوف")+'</small></div><div class="book-coupon-admin-item-actions"><button type="button" data-coupon-edit="'+esc(c.id)+'" data-coupon-kind="'+c.coupon_kind+'">تعديل</button><button type="button" data-coupon-toggle="'+esc(c.id)+'" data-coupon-kind="'+c.coupon_kind+'" data-active="'+String(c.is_active)+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button></div></article>').join("");
  }
  function renderCouponUses(){
  const list=$("couponsAdminUsesList"),items=[...state.couponUses.map(u=>({...u,coupon_kind:"book",used_at:u.applied_at,entity_label:u.books?.title||"كتاب",status_label:({applied_not_submitted:"أدخل الكود ولم يرسل الإيصال",submitted:"أرسل الإيصال — قيد المراجعة",approved:"تم اعتماد الدفع",rejected:"مرفوض — يمكن إعادة الإرسال"})[u.state]||u.state})),...state.subscriptionCouponUses.map(u=>({...u,coupon_kind:"subscription",used_at:u.created_at,entity_label:"اشتراك",status_label:"طلب اشتراك"}))].sort((x,y)=>new Date(y.used_at||0)-new Date(x.used_at||0));
@@ -259,8 +259,7 @@
    read(sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الكتب"),
    read(sb.from("subscription_coupons").select("*").order("created_at",{ascending:false}),"كوبونات الاشتراكات"),
    read(sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الاشتراكات"),
-   read(sb.from("subscription_plans").select("id,name,price,is_active,is_free_trial").order("price",{ascending:true}),"باقات الاشتراك"),
-   read(sb.from("subscription_coupon_plans").select("coupon_id,plan_id"),"نطاقات كوبونات الاشتراكات")
+   read(sb.from("subscription_plans").select("id,name,price,is_active,is_free_trial").order("price",{ascending:true}),"باقات الاشتراك")
   ]);
   const value=(index,fallback=[])=>tasks[index].status==="fulfilled"?tasks[index].value:fallback;
   const failure=index=>tasks[index].status==="rejected"?tasks[index].reason:null;
@@ -282,7 +281,6 @@
    if(!failure(6))state.subscriptionCoupons=value(6);else state.subscriptionCoupons=[];
    if(!failure(7))state.subscriptionCouponUses=value(7);else state.subscriptionCouponUses=[];
    if(!failure(8))state.plans=value(8);else state.plans=[];
-   if(!failure(9)){state.subscriptionCouponPlans=new Map();value(9).forEach(row=>{const ids=state.subscriptionCouponPlans.get(row.coupon_id)||[];ids.push(row.plan_id);state.subscriptionCouponPlans.set(row.coupon_id,ids)})}else state.subscriptionCouponPlans.clear();
    const couponErrors=[4,6].filter(i=>failure(i));
    if(couponErrors.length===2)setState("couponsAdminState","تعذر تحميل الكوبونات: "+couponErrors.map(i=>failure(i).message||"خطأ غير معروف").join(" · "));
    else {
@@ -298,7 +296,6 @@
    $("couponAdminBooks").innerHTML=state.books.filter(book=>!book.is_free).map(book=>'<option value="'+esc(book.id)+'">'+esc(book.title)+'</option>').join("");
    $("couponAdminPlans").innerHTML=state.plans.filter(plan=>!plan.is_free_trial&&Number(plan.price)>0).map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+(plan.is_active?"":" · غير نشطة")+" · "+esc(money(plan.price))+'</option>').join("");
    syncCouponTargetFields();
-   $("couponAdminBooks").disabled=$("couponAdminAllBooks").checked;
    const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id),...state.subscriptionCouponUses.map(use=>use.user_id)])];
    state.profiles.clear();
    if(ids.length){
