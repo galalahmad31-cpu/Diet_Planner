@@ -910,6 +910,7 @@ async function openPlan(planId=null, createNew=false){
  activeCloudPlanId=null;
  activePlanStartDate=null;
  activePlanName=null;
+ activeMealDetailsId=null;
  daysData=[];
  savedDaysData=[];
  dayEditModes={};
