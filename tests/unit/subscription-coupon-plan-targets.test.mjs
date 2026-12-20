@@ -36,5 +36,5 @@ test('legacy subscription coupons retain all-plan scope and used coupon terms st
 test('the target relation is protected by RLS and admin-only read access', () => {
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /create policy subscription_coupon_plans_admin_read[\s\S]*?using \(\(select public\.is_admin\(\)\)\)/i);
-  assert.match(migration, /revoke all on public\.subscription_coupon_plans from anon,authenticated/i);
+  assert.match(migration, /revoke all on public\.subscription_coupon_plans from anon,\\s*authenticated/i);
 });
