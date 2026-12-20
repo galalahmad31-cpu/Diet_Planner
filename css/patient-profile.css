@@ -204,13 +204,18 @@ body.support-delete-modal-open{overflow:hidden}
 .followup-plan-menu>summary i:last-child{margin-inline-start:auto;transition:transform .18s ease}
 .followup-plan-menu[open]>summary{border-color:var(--dp-primary);background:var(--dp-surface-3)}
 .followup-plan-menu[open]>summary i:last-child{transform:rotate(180deg)}
-.followup-plan-popover{position:absolute;z-index:100;inset-inline:0;top:calc(100% + 7px);display:grid;gap:7px;width:min(420px,calc(100vw - 40px));max-height:min(62vh,420px);overflow:auto;padding:8px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-surface);box-shadow:0 10px 28px var(--dp-shadow)}
-#visitsList.followup-days-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;max-height:none;margin:0;padding:0;overflow:visible}
-#visitsList .followup-day-row{min-height:42px;padding:6px 8px;border:1px solid var(--dp-border);border-radius:9px;background:var(--dp-surface-2)}
-#visitsList .followup-day-number{width:27px;height:27px;flex-basis:27px}
-#visitsList .followup-day-title{font-size:10px}
-#visitsList .followup-day-meta{font-size:9px}
-#visitsList .followup-day-delete{width:28px;height:28px;flex-basis:28px}
+.followup-plan-popover{position:absolute;z-index:100;inset-inline:0;top:calc(100% + 7px);display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:7px;width:min(440px,calc(100vw - 32px));max-height:min(62vh,440px);overflow-y:auto;overflow-x:hidden;padding:9px;border:1px solid var(--dp-border);border-radius:13px;background:var(--dp-surface);box-shadow:0 10px 28px var(--dp-shadow)}
+#visitsList.followup-days-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%;max-height:none;margin:0;padding:0;overflow:visible}
+#visitsList .followup-day-row{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:8px;width:100%;min-width:0;min-height:58px;padding:7px 9px;border:1px solid var(--dp-border);border-radius:11px;background:var(--dp-surface-2)}
+#visitsList .followup-day-open{display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:42px;padding:0;border:0;background:transparent;color:var(--dp-text);text-align:right;cursor:pointer}
+#visitsList .followup-day-number{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:var(--dp-primary-soft,var(--dp-surface-3));color:var(--dp-primary);font-size:12px;font-weight:900}
+#visitsList .followup-day-copy{display:grid;gap:4px;min-width:0;flex:1}
+#visitsList .followup-day-title{display:block;overflow:hidden;color:var(--dp-text);font-size:12px;font-weight:900;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+#visitsList .followup-day-meta{display:block;overflow:hidden;color:var(--dp-muted);font-size:10px;font-weight:700;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+#visitsList .followup-day-delete{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:1px solid #f1caca;border-radius:9px;background:#fff7f7;color:#b42318;font-size:12px;cursor:pointer}
+#visitsList .followup-day-delete:hover{background:#feecec;border-color:#e7a6a6}
+#visitsList .followup-day-open.is-active .followup-day-title{color:var(--dp-primary)}
+#visitsList .followup-day-open:focus-visible,#visitsList .followup-day-delete:focus-visible{outline:2px solid var(--dp-primary);outline-offset:2px}
 .followup-plan-popover .followup-state{padding:8px;color:var(--dp-muted);font-size:10px}
 .followup-add-button,.followup-add-button.followup-add-exchange-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:max-content;min-height:40px;padding:7px 12px;border:1px solid var(--dp-primary);border-radius:10px;background:var(--dp-primary)!important;color:#fff!important;font:800 10px var(--dp-font,Cairo,sans-serif);white-space:nowrap;cursor:pointer}
 .followup-add-button:hover:not(:disabled),.followup-add-button.followup-add-exchange-button:hover:not(:disabled){border-color:var(--dp-primary-hover);background:var(--dp-primary-hover)!important;color:#fff!important}
@@ -223,7 +228,7 @@ body.support-delete-modal-open{overflow:hidden}
  .followup-plan-toolbar{gap:6px}
  .followup-plan-menu>summary{min-height:38px;padding:6px 8px;font-size:9px}
  .followup-add-button,.followup-add-button.followup-add-exchange-button{min-height:38px;padding:6px 8px;font-size:9px}
- .followup-plan-popover{width:min(380px,calc(100vw - 32px))}
+ .followup-plan-popover{width:min(440px,calc(100vw - 24px));max-height:min(68vh,480px)}
  .patient-plan-workspace-panel .visit-main-shell{padding:0}
  #planWorkspace .embedded-diet-plan>.visit-diet-inner{gap:9px!important}
  #planWorkspace .embedded-diet-plan>.visit-diet-inner>section:first-child{padding:10px!important;border-radius:12px!important}
