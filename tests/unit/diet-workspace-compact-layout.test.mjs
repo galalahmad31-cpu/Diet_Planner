@@ -9,18 +9,20 @@ const [builder, styles, profileStyles, html] = await Promise.all([
   readFile(new URL('../../patient-profile.html', import.meta.url), 'utf8')
 ]);
 
-test('compact food rows keep name, grams, household measure, notes and delete on one grid row', () => {
-  assert.match(builder, /<td class="dpb-food"/);
+test('compact food rows present a clean mobile item card with inline actions', () => {
+  assert.match(builder, /class="dpb-food-content"/);
+  assert.match(builder, /class="dpb-inline-delete" data-dpb-delete/);
   assert.match(builder, /<td class="dpb-grams"/);
   assert.match(builder, /<td class="dpb-household"/);
   assert.match(builder, /<td class="dpb-notes"/);
-  assert.match(builder, /<td class="dpb-actions no-print"/);
-  assert.match(styles, /grid-template-rows:minmax\(34px,auto\)/);
-  assert.ok(styles.includes('.dpb-table--compact td{display:flex;grid-row:1'));
-  for (const [field,column] of [['food','1'],['grams','2'],['household','3'],['notes','4'],['actions','5']]) {
-    assert.ok(styles.includes('.dpb-table--compact td.dpb-' + field + '{grid-column:' + column), field + ' must have its own column');
-  }
-  assert.doesNotMatch(styles, /grid-template-rows:auto auto/);
+  assert.match(builder, /compact\?'إضافة ملاحظة'/);
+  assert.match(styles, /grid-template-rows:auto auto auto/);
+  assert.match(styles, /\.dpb-table--compact td\.dpb-food\{grid-column:1\/-1;grid-row:1/);
+  assert.match(styles, /\.dpb-table--compact td\.dpb-grams\{grid-column:1;grid-row:2/);
+  assert.match(styles, /\.dpb-table--compact td\.dpb-household\{grid-column:2;grid-row:2/);
+  assert.match(styles, /\.dpb-table--compact td\.dpb-notes\{grid-column:1\/-1;grid-row:3/);
+  assert.doesNotMatch(builder, /compact\?'<td class="dpb-actions/);
+  assert.doesNotMatch(styles, /grid-template-rows:minmax\(34px,auto\)/);
 });
 
 test('patient navigation restores the contained segmented bar and filled active tab', () => {
