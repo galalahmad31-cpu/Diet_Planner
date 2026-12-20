@@ -21,7 +21,7 @@ test('compact food rows present a clean mobile item card with inline actions', (
   assert.match(styles, /\.dpb-table--compact td\.dpb-grams\{grid-column:1;grid-row:2/);
   assert.match(styles, /\.dpb-table--compact td\.dpb-household\{grid-column:2;grid-row:2/);
   assert.match(styles, /\.dpb-table--compact td\.dpb-notes\{grid-column:1\/-1;grid-row:3/);
-  assert.doesNotMatch(builder, /compact\?'<td class="dpb-actions/);
+  assert.match(builder, /editable&&!compact\\?'<td class="dpb-actions/);
   assert.doesNotMatch(styles, /grid-template-rows:minmax\(34px,auto\)/);
 });
 
