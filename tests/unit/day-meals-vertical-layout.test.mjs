@@ -12,7 +12,7 @@ test("day meals use a side navigation and one active editor on wide screens, the
   assert.ok(css.includes(workspace + "{display:grid;grid-template-columns:minmax(220px,28%) minmax(0,1fr)"));
   assert.ok(css.includes(navigation + "{display:grid;"));
   assert.ok(css.includes(editor + "{min-width:0;"));
-  assert.match(css, /@media\(max-width:850px\)[\s\S]*?\.day-meals-workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(css, /@media\(max-width:1100px\)[\s\S]*?\.day-meals-workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(js, /class="day-meal-nav-item/);
   assert.match(js, /class="day-meal-editor"/);
   assert.match(js, /function selectMeal\(dayId,mealId\)/);
