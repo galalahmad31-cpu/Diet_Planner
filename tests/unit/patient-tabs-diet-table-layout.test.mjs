@@ -26,7 +26,7 @@ test("diet plan table columns use one explicit colgroup and a readable tablet wi
   assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 3);
   assert.ok(styles.includes("@media(max-width:640px){\n .visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{min-width:0}"));
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
-  assert.ok(html.includes("diet-plan.css?v=20261207-day-toolbar-table-columns-v1"));
+  assert.ok(html.includes("diet-plan.css?v=20261220-clinical-workspace-v1"));
 });
 
 test("the compact phone table layout and dynamic loader cache keys stay intact", async () => {
@@ -39,6 +39,6 @@ test("the compact phone table layout and dynamic loader cache keys stay intact",
   assert.ok(css.includes(".dpb-table--compact{display:block;width:100%;min-width:0;table-layout:fixed"));
   assert.ok(css.includes(".dpb-table--compact thead{display:none}"));
   assert.ok(profileJs.includes("js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"));
-  assert.ok(profileHtml.includes("patient-profile.js?v=20261220-plan-menu-delete-refresh-v1"));
+  assert.ok(profileHtml.includes("patient-profile.js?v=20261220-clinical-workspace-v1"));
   assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"'));
 });
