@@ -544,7 +544,8 @@
       const meta = document.createElement('small');
       meta.className = 'followup-day-meta';
       const planType = String(plan.plan_name || '').includes('البدائل') ? 'خطة بالبدائل' : 'خطة بالجرامات';
-      meta.textContent = planType;
+      const planDate = formatPlanDate(plan.start_date);
+      meta.textContent = planDate ? `${planType} · ${planDate}` : planType;
 
       copy.append(title, meta);
       openButton.append(number, copy);
@@ -553,9 +554,13 @@
       deleteButton.type = 'button';
       deleteButton.className = 'followup-day-delete';
       deleteButton.title = 'حذف الخطة';
-      deleteButton.setAttribute('aria-label', 'حذف الخطة');
+      deleteButton.setAttribute('aria-label', 'حذف ' + (plan.plan_name || 'الخطة'));
       deleteButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
-      deleteButton.addEventListener('click', () => void deleteNutritionPlan(plan));
+      deleteButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void deleteNutritionPlan(plan);
+      });
 
       row.append(openButton, deleteButton);
       list.appendChild(row);
@@ -1529,6 +1534,8 @@
     $('cancelEditButton')?.addEventListener('click', cancelEditing);
     setEditing(false);
     window.addEventListener('dp-exchange-plan-deleted', () => {
+      const menu = $('visitsList')?.closest('.followup-plan-menu');
+      if (menu) menu.open = true;
       closePlanWorkspace();
       void loadNutritionPlans({ keepMenuOpen: true });
     });
