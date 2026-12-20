@@ -560,6 +560,15 @@ async function savePrivacyPolicy(){
 }
 
 
+function renderProfessionalReviewPager(){
+ const host=$('professionalReviewPager'),page=state.professionalReviewPage,total=state.professionalReviewTotal;
+ host.replaceChildren();
+ const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+ const info=document.createElement('span');info.textContent='صفحة '+(page+1)+' من '+pages+' — '+total+' ملف';
+ const prev=document.createElement('button');prev.type='button';prev.className='btn btn-outline';prev.textContent='السابق';prev.disabled=page===0;prev.onclick=()=>loadProfessionalReviewPage(page-1);
+ const next=document.createElement('button');next.type='button';next.className='btn btn-outline';next.textContent='عرض 20 التالية';next.disabled=(page+1)*PAGE_SIZE>=total;next.onclick=()=>loadProfessionalReviewPage(page+1);
+ host.append(prev,info,next);
+}
 function renderProfessionalReviewCounts(counts){
  $('professionalReviewPendingCount').textContent=counts.pending_review||0;
  $('professionalReviewPendingStat').textContent=counts.pending_review||0;
