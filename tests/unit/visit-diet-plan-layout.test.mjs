@@ -61,7 +61,9 @@ test('diet plan styles have a single compact layout definition without appended 
   assert.match(styles, /#daysContainer \.visit-diet-actions\{display:flex;flex:0 0 auto/);
   assert.match(styles, /\.day-notes-editor\{display:grid/);
   assert.match(styles, /\.day-notes-textarea\{display:block;width:100%/);
-  assert.match(styles, /\.dpb-table--compact\{width:100%;min-width:0;table-layout:fixed\}/);
+  assert.doesNotMatch(styles, /\\.dpb-table--compact/);
+  const builderStyles = await readFile(new URL('../../css/diet-builder.css', import.meta.url), 'utf8');
+  assert.match(builderStyles, /\\.dpb-table--compact\\{width:100%;min-width:0;table-layout:fixed\\}/);
 });
 
 test('patient daily summary keeps four visible circular progress indicators on wide screens', async () => {
