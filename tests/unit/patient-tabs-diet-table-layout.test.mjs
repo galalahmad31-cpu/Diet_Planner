@@ -41,6 +41,6 @@ test("the compact phone table layout and dynamic loader cache keys stay intact",
   assert.ok(css.includes(".dpb-table--compact{display:block;width:100%;min-width:0;table-layout:fixed"));
   assert.ok(css.includes(".dpb-table--compact thead{display:none}"));
   assert.ok(profileJs.includes("js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"));
-  assert.ok(profileHtml.includes("patient-profile.js?v=20261220-clinical-workspace-v1"));
+  assert.ok(profileHtml.includes("patient-profile.js?v=20261220-day-notes-measure-v1"));
   assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261207-explicit-table-colgroup-v1"'));
 });
