@@ -52,7 +52,7 @@ test('diet plan styles have a single compact layout definition without appended 
   assert.equal((styles.match(/Diet-plan editor — single source of layout rules/g)||[]).length, 1);
   assert.ok((styles.match(/#daysContainer \.day-toolbar-row\{/g)||[]).length >= 1);
   assert.ok((styles.match(/#daysContainer \.day-meal-nav-item\{/g)||[]).length >= 1);
-  assert.match(styles, /\.dpn-ring\{display:none\}/);
+  assert.doesNotMatch(styles, /\.dpn-ring\{display:none\}/);
   assert.match(styles, /#daysContainer \.day-toolbar-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.match(styles, /#daysContainer \.day-meals-workspace\{display:grid;grid-template-columns:minmax\(220px,28%\) minmax\(0,1fr\)/);
   assert.match(styles, /@media\(max-width:1100px\)[\s\S]*?\.day-meals-workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
@@ -61,7 +61,7 @@ test('diet plan styles have a single compact layout definition without appended 
   assert.match(styles, /#daysContainer \.visit-diet-actions\{display:flex;flex:0 0 auto/);
   assert.match(styles, /\.day-notes-editor\{display:grid/);
   assert.match(styles, /\.day-notes-textarea\{display:block;width:100%/);
-  assert.match(styles, /\.dpb-table--compact\{min-width:760px\}/);
+  assert.match(styles, /\.dpb-table--compact\{width:100%;min-width:760px;table-layout:fixed\}/);
 });
 
 test('patient daily summary keeps four visible circular progress indicators on wide screens', async () => {
