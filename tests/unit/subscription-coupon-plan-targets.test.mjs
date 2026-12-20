@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const migration = readFileSync(new URL('../../supabase/migrations/20261220021954_add_subscription_coupon_plan_targets.sql', import.meta.url), 'utf8');
+const scopeMigration = readFileSync(new URL('../../supabase/migrations/20261220022357_lock_used_subscription_coupon_plan_scope.sql', import.meta.url), 'utf8');
+const inactivePlanMigration = readFileSync(new URL('../../supabase/migrations/20261220022409_allow_existing_inactive_coupon_plans_on_edit.sql', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const adminJs = readFileSync(new URL('../../js/admin-books.js', import.meta.url), 'utf8');
 
@@ -37,4 +39,15 @@ test('the target relation is protected by RLS and admin-only read access', () =>
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /create policy subscription_coupon_plans_admin_read[\s\S]*?using \(\(select public\.is_admin\(\)\)\)/i);
   assert.match(migration, /revoke all on public\.subscription_coupon_plans from anon,\s*authenticated/i);
+});
+
+test('used coupons cannot silently change their selected plan set', () => {
+  assert.match(scopeMigration, /v_all is distinct from v_coupon\.applies_to_all/i);
+  assert.match(scopeMigration, /not cp\.plan_id=any\(v_plan_ids\)/i);
+  assert.match(scopeMigration, /not exists \([\s\S]*?cp\.plan_id=requested\.plan_id/i);
+  assert.match(scopeMigration, /لا يمكن تغيير الكود أو نوع\/قيمة الخصم أو نطاق الباقات/);
+});
+
+test('editing a used coupon remains possible if its existing target plan is now inactive', () => {
+  assert.match(inactivePlanMigration, /p\.is_active=true or exists \(select 1 from public\.subscription_coupon_plans cp where cp\.coupon_id=p_coupon_id and cp\.plan_id=p\.id\)/i);
 });
