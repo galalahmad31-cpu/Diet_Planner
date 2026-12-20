@@ -417,8 +417,8 @@ function closeAddMealModal(){
  if(modal)modal.classList.add('hidden');
  targetMealDayId=null;
 }
-function confirmCreateMeal(){const n=document.getElementById('newMealNameInput').value.trim();if(!n){showToast('يرجى كتابة اسم الوجبة','error');return}const d=daysData.find(x=>x.id===targetMealDayId);if(d&&isDayEditing(d.id)){const meal={id:'m_'+Date.now()+'_'+Math.random().toString(36).slice(2),name:n,items:[]};window.DietPlannerDietBuilder.addMeal(d.meals,meal);activeMealDetailsId=String(meal.id);renderDays();closeAddMealModal();showToast(`تمت إضافة ${n} بنجاح`);}}
-function deleteMeal(did,mid){openConfirmModal('حذف الوجبة','هل أنت متأكد من حذف هذه الوجبة بجميع عناصرها؟',()=>{const d=daysData.find(x=>x.id===did);if(d&&isDayEditing(did)){window.DietPlannerDietBuilder.removeMeal(d.meals,d.meals.findIndex(m=>m.id===mid));if(String(activeMealDetailsId)===String(mid))activeMealDetailsId=null;renderDays();showToast('تم حذف الوجبة بنجاح')}});}
+function confirmCreateMeal(){const n=document.getElementById('newMealNameInput').value.trim();if(!n){showToast('يرجى كتابة اسم الوجبة','error');return}const d=daysData.find(x=>x.id===targetMealDayId);if(d&&isDayEditing(d.id)){const meal={id:'m_'+Date.now()+'_'+Math.random().toString(36).slice(2),name:n,items:[]};window.DietPlannerDietBuilder.addMeal(d.meals,meal);activeMealDetailsId=String(meal.id);activeDayNotes=false;renderDays();closeAddMealModal();showToast(`تمت إضافة ${n} بنجاح`);}}
+function deleteMeal(did,mid){openConfirmModal('حذف الوجبة','هل أنت متأكد من حذف هذه الوجبة بجميع عناصرها؟',()=>{const d=daysData.find(x=>x.id===did);if(d&&isDayEditing(did)){window.DietPlannerDietBuilder.removeMeal(d.meals,d.meals.findIndex(m=>m.id===mid));if(String(activeMealDetailsId)===String(mid))activeMealDetailsId=null;activeDayNotes=false;renderDays();showToast('تم حذف الوجبة بنجاح')}});}
 
 async function openFoodModal(dayId,mealId){
  const day=daysData.find(item=>item.id===dayId),meal=day?.meals.find(item=>item.id===mealId);
@@ -649,6 +649,8 @@ async function applyFixedDiet(i){
     notes:it.notes||''
    }))
   }));
+  activeDayNotes=false;
+  activeMealDetailsId=day.meals[0]?String(day.meals[0].id):null;
   day.appliedFixedDietKey=diet.id;
   day.appliedFixedDietName=diet.name;
   renderDays();
@@ -722,8 +724,8 @@ function isPersistedDayId(id){
 function renderDayCard(d,di){
  const calc=calculateDay(d),meals=d.meals||[];
  const targets={cal:num(patientInfo.targetCal),carb:num(patientInfo.targetCarb),pro:num(patientInfo.targetPro),fat:num(patientInfo.targetFat)};
- const selectedMeal=meals.find(meal=>String(meal.id)===String(activeMealDetailsId))||meals[0]||null;
- activeMealDetailsId=selectedMeal?String(selectedMeal.id):null;
+ const selectedMeal=activeDayNotes?null:(meals.find(meal=>String(meal.id)===String(activeMealDetailsId))||meals[0]||null);
+ if(!activeDayNotes)activeMealDetailsId=selectedMeal?String(selectedMeal.id):null;
  const icons=['🍳','🍎','🍽️','🥜','🥣'];
  const mealNavigation=meals.map((meal,index)=>{
   const mealTotals=calculateDay({meals:[meal]});
@@ -734,8 +736,11 @@ function renderDayCard(d,di){
    <span class="day-meal-nav-copy"><strong>${escapeHtml(meal.name||'وجبة')}</strong><small>${count} أصناف · ${num(mealTotals.cal)} kcal</small></span>
    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
   </button>`;
- }).join('');
+ }).join('')+`<button type="button" class="day-meal-nav-item day-notes-nav-item day-action-always${activeDayNotes?' is-active':''}" data-day-notes-select aria-pressed="${activeDayNotes?'true':'false'}" onclick="window.dietPlan.selectDayNotes('${escapeHtml(d.id)}')"><span class="day-meal-nav-icon" aria-hidden="true">📝</span><span class="day-meal-nav-copy"><strong>ملاحظات اليوم</strong><small>${d.notes?'توجد ملاحظات محفوظة':'إضافة ملاحظات'}</small></span><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>`;
  let mealEditor='<div class="day-meal-editor-empty">اختر وجبة من القائمة أو أضف وجبة جديدة لبدء إعدادها.</div>';
+ if(activeDayNotes){
+  mealEditor=`<section class="day-notes-editor" aria-label="ملاحظات اليوم"><header class="day-notes-editor-header"><span class="day-notes-editor-icon" aria-hidden="true">📝</span><div><strong>ملاحظات اليوم</strong><small>اكتب التعليمات أو التنبيهات الخاصة بهذا اليوم</small></div></header><textarea class="day-notes-textarea" rows="8" oninput="window.dietPlan.updateDayNotes('${escapeHtml(d.id)}',this.value)" placeholder="اكتب ملاحظات اليوم هنا بحرية...">${escapeHtml(d.notes||'')}</textarea><p class="day-notes-editor-hint">تُحفظ الملاحظات مع اليوم عند الضغط على زر «حفظ».</p></section>`;
+ }
  if(selectedMeal){
   const mealIndex=meals.indexOf(selectedMeal);
   const rows=(selectedMeal.items||[]).map(item=>{
@@ -766,7 +771,7 @@ function renderDayCard(d,di){
   <div class="day-card-body">
    ${window.DietPlannerNutritionSummary.renderTargets(calc,targets,{title:'إجمالي اليوم',subtitle:'القيم المحسوبة من الأصناف والكميات'})}
    <section class="day-tools" aria-label="أدوات اليوم"><div class="day-primary-actions no-print"><button type="button" onclick="window.dietPlan.openAddMealModal('${escapeHtml(d.id)}')" class="day-add-meal-btn"><i class="fa-solid fa-plus" aria-hidden="true"></i> إضافة وجبة</button><button type="button" onclick="window.dietPlan.openFixedMeals('${escapeHtml(d.id)}')" class="day-fixed-meal-btn"><i class="fa-solid fa-book-open" aria-hidden="true"></i> تطبيق وجبة محفوظة</button></div>
-    <details class="day-notes-disclosure no-print"><summary><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> ملاحظات اليوم ${d.notes?'•':''}</summary><textarea rows="2" oninput="window.dietPlan.updateDayNotes('${escapeHtml(d.id)}',this.value)" placeholder="أضف ملاحظة خاصة بهذا اليوم" class="day-note-input">${escapeHtml(d.notes||'')}</textarea></details></section>
+   </section>
    <section class="day-meals-workspace" aria-label="محرر وجبات اليوم">
     <nav class="day-meal-navigation" aria-label="اختيار الوجبة">${mealNavigation||'<div class="day-meal-navigation-empty">لم تُضف وجبات لهذا اليوم.</div>'}</nav>
     <div class="day-meal-editor-panel">${mealEditor}</div>
@@ -776,6 +781,7 @@ function renderDayCard(d,di){
 }
 let activeDayDetailsId=null;
 let activeMealDetailsId=null;
+let activeDayNotes=false;
 function renderActiveDayDetails(){
  if(!activeDayDetailsId)return;
  const dayIndex=daysData.findIndex(d=>String(d.id)===activeDayDetailsId);
@@ -784,9 +790,9 @@ function renderActiveDayDetails(){
  const day=daysData[dayIndex];
  container.innerHTML=renderDayCard(day,dayIndex);
  setDayEditMode(day.id,!!dayEditModes[String(day.id)]);
- container.querySelectorAll('.day-note-input').forEach(el=>{
+ container.querySelectorAll('.day-notes-textarea').forEach(el=>{
   el.style.height='auto';
-  el.style.height=el.scrollHeight+'px';
+  el.style.height=Math.max(220,el.scrollHeight)+'px';
  });
 }
 function openDayDetails(id){
@@ -794,6 +800,7 @@ function openDayDetails(id){
  if(!day)return;
  activeDayDetailsId=String(day.id);
  activeMealDetailsId=null;
+ activeDayNotes=false;
  renderDays();
 }
 function selectMeal(dayId,mealId){
@@ -801,7 +808,16 @@ function selectMeal(dayId,mealId){
  if(!day||!(day.meals||[]).some(meal=>String(meal.id)===String(mealId)))return;
  activeDayDetailsId=String(day.id);
  activeMealDetailsId=String(mealId);
+ activeDayNotes=false;
  renderDays();
+}
+function selectDayNotes(dayId){
+ const day=daysData.find(item=>String(item.id)===String(dayId));
+ if(!day)return;
+ activeDayDetailsId=String(day.id);
+ activeDayNotes=true;
+ renderDays();
+ document.querySelector('.day-notes-textarea')?.focus({preventScroll:true});
 }
 function closeDayDetails(){
  activeDayDetailsId=null;
@@ -911,6 +927,7 @@ async function openPlan(planId=null, createNew=false){
  activePlanStartDate=null;
  activePlanName=null;
  activeMealDetailsId=null;
+ activeDayNotes=false;
  daysData=[];
  savedDaysData=[];
  dayEditModes={};
@@ -920,6 +937,6 @@ async function openPlan(planId=null, createNew=false){
  return init();
 }
 
-window.dietPlan = {escapeHtml, num, cloneDays, showToast, openConfirmModal, closeConfirmModal, scaleHouseholdMeasure, formatHouseholdNumber, currentUser, loadPatient, loadFoods, ensureAllFoods, loadPlan, isDayEditing, setDayEditMode, editDay, saveDay, addNewDay, openDayDetails, selectMeal, closeDayDetails, duplicateDay, updateDayTitle, updateDayNotes, toggleMealNameEditor, updateMealName, deleteDay, openAddMealModal, closeAddMealModal, confirmCreateMeal, deleteMeal, openFoodModal, updateMealItemGrams, updateMealItemNotes, deleteFoodItemFromMeal, renderDays, syncFixedMeals, renderFixedMealsList, initFixedMealsSearch, openFixedMeals, closeFixedMeals, applyFixedDiet, newCloudUuid, openPrintSettingsModal, closePrintSettingsModal, executePrint, goBack, init, openPlan};
+window.dietPlan = {escapeHtml, num, cloneDays, showToast, openConfirmModal, closeConfirmModal, scaleHouseholdMeasure, formatHouseholdNumber, currentUser, loadPatient, loadFoods, ensureAllFoods, loadPlan, isDayEditing, setDayEditMode, editDay, saveDay, addNewDay, openDayDetails, selectMeal, selectDayNotes, closeDayDetails, duplicateDay, updateDayTitle, updateDayNotes, toggleMealNameEditor, updateMealName, deleteDay, openAddMealModal, closeAddMealModal, confirmCreateMeal, deleteMeal, openFoodModal, updateMealItemGrams, updateMealItemNotes, deleteFoodItemFromMeal, renderDays, syncFixedMeals, renderFixedMealsList, initFixedMealsSearch, openFixedMeals, closeFixedMeals, applyFixedDiet, newCloudUuid, openPrintSettingsModal, closePrintSettingsModal, executePrint, goBack, init, openPlan};
 window.__dpDietPlanLoadError = null;
 })();
