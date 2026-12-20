@@ -24,9 +24,8 @@ test("diet plan table columns use one explicit colgroup and adapt to the availab
   assert.ok(renderer.includes("const columns="));
   assert.ok(renderer.includes("<colgroup>"));
   assert.ok(renderer.includes("</colgroup>"));
-  assert.ok(styles.includes(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:10px}"));
-  assert.equal(styles.split(".visit-main-shell .embedded-diet-plan #daysContainer .dpb-table{").length - 1, 3);
-  assert.match(styles, /\.visit-main-shell \.embedded-diet-plan #daysContainer \.dpb-table\{width:100%;min-width:0/);
+  assert.doesNotMatch(styles, /#daysContainer \.dpb-table(?:-wrap)?(?:--compact)?\{/);
+  assert.ok(builderCss.includes(".dpb-table--compact .dpb-household{width:28%;min-width:190px;"));
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
   assert.ok(html.includes("diet-plan.css?v=20261220-mobile-household-cards-v3"));
 });
