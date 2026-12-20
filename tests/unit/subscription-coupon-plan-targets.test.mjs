@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const migration = readFileSync(new URL('../../supabase/migrations/20261220021954_add_subscription_coupon_plan_targets.sql', import.meta.url), 'utf8');
+const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
+const adminJs = readFileSync(new URL('../../js/admin-books.js', import.meta.url), 'utf8');
+
+test('the unified coupon form offers one all-plans switch and a targeted plan selector', () => {
+  assert.equal((adminHtml.match(/id="couponAdminAllPlans"/g) || []).length, 1);
+  assert.equal((adminHtml.match(/id="couponAdminPlans"/g) || []).length, 1);
+  assert.match(adminJs, /couponAdminPlans.*selectedOptions/);
+  assert.match(adminJs, /plan_ids:kind==="subscription"&&!allPlans\?selectedPlans:\[\]/);
+});
+
+test('admin save validates paid active plans and persists a single all-or-selected scope', () => {
+  assert.match(migration, /add column if not exists applies_to_all boolean not null default true/i);
+  assert.match(migration, /create table if not exists public\.subscription_coupon_plans/i);
+  assert.match(migration, /p\.is_active=true and p\.is_free_trial=false and p\.price>0/i);
+  assert.match(migration, /insert into public\.subscription_coupon_plans/i);
+  assert.match(migration, /delete from public\.subscription_coupon_plans where coupon_id=p_coupon_id/i);
+});
+
+test('coupon plan scope is enforced by both preview and final subscription creation', () => {
+  assert.equal((migration.match(/coupon_not_valid_for_selected_plan/g) || []).length, 2);
+  assert.match(migration, /function public\.preview_subscription_coupon\(p_plan_id uuid, p_code text\)/i);
+  assert.match(migration, /function public\.create_subscription\([\s\S]*?p_coupon_code text default null/i);
+});
+
+test('legacy subscription coupons retain all-plan scope and used coupon terms stay protected', () => {
+  assert.match(migration, /applies_to_all boolean not null default true/i);
+  assert.match(migration, /v_all is distinct from v_coupon\.applies_to_all/i);
+  assert.match(migration, /v_count>0 and \([\s\S]*?v_code is distinct from v_coupon\.code[\s\S]*?v_type is distinct from v_coupon\.discount_type[\s\S]*?v_value is distinct from v_coupon\.discount_value/i);
+});
+
+test('the target relation is protected by RLS and admin-only read access', () => {
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /create policy subscription_coupon_plans_admin_read[\s\S]*?using \(\(select public\.is_admin\(\)\)\)/i);
+  assert.match(migration, /revoke all on public\.subscription_coupon_plans from anon,authenticated/i);
+});
