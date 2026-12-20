@@ -843,7 +843,7 @@ function renderDays(){
   content.innerHTML='<div class="day-empty-state">لا توجد أيام غذائية بعد. أضف يومًا جديدًا للبدء.</div>';
   return;
  }
- if(!daysData.some(day=>String(day.id)===activeDayDetailsId))activeDayDetailsId=String(daysData[0].id);
+ if(!daysData.some(day=>String(day.id)===activeDayDetailsId)){activeDayDetailsId=String(daysData[0].id);activeMealDetailsId=null;activeDayNotes=false;}
  const options=daysData.map((day,index)=>'<option value="'+escapeHtml(day.id)+'"'+(String(day.id)===activeDayDetailsId?' selected':'')+'>'+escapeHtml(day.title||('اليوم '+(index+1)))+'</option>').join('');
  list.innerHTML='<label class="day-select-wrap"><select data-day-select aria-label="اختر اليوم">'+options+'</select></label>'+actions;
  renderActiveDayDetails();
