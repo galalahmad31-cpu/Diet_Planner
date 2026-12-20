@@ -473,7 +473,10 @@
     });
   }
 
-  async function loadNutritionPlans({ autoOpenLatest = false } = {}) {
+  async function loadNutritionPlans({ autoOpenLatest = false, keepMenuOpen = false } = {}) {
+    const menu = $('visitsList')?.closest('.followup-plan-menu');
+    const menuWasOpen = Boolean(menu?.open);
+    const focusWasInList = Boolean(menu?.contains(document.activeElement) && document.activeElement !== menu?.querySelector('summary'));
     const loading = $('visitsLoading');
     const empty = $('visitsEmpty');
     const list = $('visitsList');
@@ -500,6 +503,8 @@
     }
     if (!data?.length) {
       empty.hidden = false;
+      if (menu) menu.open = menuWasOpen || keepMenuOpen;
+      if (keepMenuOpen) menu?.querySelector('summary')?.focus({ preventScroll: true });
       return [];
     }
 
@@ -565,6 +570,9 @@
         button.classList.toggle('is-active', button.dataset.openPlan === activePlanId);
       });
     }
+
+    if (menu) menu.open = menuWasOpen || keepMenuOpen;
+    if (keepMenuOpen && focusWasInList) menu?.querySelector('summary')?.focus({ preventScroll: true });
 
     if (autoOpenLatest) {
       // The query is already ordered by latest update, then creation date.
@@ -825,7 +833,7 @@
       if (error) throw error;
 
       if (String($('planWorkspacePanel')?.dataset.planId || '') === String(plan.id)) closePlanWorkspace();
-      await loadNutritionPlans();
+      await loadNutritionPlans({ keepMenuOpen: true });
     } catch (error) {
       console.error('Delete nutrition plan failed:', error);
       await Swal.fire('تعذر الحذف', error.message || 'حدث خطأ أثناء حذف الخطة.', 'error');
@@ -1522,7 +1530,7 @@
     setEditing(false);
     window.addEventListener('dp-exchange-plan-deleted', () => {
       closePlanWorkspace();
-      void loadNutritionPlans();
+      void loadNutritionPlans({ keepMenuOpen: true });
     });
     window.addEventListener('dp-nutrition-plan-content-changed', () => {
       void loadNutritionPlans();
