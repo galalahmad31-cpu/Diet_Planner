@@ -96,8 +96,8 @@
     const profile = data || {};
     if ($("selfProfileName")) $("selfProfileName").value = profile.full_name || state.user.user_metadata?.full_name || "";
     if ($("selfProfilePhone")) $("selfProfilePhone").value = profile.phone || "";
-    if ($("selfProfileEmail")) $("selfProfileEmail").value = profile.email || state.user.email || "";
-    if ($("selfProfileType")) $("selfProfileType").value = profile.account_type === "patient" ? "مريض" : "حساب مريض";
+    if ($("selfProfileEmail")) $("selfProfileEmail").textContent = profile.email || state.user.email || "—";
+    if ($("selfProfileType")) $("selfProfileType").textContent = profile.account_type === "patient" ? "مريض" : "حساب مريض";
     if ($("portalWelcomeName")) $("portalWelcomeName").textContent = profile.full_name || "مرحبًا بك";
   }
 
