@@ -48,7 +48,7 @@ test('day edit, save, duplicate, delete and food workflows remain connected', ()
   assert.match(html, /id=\"daysContainer\"/);
 });
 
-test('diet plan styles have a single compact layout definition without appended override layers', () => {
+test('diet plan styles have a single compact layout definition without appended override layers', async () => {
   assert.equal((styles.match(/Diet-plan editor — single source of layout rules/g)||[]).length, 1);
   assert.ok((styles.match(/#daysContainer \.day-toolbar-row\{/g)||[]).length >= 1);
   assert.ok((styles.match(/#daysContainer \.day-meal-nav-item\{/g)||[]).length >= 1);
@@ -64,7 +64,6 @@ test('diet plan styles have a single compact layout definition without appended 
   assert.doesNotMatch(styles, /dpb-table--compact/);
   const builderStyles = await readFile(new URL('../../css/diet-builder.css', import.meta.url), 'utf8');
   assert.ok(builderStyles.includes('.dpb-table--compact{width:100%;min-width:0;table-layout:fixed}'));
-  assert.match(builderStyles, /\\.dpb-table--compact\\{width:100%;min-width:0;table-layout:fixed\\}/);
 });
 
 test('patient daily summary keeps four visible circular progress indicators on wide screens', async () => {
