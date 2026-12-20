@@ -17,5 +17,5 @@ test("compact food rows keep every field on one horizontal row at phone widths",
  }
  assert.doesNotMatch(phoneBlock,/grid-template-rows:auto auto/);
  assert.doesNotMatch(styles.slice(0,styles.indexOf("/* Phone compact rows:")),/dpb-table--compact/);
- assert.match(pageStyles,/\.dpb-table--compact\{min-width:700px\}/);
+ assert.match(pageStyles,/\.dpb-table--compact\{width:100%;min-width:760px;table-layout:fixed\}/);
 });
