@@ -367,7 +367,7 @@ body.patient-profile-page #plansPanel>.dashboard-panel{overflow:visible}
 }
 #patientEnergyPanel #calcTab .patient-inputs input,
 #patientEnergyPanel #calcTab .patient-inputs select,
-#patientEnergyPanel #calcTab .activity-row select,
+#patientEnergyPanel #calcTab .activity-row input,
 #patientEnergyPanel #calcTab .target-adjustment input{
   box-sizing:border-box;
   width:100%;
@@ -388,7 +388,7 @@ body.patient-profile-page #plansPanel>.dashboard-panel{overflow:visible}
 }
 #patientEnergyPanel #calcTab .activity-row{
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(180px,1.2fr) auto;
+  grid-template-columns:repeat(2,minmax(0,1fr)) auto;
   align-items:end;
   gap:9px;
   margin-top:10px;
@@ -398,6 +398,14 @@ body.patient-profile-page #plansPanel>.dashboard-panel{overflow:visible}
   background:transparent;
 }
 #patientEnergyPanel #calcTab .activity-row label{margin:0 0 4px}
+#patientEnergyPanel #calcTab .energy-factor-field{min-width:0}
+#patientEnergyPanel #calcTab .energy-formula-note{
+  margin:7px 0 0;
+  color:var(--dp-muted);
+  font:700 9px/1.5 var(--dp-font,Cairo,sans-serif);
+  text-align:left;
+  direction:ltr;
+}
 #patientEnergyPanel #calcTab .activity-row button{
   min-height:38px;
   padding:0 16px;
@@ -626,8 +634,7 @@ body.patient-profile-page #plansPanel>.dashboard-panel{overflow:visible}
 @media(max-width:760px){
   #patientEnergyPanel .embedded-calculator{padding:10px}
   #patientEnergyPanel #calcTab .patient-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
-  #patientEnergyPanel #calcTab .activity-row{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
-  #patientEnergyPanel #calcTab .activity-row label{grid-column:1/-1}
+  #patientEnergyPanel #calcTab .activity-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   #patientEnergyPanel #calcTab .activity-row button{grid-column:1/-1;width:100%}
   #patientEnergyPanel #calcTab .macro-footer{align-items:stretch;flex-direction:column}
   #patientEnergyPanel #calcTab .macro-footer button{width:100%}
