@@ -226,6 +226,28 @@
 .dashboard-notification-patient{color:#263b40;font-size:12px;font-weight:900;line-height:1.5}
 .dashboard-notification-action{color:#667b7d;font-size:11px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
 .dashboard-notification-date{flex:0 0 auto;color:#829497;font-size:10px;font-weight:800;white-space:nowrap;direction:ltr}
+
+.dashboard-notification-row.is-unread{
+  margin-block:4px;
+  padding-inline:10px;
+  border:1px solid color-mix(in srgb,var(--dp-success) 28%,var(--dp-border));
+  border-radius:12px;
+  background:color-mix(in srgb,var(--dp-success) 10%,var(--dp-surface));
+}
+.dashboard-notification-row.is-read{opacity:.78}
+.dashboard-notification-row-heading{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.dashboard-notification-unread-label{
+  display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;
+  background:color-mix(in srgb,var(--dp-success) 16%,var(--dp-surface));
+  color:var(--dp-success);font-size:9px;font-weight:900;line-height:1.5;
+}
+.dashboard-notification-body{color:var(--dp-text-2);font-size:10px;line-height:1.6}
+.dashboard-notification-unread-count{
+  display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;
+  padding:0 6px;border-radius:999px;background:#d94848;color:#fff;
+  font-size:10px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+}
+.dashboard-notification-unread-count[hidden]{display:none!important}
 .dashboard-notifications-empty,
 .dashboard-notifications-loading{
   display:flex;
@@ -244,10 +266,6 @@
   .dashboard-notification-action{font-size:10px}
   .dashboard-notification-date{font-size:9px}
 }
-@media(prefers-reduced-motion:reduce){
-}
-
-
 
 /* Home welcome card — public About page call to action */
 .dp-dashboard-about-link{
