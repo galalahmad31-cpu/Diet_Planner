@@ -6,20 +6,19 @@ function renderTable(rows,{editable=true,caption='أصناف الوجبة',compa
  const list=Array.isArray(rows)?rows:[];
  const body=list.map((row,index)=>{
   const key=esc(row.key??index);
-  const foodActions=editable&&compact?'<button type="button" class="dpb-inline-delete" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف '+esc(row.name||'الصنف')+'" title="حذف الصنف">حذف</button>':'';
   const foodContent='<div class="dpb-food-content"><span class="dpb-food-name-ar">'+esc(row.name||'صنف غير موجود')+'</span>'+(row.nameEn?'<span class="dpb-food-name-en">'+esc(row.nameEn)+'</span>':'')+'</div>';
-  return '<tr class="dpb-row" data-dpb-key="'+key+'">'+
-   '<td class="dpb-food" '+(row.pickKey!==undefined?'data-pick="'+esc(row.pickKey)+'"':'')+'>'+foodContent+foodActions+'</td>'+
+  const notesToggle=compact&&editable?'<button type="button" class="dpb-notes-toggle" data-dpb-notes-toggle aria-expanded="false" aria-label="إظهار ملاحظة الصنف" title="ملاحظة الصنف"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i></button>':'';
+  const deleteButton=editable?'<button type="button" class="'+(compact?'dpb-inline-delete':'dpb-delete-button')+'" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف '+esc(row.name||'الصنف')+'" title="حذف الصنف"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span class="dpb-delete-label">حذف</span></button>':'';
+  return '<tr class="dpb-row" data-dpb-key="'+key+'"><td class="dpb-food" '+(row.pickKey!==undefined?'data-pick="'+esc(row.pickKey)+'"':'')+'>'+foodContent+'</td>'+
    '<td class="dpb-grams">'+(editable?'<input type="number" min="0" step="1" data-dpb-field="grams" value="'+esc(row.grams??0)+'" aria-label="الكمية بالجرام" '+(row.gramsChange||'')+'><span>جم</span>':esc(row.grams??0)+' جم')+'</td>'+
    '<td class="dpb-household">'+esc(row.household||'—')+'</td>'+
-   '<td class="dpb-notes">'+(editable?'<input type="text" data-dpb-field="notes" value="'+esc(row.notes||'')+'" placeholder="'+(compact?'إضافة ملاحظة':'ملاحظة الصنف')+'" aria-label="ملاحظة الصنف" '+(row.notesChange||'')+'>':esc(row.notes||'—'))+'</td>'+
-   (editable&&!compact?'<td class="dpb-actions no-print"><button type="button" data-dpb-delete '+(row.deleteAction||'')+' aria-label="حذف الصنف" title="حذف الصنف">حذف</button></td>':'')+
-  '</tr>';
+   '<td class="dpb-notes">'+(editable?notesToggle+'<input type="text" data-dpb-field="notes" value="'+esc(row.notes||'')+'" placeholder="ملاحظة..." aria-label="ملاحظة الصنف" '+(row.notesChange||'')+'>':esc(row.notes||'—'))+'</td>'+
+   (editable?'<td class="dpb-actions no-print">'+deleteButton+'</td>':'')+'</tr>';
  }).join('');
- const columnWidths=compact?[36,16,30,18]:(editable?[28,14,28,18,12]:[36,14,29,21]);
+ const columnWidths=compact?(editable?[34,16,25,15,10]:[38,17,29,16]):(editable?[28,14,28,18,12]:[36,14,29,21]);
  const columns='<colgroup>'+columnWidths.map(width=>'<col style="width:'+width+'%">').join('')+'</colgroup>';
- const headers='<th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable&&!compact?'<th class="no-print">إجراء</th>':'');
- return '<div class="dpb-table-wrap'+(compact?' dpb-table-wrap--compact':'')+'"><table class="dpb-table'+(compact?' dpb-table--compact':'')+'"><caption class="dpb-caption">'+esc(caption)+'</caption>'+columns+'<thead><tr>'+headers+'</tr></thead><tbody>'+(body||'<tr class="dpb-empty-row"><td colspan="'+(editable&&!compact?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
+ const headers='<th>الصنف</th><th>الكمية</th><th>المقياس المنزلي</th><th>ملاحظة</th>'+(editable?'<th class="no-print">إجراء</th>':'');
+ return '<div class="dpb-table-wrap'+(compact?' dpb-table-wrap--compact':'')+'"><table class="dpb-table'+(compact?' dpb-table--compact':'')+'"><caption class="dpb-caption">'+esc(caption)+'</caption>'+columns+'<thead><tr>'+headers+'</tr></thead><tbody>'+(body||'<tr class="dpb-empty-row"><td colspan="'+(editable?5:4)+'" class="dpb-empty">لا توجد أصناف مضافة لهذه الوجبة بعد</td></tr>')+'</tbody></table></div>';
 }
 function bind(root,handlers){
  if(!root)return;
@@ -37,6 +36,18 @@ function bind(root,handlers){
    handlers.onChange?.({key:row?.dataset.dpbKey,field:field.dataset.dpbField,value:field.value,row});
   });
   root.addEventListener('click',event=>{
+   const notesToggle=event.target.closest('[data-dpb-notes-toggle]');
+   if(notesToggle){
+    const row=notesToggle.closest('[data-dpb-key]');
+    const input=row?.querySelector('[data-dpb-field="notes"]');
+    if(!row||!input)return;
+    const expanded=notesToggle.getAttribute('aria-expanded')==='true';
+    notesToggle.setAttribute('aria-expanded',String(!expanded));
+    notesToggle.setAttribute('aria-label',expanded?'إظهار ملاحظة الصنف':'إخفاء ملاحظة الصنف');
+    row.classList.toggle('dpb-notes-open',!expanded);
+    if(!expanded){input.focus();}
+    return;
+   }
    const button=event.target.closest('[data-dpb-delete]');
    if(!button)return;
    const row=button.closest('[data-dpb-key]');
@@ -45,7 +56,6 @@ function bind(root,handlers){
   boundRoots.add(root);
  }
 }
-
 function formatHouseholdNumber(value){
  const n=Number(value);
  if(!Number.isFinite(n))return '—';
