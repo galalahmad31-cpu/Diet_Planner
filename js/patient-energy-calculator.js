@@ -59,10 +59,19 @@ function canApproveEnergyTargets() {
             const gender = document.getElementById('energyGender').value;
             const age = parseFloat(document.getElementById('energyAge').value);
             const weight = parseFloat(document.getElementById('energyWeight').value);
-            const activity = parseFloat(document.getElementById('calcActivity').value) || 1.2;
+            const activity = Number(document.getElementById('calcActivity').value);
+            const stress = Number(document.getElementById('calcStress').value);
 
             if (!Number.isFinite(age) || age < 0 || !Number.isFinite(weight) || weight <= 0) {
                 calcShowToast('أدخل العمر والوزن بشكل صحيح أولاً', 'error');
+                return;
+            }
+            if (!Number.isFinite(activity) || activity <= 0 || activity > 3.5) {
+                calcShowToast('أدخل معامل النشاط البدني كرقم أكبر من صفر ولا يتجاوز 3.5', 'error');
+                return;
+            }
+            if (!Number.isFinite(stress) || stress <= 0 || stress > 5) {
+                calcShowToast('أدخل معامل الإجهاد كرقم أكبر من صفر ولا يتجاوز 5', 'error');
                 return;
             }
 
@@ -87,12 +96,13 @@ function canApproveEnergyTargets() {
                 group = s.group;
             }
 
-            const tdee = Math.round(bmr * activity);
-            lastEnergyCalculation = { bmr: Math.round(bmr), tdee, group, activity };
+            const roundedBmr = Math.round(bmr);
+            const tdee = Math.round(roundedBmr * activity * stress);
+            lastEnergyCalculation = { bmr: roundedBmr, tdee, group, activity, stress };
             const approveButton = document.getElementById('approveEnergyTargetsBtn');
             if (approveButton) approveButton.disabled = !canApproveEnergyTargets();
 
-            document.getElementById('resBMR').textContent = Math.round(bmr);
+            document.getElementById('resBMR').textContent = roundedBmr;
             document.getElementById('resTDEE').textContent = tdee;
 
             document.getElementById('resEquation').textContent =
@@ -220,6 +230,7 @@ async function loadCalculatorPatientData() {
     document.getElementById('energyAge').value = data.energy_age ?? data.age ?? '';
     document.getElementById('energyHeight').value = data.energy_height_cm ?? data.height ?? '';
     document.getElementById('calcActivity').value = String(data.energy_activity_factor ?? '1.55');
+    document.getElementById('calcStress').value = String(data.energy_stress_factor ?? '1');
 
     const hasApproved = Number(data.energy_target_calories) > 0 && !!data.energy_approved_at;
     if (hasApproved) {
@@ -313,7 +324,8 @@ async function applyCustomTargetToPatient() {
         energy_age: Number(document.getElementById('energyAge').value),
         energy_height_cm: Number(document.getElementById('energyHeight').value) || null,
         energy_weight_kg: Number(document.getElementById('energyWeight').value),
-        energy_activity_factor: Number(document.getElementById('calcActivity').value),
+        energy_activity_factor: lastEnergyCalculation.activity,
+        energy_stress_factor: lastEnergyCalculation.stress,
         energy_bmr: lastEnergyCalculation.bmr,
         energy_tdee: lastEnergyCalculation.tdee,
         energy_adjustment: Number(document.getElementById('calcAdjustment').value) || 0,
@@ -380,7 +392,7 @@ function bindPatientEnergyCalculator() {
     document.getElementById('calculateEnergyBtn')?.addEventListener('click', calculateSelectedEnergy);
     document.getElementById('approveEnergyTargetsBtn')?.addEventListener('click', applyCustomTargetToPatient);
 
-    ['energyGender', 'energyAge', 'energyWeight', 'energyHeight', 'calcActivity'].forEach(id => {
+    ['energyGender', 'energyAge', 'energyWeight', 'energyHeight', 'calcActivity', 'calcStress'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', markEnergyCalculationStale);
         document.getElementById(id)?.addEventListener('change', markEnergyCalculationStale);
     });
