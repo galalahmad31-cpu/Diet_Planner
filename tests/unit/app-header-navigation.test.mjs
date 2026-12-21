@@ -19,7 +19,7 @@ test('navigation automatically reveals the active destination', () => {
   assert.match(js, /requestAnimationFrame\(\(\) => revealActiveNavigation\(track\)\)/);
 });
 
-test('mobile uses a fixed bottom horizontal bar with safe-area spacing', () => {
+test('mobile keeps the shared horizontal navigation at the top below the brand row', () => {
   assert.match(css, /@media\(max-width:767px\)/);
   assert.match(css, /\.dp-app-header__nav\{position:fixed;inset-inline:0;inset-block-end:0/);
   assert.match(css, /env\(safe-area-inset-bottom,0px\)/);
