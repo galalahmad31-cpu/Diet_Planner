@@ -27,7 +27,7 @@ test("diet plan table columns use one explicit colgroup and adapt to the availab
   assert.doesNotMatch(styles, /#daysContainer \.dpb-table(?:-wrap)?(?:--compact)?\{/);
   assert.ok(builderCss.includes(".dpb-table--compact .dpb-household{min-width:140px}"));
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
-  assert.ok(html.includes("diet-plan.css?v=20261220-compact-meal-items-v4"));
+  assert.ok(html.includes("diet-plan.css?v=20261221-clinical-meal-rows-v1"));
 });
 
 test("the compact food row adapts across phone, tablet and desktop", async () => {
