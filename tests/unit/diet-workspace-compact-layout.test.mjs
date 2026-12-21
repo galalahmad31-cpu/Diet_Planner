@@ -9,22 +9,20 @@ const [builder, styles, profileStyles, html] = await Promise.all([
   readFile(new URL('../../patient-profile.html', import.meta.url), 'utf8')
 ]);
 
-test('compact food rows present a clean mobile item card with inline actions', () => {
+test('compact food rows use one horizontal mobile row and responsive tables on larger screens', () => {
   assert.match(builder, /class="dpb-food-content"/);
-  assert.match(builder, /class="dpb-inline-delete" data-dpb-delete/);
+  assert.match(builder, /data-dpb-notes-toggle/);
+  assert.match(builder, /data-dpb-delete/);
   assert.match(builder, /<td class="dpb-grams"/);
   assert.match(builder, /<td class="dpb-household"/);
   assert.match(builder, /<td class="dpb-notes"/);
-  assert.match(builder, /compact\?'إضافة ملاحظة'/);
-  assert.match(styles, /grid-template-rows:auto auto auto/);
-  assert.match(styles, /\.dpb-table--compact td\.dpb-food\{grid-column:1\/-1;grid-row:1/);
-  assert.match(styles, /\.dpb-table--compact td\.dpb-grams\{grid-column:1;grid-row:2/);
-  assert.match(styles, /\.dpb-table--compact td\.dpb-household\{grid-column:2;grid-row:2/);
-  assert.match(styles, /\.dpb-table--compact td\.dpb-notes\{grid-column:1\/-1;grid-row:3/);
-  assert.ok(builder.includes('editable&&!compact?\'<td class="dpb-actions no-print"'));
-  assert.doesNotMatch(styles, /grid-template-rows:minmax\(34px,auto\)/);
+  assert.match(styles, /grid-template-columns:minmax\(0,1fr\) 68px 86px 34px 34px/);
+  assert.match(styles, /@media\(min-width:641px\)/);
+  assert.match(styles, /@media\(min-width:1101px\)/);
+  assert.match(styles, /tr\.dpb-notes-open td\.dpb-notes input/);
+  assert.doesNotMatch(styles, /grid-template-rows:auto auto auto/);
+  assert.doesNotMatch(profileStyles, /dpb-table--compact/);
 });
-
 test('patient navigation restores the contained segmented bar and filled active tab', () => {
   assert.match(profileStyles, /\.patient-module-tabs\{[\s\S]*?background:var\(--dp-surface-2\)/);
   assert.match(profileStyles, /html body \.patient-module-tabs>\.patient-module-tab\.is-active\{[^}]*background:var\(--dp-primary\)!important;[^}]*color:#fff!important/);
