@@ -27,7 +27,7 @@ test("diet plan table columns use one explicit colgroup and adapt to the availab
   assert.doesNotMatch(styles, /#daysContainer \.dpb-table(?:-wrap)?(?:--compact)?\{/);
   assert.ok(builderCss.includes(".dpb-table--compact .dpb-household{min-width:140px}"));
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
-  assert.ok(html.includes("diet-plan.css?v=20261221-clinical-meal-rows-v1"));
+  assert.ok(html.includes("diet-plan.css?v=20261221-mobile-meal-notes-fix-v1"));
 });
 
 test("the compact food row adapts across phone, tablet and desktop", async () => {
@@ -38,7 +38,7 @@ test("the compact food row adapts across phone, tablet and desktop", async () =>
     read("../../diet.html"),
     read("../../js/diet-builder.js")
   ]);
-  assert.ok(css.includes("grid-template-columns:minmax(0,1fr) 34px 68px 86px 34px"));
+  assert.ok(css.includes("grid-template-columns:minmax(0,1fr) 88px 34px"));
   assert.ok(css.includes("@media(min-width:641px)"));
   assert.ok(css.includes("@media(min-width:1101px)"));
   assert.ok(css.includes(".dpb-notes-toggle"));
