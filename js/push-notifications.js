@@ -27,6 +27,14 @@
     const json = subscription.toJSON();
     const keys = json.keys || {};
     if (!json.endpoint || !keys.p256dh || !keys.auth) throw new Error("Invalid browser push subscription.");
+    const { data: existing, error: lookupError } = await client.from("push_subscriptions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("endpoint", json.endpoint)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing) return;
+
     const { error } = await client.from("push_subscriptions").upsert({
       user_id: user.id, endpoint: json.endpoint, p256dh: keys.p256dh, auth: keys.auth,
       updated_at: new Date().toISOString()
