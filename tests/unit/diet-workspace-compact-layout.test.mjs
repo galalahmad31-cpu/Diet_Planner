@@ -16,7 +16,7 @@ test('compact food rows use one horizontal mobile row and responsive tables on l
   assert.match(builder, /<td class="dpb-grams"/);
   assert.match(builder, /<td class="dpb-household"/);
   assert.match(builder, /<td class="dpb-notes"/);
-  assert.match(styles, /grid-template-columns:minmax\(0,1fr\) 68px 86px 34px 34px/);
+  assert.match(styles, /grid-template-columns:minmax\(0,1fr\) 34px 68px 86px 34px/);
   assert.match(styles, /@media\(min-width:641px\)/);
   assert.match(styles, /@media\(min-width:1101px\)/);
   assert.match(styles, /tr\.dpb-notes-open td\.dpb-notes input/);
