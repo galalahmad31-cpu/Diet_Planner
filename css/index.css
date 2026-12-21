@@ -35,6 +35,7 @@ body.auth-page{
   width:64px;height:64px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.24);
   border-radius:20px;background:rgba(255,255,255,.14);font-size:29px;
 }
+.auth-brand-logo img,.auth-mobile-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
 .auth-brand-kicker{margin:34px 0 8px;color:#c8eee5;font-size:13px;font-weight:700}
 .auth-brand h1{margin:0;text-align:right;color:#fff;font-size:clamp(32px,4vw,46px);font-weight:800;letter-spacing:-1px}
 .auth-brand-description{max-width:390px;margin:16px 0 0;color:#e0f5ef;font-size:15px;line-height:2.1}
