@@ -1,9 +1,9 @@
-const CACHE_NAME = "diet-planner-pwa-shell-v5";
+const CACHE_NAME = "diet-planner-pwa-shell-v6";
 const APP_SCOPE = self.registration.scope;
 const OFFLINE_URL = new URL("offline.html", APP_SCOPE).href;
 const PRECACHE_URLS = [
   "offline.html", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/notification-badge.svg", "icons/icon-512.svg", "icons/icon-maskable.svg"
+  "icons/icon-192.png", "icons/notification-badge.svg", "icons/icon-maskable.svg"
 ].map(path => new URL(path, APP_SCOPE).href);
 
 self.addEventListener("install", event => {
