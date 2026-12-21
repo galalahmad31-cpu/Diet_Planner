@@ -25,7 +25,7 @@ test("one semantic renderer owns food rows, fields, notes and delete actions", (
 
 test("mobile food item stays on one compact horizontal row", () => {
  const mobile = styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1] || "";
- assert.match(mobile, /grid-template-columns:minmax\(0,1fr\) 34px 68px 86px 34px/);
+ assert.match(mobile, /grid-template-columns:minmax\\(0,1fr\\) 88px 34px/);
  assert.match(mobile, /td\.dpb-food\{justify-content:flex-start/);
  assert.match(mobile, /td\.dpb-grams input/);
  assert.match(mobile, /td\.dpb-household/);
@@ -61,8 +61,8 @@ test("desktop uses available width and retains clear action and note columns", (
 test("responsive meal-row rules remain centralized and assets are cache-busted", () => {
  assert.doesNotMatch(pageStyles, /dpb-table--compact/);
  assert.equal((styles.match(/Responsive meal-item grid:/g)||[]).length,1);
- assert.ok(profileHtml.includes("diet-builder.css?v=20261221-clinical-meal-rows-v1"));
- assert.ok(dietHtml.includes("diet-builder.css?v=20261221-clinical-meal-rows-v1"));
+ assert.ok(profileHtml.includes("diet-builder.css?v=20261221-mobile-meal-notes-fix-v1"));
+ assert.ok(dietHtml.includes("diet-builder.css?v=20261221-mobile-meal-notes-fix-v1"));
  assert.ok(dietHtml.includes("diet-builder.js?v=20261221-clinical-meal-rows-v1"));
  assert.ok(profileJs.includes("diet-builder.js?v=20261221-clinical-meal-rows-v1"));
 });
