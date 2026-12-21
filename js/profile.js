@@ -355,7 +355,43 @@
     }
   }
 
+  function activateProfileTab(name, moveFocus = false) {
+    const tabs = [...document.querySelectorAll('[data-profile-tab]')];
+    const panels = [...document.querySelectorAll('.profile-tab-panel[role="tabpanel"]')];
+    const selected = tabs.find((tab) => tab.dataset.profileTab === name);
+    if (!selected) return;
+
+    tabs.forEach((tab) => {
+      const active = tab === selected;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.id !== selected.getAttribute('aria-controls');
+    });
+    if (moveFocus) selected.focus();
+  }
+
+  function bindProfileTabs() {
+    const tabs = [...document.querySelectorAll('[data-profile-tab]')];
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateProfileTab(tab.dataset.profileTab));
+      tab.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        let next = index;
+        if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else next = (index + (event.key === 'ArrowLeft' ? 1 : -1) + tabs.length) % tabs.length;
+        activateProfileTab(tabs[next].dataset.profileTab, true);
+      });
+    });
+    activateProfileTab('doctor');
+  }
+
   function bindEvents() {
+    bindProfileTabs();
     $('profilePlansList')?.addEventListener('click', (event) => {
       const retry = event.target.closest('[data-plans-retry]');
       if (retry) loadPlans();
