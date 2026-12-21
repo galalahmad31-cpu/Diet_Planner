@@ -38,7 +38,7 @@ test("the compact food row adapts across phone, tablet and desktop", async () =>
     read("../../diet.html"),
     read("../../js/diet-builder.js")
   ]);
-  assert.ok(css.includes("grid-template-columns:minmax(0,1fr) 68px 86px 34px 34px"));
+  assert.ok(css.includes("grid-template-columns:minmax(0,1fr) 34px 68px 86px 34px"));
   assert.ok(css.includes("@media(min-width:641px)"));
   assert.ok(css.includes("@media(min-width:1101px)"));
   assert.ok(css.includes(".dpb-notes-toggle"));
