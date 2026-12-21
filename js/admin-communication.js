@@ -6,6 +6,7 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   let busy = false, historyActionBusy = false, searchTimer = null, searchSequence = 0;
   const selectedRecipients = new Map();
+  const excludedRecipients = new Map();
   const historyById = new Map();
   const modes = {notification:"إشعار",announcement:"إعلان",both:"إعلان وإشعار"};
   function setState(message){const node=$("communicationState");if(node)node.textContent=message||"";}
@@ -21,37 +22,54 @@
     $("communicationBody").maxLength=hasNotice?500:5000;
     $("communicationBody").rows=hasAnnouncement?4:3;
     $("communicationRecipientsField").hidden=!hasNotice||$("communicationAudience").value!=="selected_users";
+    $("communicationExclusionsField").hidden=!hasNotice;
     $("communicationSend").innerHTML='<i class="fa-solid fa-paper-plane"></i> '+(mode==="both"?"نشر الإعلان وإرسال الإشعار":mode==="announcement"?"نشر الإعلان":"إرسال الإشعار");
     renderSelectedRecipients();
   }
   function syncAudience(){
-    const visible=$("communicationPublishMode").value!=="announcement"&&$("communicationAudience").value==="selected_users";
-    $("communicationRecipientsField").hidden=!visible;renderSelectedRecipients();
+    const hasNotice=$("communicationPublishMode").value!=="announcement";
+    const visible=hasNotice&&$("communicationAudience").value==="selected_users";
+    $("communicationRecipientsField").hidden=!visible;
+    $("communicationExclusionsField").hidden=!hasNotice;
+    renderSelectedRecipients();renderExcludedRecipients();
   }
   function renderSelectedRecipients(){
-    const host=$("communicationSelectedRecipients");if(!host)return;
-    const items=[...selectedRecipients.values()];
-    host.innerHTML=items.length?'<div class="communication-selected-heading">تم اختيار '+items.length.toLocaleString("ar-EG")+' مستخدم</div>'+items.map(user=>'<span class="communication-recipient-chip">'+esc(user.full_name||user.email||"مستخدم")+'<button type="button" data-remove-recipient="'+esc(user.id)+'" aria-label="إزالة">×</button></span>').join(""):'<span class="communication-empty-selection">لم يتم اختيار أي مستخدم بعد.</span>';
+    renderRecipientChips("communicationSelectedRecipients",selectedRecipients,"مستخدم");
   }
-  function renderRecipientResults(users,message){
-    const host=$("communicationRecipientResults");if(!host)return;
+  function renderExcludedRecipients(){
+    renderRecipientChips("communicationExcludedRecipients",excludedRecipients,"مستثنى");
+  }
+  function renderRecipientChips(hostId,collection,label){
+    const host=$(hostId);if(!host)return;
+    const items=[...collection.values()];
+    host.innerHTML=items.length?'<div class="communication-selected-heading">'+(label==="مستثنى"?"الحسابات المستثناة: ":"تم اختيار ")+items.length.toLocaleString("ar-EG")+'</div>'+items.map(user=>'<span class="communication-recipient-chip">'+esc(user.full_name||user.email||"مستخدم")+'<button type="button" data-remove-'+(label==="مستثنى"?"excluded":"recipient")+'="'+esc(user.id)+'" aria-label="إزالة">×</button></span>').join(""):'<span class="communication-empty-selection">'+(label==="مستثنى"?"لم يتم تحديد أي استثناء.":"لم يتم اختيار أي مستخدم بعد.")+'</span>';
+  }
+  function renderRecipientResults(users,message,hostId,excluded=false){
+    const host=$(hostId);if(!host)return;
     if(message){host.textContent=message;return;}
     if(!users.length){host.textContent="لا توجد نتائج مطابقة.";return;}
-    host.innerHTML=users.map(user=>{const chosen=selectedRecipients.has(user.id),kind=user.account_type==="patient"?"مريض":user.account_type==="professional"?"مختص":"حساب";
-      return '<button type="button" class="communication-recipient-result'+(chosen?' selected':'')+'" data-add-recipient="'+esc(user.id)+'" aria-pressed="'+String(chosen)+'"><span class="communication-recipient-result-check">'+(chosen?'✓':'+')+'</span><span class="communication-recipient-result-info"><strong>'+esc(user.full_name||"بدون اسم")+'</strong><small>'+esc(user.email||user.phone||"لا توجد وسيلة اتصال")+'</small></span><span class="communication-recipient-account">'+kind+'</span></button>';
+    const collection=excluded?excludedRecipients:selectedRecipients;
+    users=users.filter(user=>user.role!=="admin");
+    host.innerHTML=users.map(user=>{const chosen=collection.has(user.id),kind=user.account_type==="patient"?"مريض":user.account_type==="professional"?"مختص":"حساب";
+      return '<button type="button" class="communication-recipient-result'+(chosen?' selected':'')+'" data-'+(excluded?"add-excluded":"add-recipient")+'="'+esc(user.id)+'" aria-pressed="'+String(chosen)+'"><span class="communication-recipient-result-check">'+(chosen?'✓':'+')+'</span><span class="communication-recipient-result-info"><strong>'+esc(user.full_name||"بدون اسم")+'</strong><small>'+esc(user.email||user.phone||"لا توجد وسيلة اتصال")+'</small></span><span class="communication-recipient-account">'+kind+'</span></button>';
     }).join("");
   }
-  async function searchRecipients(){
-    const term=$("communicationRecipientSearch").value.trim(),sequence=++searchSequence;
-    if(term.length<2){renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");return;}
-    const safeTerm=term.replace(/[,%()]/g," ").trim();if(!safeTerm){renderRecipientResults([],"أدخل اسمًا أو بريدًا أو رقم هاتف صالحًا.");return;}
-    renderRecipientResults([],"جاري البحث...");
+  async function searchAccounts(inputId,resultsId,excluded=false){
+    const term=$(inputId).value.trim(),sequence=++searchSequence;
+    if(term.length<2){renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.",resultsId,excluded);return;}
+    const safeTerm=term.replace(/[,%()]/g," ").trim();if(!safeTerm){renderRecipientResults([],"أدخل اسمًا أو بريدًا أو رقم هاتف صالحًا.",resultsId,excluded);return;}
+    renderRecipientResults([],"جاري البحث...",resultsId,excluded);
     try{
       const {data,error}=await db.from("profiles").select("id,full_name,email,phone,account_type,role").neq("role","admin").or("full_name.ilike.%"+safeTerm+"%,email.ilike.%"+safeTerm+"%,phone.ilike.%"+safeTerm+"%").order("full_name",{ascending:true}).limit(20);
-      if(error)throw error;if(sequence!==searchSequence)return;renderRecipientResults((data||[]).filter(user=>user.role!=="admin"));
-    }catch(error){console.error("Communication recipient search failed:",error);if(sequence===searchSequence)renderRecipientResults([],"تعذر البحث عن المستخدمين. تحقق من الاتصال والصلاحيات.");}
+      if(error)throw error;
+      if(sequence!==searchSequence)return;
+      renderRecipientResults(data||[],null,resultsId,excluded);
+    }catch(error){console.error("Communication account search failed:",error);if(sequence===searchSequence)renderRecipientResults([],"تعذر البحث عن المستخدمين. تحقق من الاتصال والصلاحيات.",resultsId,excluded);}
   }
+  function searchRecipients(){return searchAccounts("communicationRecipientSearch","communicationRecipientResults",false);}
+  function searchExcludedRecipients(){return searchAccounts("communicationExclusionSearch","communicationExclusionResults",true);}
   function scheduleRecipientSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(searchRecipients,250);}
+  function scheduleExclusionSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(searchExcludedRecipients,250);}
   async function loadCoupons(){
     const select=$("communicationCoupon");
     const [books,subscriptions]=await Promise.all([
@@ -174,6 +192,8 @@
     const couponId=couponType?couponParts[1]:null;
     if(couponSelection&&!couponId){setState("اختيار الكوبون غير صالح. حدّث القائمة وحاول مرة أخرى.");return;}
     const recipientIds=hasNotice&&audience==="selected_users"?[...selectedRecipients.keys()]:null;
+    const excludedRecipientIds=hasNotice&&excludedRecipients.size?[...excludedRecipients.keys()]:null;
+    if(recipientIds&&excludedRecipientIds&&recipientIds.some(id=>excludedRecipients.has(id))){setState("لا يمكن استثناء مستخدم تم اختياره ضمن الجمهور المحدد نفسه.");return;}
     const priority=Number($("communicationPriority").value),expiryValue=$("communicationExpiry").value;
     const expiresAt=expiryValue?new Date(expiryValue+"T23:59:59").toISOString():null;
     if(hasNotice&&body.length>500){setState("نص الإشعار يجب ألا يتجاوز 500 حرف.");return;}
@@ -187,7 +207,7 @@
       const audienceLabel=audience==="selected_users"?recipientIds.length+" مستخدم محدد":({all:"كل المستخدمين",active_subscribers:"المشتركون النشطون",professionals:"المختصون",patients:"المرضى"}[audience]);
       const confirmed=await window.DPConfirm.ask({title:"تأكيد "+modes[mode],message:mode==="both"?"سيُنشر الإعلان وتُرسل نسخة إشعار إلى "+audienceLabel+" ضمن معاملة واحدة.":mode==="announcement"?"سيظهر الإعلان في الصفحة الرئيسية للجمهور المحدد.":"سيُرسل الإشعار إلى "+audienceLabel+".",confirmText:"تأكيد النشر"});
       if(confirmed!==true)return;
-      const {data,error}=await db.rpc("admin_publish_communication",{p_mode:mode,p_title:title,p_body:body,p_notification_audience:hasNotice?audience:null,p_recipient_ids:recipientIds,p_coupon_id:couponId,p_coupon_type:couponType,p_announcement_audience:hasAnnouncement?$("communicationAnnouncementAudience").value:null,p_announcement_type:hasAnnouncement?$("communicationAnnouncementType").value:null,p_announcement_priority:hasAnnouncement?priority:null,p_announcement_expires_at:hasAnnouncement?expiresAt:null});
+      const {data,error}=await db.rpc("admin_publish_communication",{p_mode:mode,p_title:title,p_body:body,p_notification_audience:hasNotice?audience:null,p_recipient_ids:recipientIds,p_excluded_recipient_ids:excludedRecipientIds,p_coupon_id:couponId,p_coupon_type:couponType,p_announcement_audience:hasAnnouncement?$("communicationAnnouncementAudience").value:null,p_announcement_type:hasAnnouncement?$("communicationAnnouncementType").value:null,p_announcement_priority:hasAnnouncement?priority:null,p_announcement_expires_at:hasAnnouncement?expiresAt:null});
       if(error)throw error;if(!data?.success)throw new Error("لم يؤكد النظام اكتمال عملية النشر.");
       const pieces=[];if(data.announcement_id)pieces.push("نُشر الإعلان");if(data.recipient_count!==undefined&&hasNotice)pieces.push("أُرسل الإشعار إلى "+Number(data.recipient_count).toLocaleString("ar-EG")+" حساب");
       setState(pieces.join("، ")+" بنجاح.");form.reset();selectedRecipients.clear();$("communicationPublishMode").value="notification";$("communicationAudience").value="all";$("communicationRecipientSearch").value="";syncMode();syncAudience();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");
@@ -203,6 +223,7 @@
   $("communicationPublishMode")?.addEventListener("change",syncMode);
   $("communicationAudience")?.addEventListener("change",syncAudience);
   $("communicationRecipientSearch")?.addEventListener("input",scheduleRecipientSearch);
+  $("communicationExclusionSearch")?.addEventListener("input",scheduleExclusionSearch);
   $("communicationRecipientResults")?.addEventListener("click",event=>{
     const button=event.target.closest("[data-add-recipient]");if(!button)return;const id=button.dataset.addRecipient;
     if(selectedRecipients.has(id))selectedRecipients.delete(id);else{
@@ -212,6 +233,25 @@
     }searchRecipients();renderSelectedRecipients();
   });
   $("communicationSelectedRecipients")?.addEventListener("click",event=>{const button=event.target.closest("[data-remove-recipient]");if(!button)return;selectedRecipients.delete(button.dataset.removeRecipient);renderSelectedRecipients();searchRecipients();});
+  $("communicationRecipientResults")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-add-recipient]");if(!button)return;const id=button.dataset.addRecipient;
+    if(selectedRecipients.has(id))selectedRecipients.delete(id);else{
+      if(selectedRecipients.size>=500){setState("يمكن اختيار 500 مستخدم كحد أقصى.");return;}
+      const label=button.querySelector("strong")?.textContent||"",detail=button.querySelector("small")?.textContent||"",account=button.querySelector(".communication-recipient-account")?.textContent||"";
+      selectedRecipients.set(id,{id,full_name:label,email:detail,account_type:account==="مريض"?"patient":account==="مختص"?"professional":null});
+    }searchRecipients();renderSelectedRecipients();
+  });
+  $("communicationExclusionResults")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-add-excluded]");if(!button)return;const id=button.dataset.addExcluded;
+    if(excludedRecipients.has(id))excludedRecipients.delete(id);else{
+      if(excludedRecipients.size>=500){setState("يمكن استثناء 500 مستخدم كحد أقصى.");return;}
+      const label=button.querySelector("strong")?.textContent||"",detail=button.querySelector("small")?.textContent||"",account=button.querySelector(".communication-recipient-account")?.textContent||"";
+      excludedRecipients.set(id,{id,full_name:label,email:detail,account_type:account==="مريض"?"patient":account==="مختص"?"professional":null});
+    }searchExcludedRecipients();renderExcludedRecipients();
+  });
+  $("communicationExcludedRecipients")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-remove-excluded]");if(!button)return;excludedRecipients.delete(button.dataset.removeExcluded);renderExcludedRecipients();searchExcludedRecipients();
+  });
   $("communicationCampaignForm")?.addEventListener("submit",publish);
   $("communicationRefresh")?.addEventListener("click",()=>loadHistory().catch(error=>{$("communicationHistoryState").textContent="تعذر تحديث السجل.";console.error(error);}));
   $("communicationHistory")?.addEventListener("click",event=>{
@@ -227,4 +267,6 @@
   });
   window.DPAdminCommunication={load,loadHistory,openAnnouncementComposer};
   syncMode();syncAudience();
+  renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.","communicationRecipientResults");
+  renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.","communicationExclusionResults",true);
 })();
