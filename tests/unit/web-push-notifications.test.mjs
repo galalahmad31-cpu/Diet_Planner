@@ -46,6 +46,12 @@ test("the service worker displays pushes and routes clicks back into the app", (
   assert.match(worker, /showNotification/);
   assert.match(worker, /addEventListener\("notificationclick"/);
   assert.match(worker, /notifications\.html/);
+  assert.match(worker, /diet-planner-notification-\$\{/);
+  assert.match(worker, /client\.navigate\(target\)/);
+  assert.match(sender, /notification_id: notification\.id/);
+  assert.match(sender, /notifications\.html\?notification_id=/);
+  assert.match(notificationsPage, /focusPushNotification/);
+  assert.match(notificationsPage, /data-notification-card/);
 });
 
 test("professional and patient notification areas share one push client", () => {
