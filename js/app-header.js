@@ -145,7 +145,7 @@
       <div class="dp-app-header__brand-row">
         <div class="dp-app-header__brand">
           <a class="dp-app-header__logo-link" href="${base + homeHref}" aria-label="Diet Planner - الرئيسية">
-            <span class="dp-app-header__logo" aria-hidden="true"><img src="${base}icons/icon-maskable.svg?v=20261221-brand-v2" alt="" width="38" height="38"></span>
+            <span class="dp-app-header__logo" aria-hidden="true"><img src="${base}icons/icon-maskable.svg?v=20261221-brand-v3" alt="" width="38" height="38"></span>
           </a>
           <div class="dp-app-header__brand-copy"><strong>Diet Planner</strong></div>
         </div>
