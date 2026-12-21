@@ -181,6 +181,7 @@
   padding-bottom:12px;
   border-bottom:1px solid #edf2f1;
 }
+.dashboard-notification-title-row{display:flex;align-items:center;gap:8px;min-width:0}
 .dashboard-all-notifications{
   display:inline-flex;
   align-items:center;
