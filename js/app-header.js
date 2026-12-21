@@ -65,17 +65,11 @@
   let notificationChannel = null;
   let notificationUserId = null;
   let renderRevision = 0;
-  const HEADER_STATE_KEY = "dp-app-header-card-state";
-
-  const isMobileHeader = () => window.matchMedia?.("(max-width: 1100px)")?.matches === true;
-
-  function getSavedCollapsedState() {
-    if (isMobileHeader()) return true;
-    try {
-      return localStorage.getItem(HEADER_STATE_KEY) === "collapsed";
-    } catch {
-      return false;
-    }
+  const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+  function revealActiveNavigation(track) {
+    const active = track?.querySelector(".dp-app-header__link.is-active");
+    if (!active) return;
+    active.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest",inline:"center"});
   }
 
   if (new URLSearchParams(location.search).get("embed") === "1" ||
@@ -110,41 +104,6 @@
          (path === "article-view.html" && target === "article.html") ||
          (path === "job.html" && target === "jobs.html"))) return true;
     return false;
-  }
-
-  function setCollapsed(header, collapsed, persist = true) {
-    const mobile = isMobileHeader();
-    if (mobile) {
-      header.classList.toggle("is-collapsed", false);
-      header.classList.toggle("is-drawer-open", !collapsed);
-      document.body?.classList.remove("dp-header-sidebar-collapsed");
-      document.body?.classList.toggle("dp-header-drawer-open", !collapsed);
-    } else {
-      header.classList.remove("is-drawer-open");
-      document.body?.classList.remove("dp-header-drawer-open");
-      header.classList.toggle("is-collapsed", collapsed);
-      document.body?.classList.toggle("dp-header-sidebar-collapsed", collapsed);
-    }
-    const toggle = header.querySelector(".dp-app-header__collapse-toggle");
-    if (toggle) {
-      const actionLabel = mobile
-        ? (collapsed ? "فتح القائمة" : "إغلاق القائمة")
-        : (collapsed ? "توسيع القائمة الجانبية" : "طي القائمة الجانبية");
-      toggle.setAttribute("aria-expanded", String(!collapsed));
-      toggle.setAttribute("aria-label", actionLabel);
-      toggle.title = actionLabel;
-      const icon = toggle.querySelector("i");
-      if (icon) icon.className = mobile
-        ? "fa-solid " + (collapsed ? "fa-bars" : "fa-xmark")
-        : "fa-solid fa-angles-" + (collapsed ? "left" : "right");
-    }
-    if (persist && !mobile) {
-      try {
-        localStorage.setItem(HEADER_STATE_KEY, collapsed ? "collapsed" : "expanded");
-      } catch (error) {
-        console.warn("Could not save header display preference:", error);
-      }
-    }
   }
 
   function makeLink(item, role) {
@@ -186,11 +145,8 @@
           <a class="dp-app-header__logo-link" href="${base + homeHref}" aria-label="Diet Planner - الرئيسية">
             <span class="dp-app-header__logo" aria-hidden="true"><i class="fa-solid fa-leaf"></i></span>
           </a>
-          <div class="dp-app-header__brand-copy">
-            <strong>Diet Planner</strong>
-          </div>
+          <div class="dp-app-header__brand-copy"><strong>Diet Planner</strong></div>
         </div>
-        <button class="dp-app-header__collapse-toggle" type="button" aria-expanded="true" aria-controls="dp-app-header-nav" aria-label="طي القائمة الجانبية" title="طي القائمة الجانبية"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
         <div class="dp-app-header__account">
           <a class="dp-app-header__account-link dp-app-header__login" href="${base}login.html">تسجيل الدخول</a>
           <a class="dp-app-header__account-link dp-app-header__register" href="${base}login.html#register">إنشاء حساب</a>
@@ -198,65 +154,19 @@
           <button type="button" class="dp-app-header__theme" aria-label="تغيير المظهر" title="تغيير المظهر"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
         </div>
       </div>
-      <button class="dp-app-header__backdrop" type="button" tabindex="-1" aria-label="إغلاق قائمة التنقل"></button>
-      <nav class="dp-app-header__nav" id="dp-app-header-nav" aria-label="التنقل الرئيسي">
-        <button class="dp-app-header__drawer-close" type="button" aria-label="إغلاق قائمة التنقل">
-          <span>إغلاق القائمة</span><i class="fa-solid fa-xmark" aria-hidden="true"></i>
-        </button>
-        <div class="dp-app-header__track" id="dp-app-header-track"></div>
-      </nav>
+      <nav class="dp-app-header__nav" id="dp-app-header-nav" aria-label="التنقل الرئيسي"><div class="dp-app-header__track" id="dp-app-header-track"></div></nav>
       <div class="dp-app-header__page-title"></div>
       <div class="dp-app-header__context" hidden></div>`;
     const track = header.querySelector(".dp-app-header__track");
     const items = role === "patient" ? patientPages : role === "professional" ? (isAdmin ? [...professionalPages, adminPage] : professionalPages) : publicPages;
     items.forEach(item => track.append(makeLink(item, role)));
-    const navigationToggle = header.querySelector(".dp-app-header__collapse-toggle");
-    navigationToggle.addEventListener("click", () => {
-      const currentlyClosed = isMobileHeader()
-        ? !header.classList.contains("is-drawer-open")
-        : header.classList.contains("is-collapsed");
-      setCollapsed(header, !currentlyClosed);
-      if (isMobileHeader()) {
-        if (currentlyClosed) header.querySelector(".dp-app-header__track .dp-app-header__link")?.focus();
-        else navigationToggle.focus();
-      }
-    });
-    header.querySelector(".dp-app-header__drawer-close").addEventListener("click", () => {
-      setCollapsed(header, true);
-      navigationToggle.focus();
-    });
-    header.querySelector(".dp-app-header__backdrop").addEventListener("click", () => {
-      setCollapsed(header, true);
-      navigationToggle.focus();
-    });
-    header.addEventListener("keydown", event => {
-      if (!isMobileHeader() || !header.classList.contains("is-drawer-open")) return;
-      if (event.key === "Escape") {
-        setCollapsed(header, true);
-        navigationToggle.focus();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = [...header.querySelectorAll(".dp-app-header__nav a[href], .dp-app-header__nav button:not([disabled])")];
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
-    setCollapsed(header, getSavedCollapsedState(), false);
-    const syncHeaderBreakpoint = () => setCollapsed(header, getSavedCollapsedState(), false);
-    window.matchMedia?.("(max-width: 1100px)")?.addEventListener?.("change", syncHeaderBreakpoint);
+    requestAnimationFrame(() => revealActiveNavigation(track));
+    window.matchMedia?.("(max-width: 767px)")?.addEventListener?.("change", () => revealActiveNavigation(track));
     track.addEventListener("click", async event => {
       const link = event.target.closest(".dp-app-header__link");
       if (!link) return;
       const href = link.dataset.headerHref;
-      if (isMobileHeader()) setCollapsed(header, true);
+
       if (href.includes("#") && path === "patient-portal.html") {
         const section = href.split("#")[1];
         const navigate = window.DietPlannerPatientPortal?.navigateToSection;
