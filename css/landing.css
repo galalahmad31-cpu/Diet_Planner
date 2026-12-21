@@ -28,7 +28,7 @@
 .dp-landing-visual-orbit-two{width:270px;height:270px;border-style:dashed;opacity:.7}
 .dp-landing-preview{position:relative;z-index:1;width:min(100%,370px);padding:19px;border:1px solid rgba(255,255,255,.58);border-radius:20px;background:rgba(249,255,252,.96);color:#203C35;box-shadow:0 28px 65px rgba(0,29,23,.3);transform:rotate(-2deg)}
 .dp-landing-preview-head{display:flex;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid #E6EFEB}
-.dp-landing-preview-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#E3F3EC;color:#087F6B;font-size:17px}
+.dp-landing-preview-mark{width:38px;height:38px;display:block;overflow:hidden;border-radius:12px;line-height:0}.dp-landing-preview-mark img{display:block;width:100%;height:100%;object-fit:cover}
 .dp-landing-preview-head>span:nth-child(2){display:grid;gap:0;flex:1}
 .dp-landing-preview-head strong{font-size:12px;font-weight:900}
 .dp-landing-preview-head small{color:#81918B;font-size:9px;direction:ltr;text-align:right}
@@ -103,7 +103,7 @@
 .dp-landing-directory>a{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;min-height:43px;padding:9px 15px;border-radius:11px;background:#fff;color:#075B4D;font-size:10px;font-weight:900;text-decoration:none}
 .dp-landing-footer{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:58px;padding:25px 18px 20px;border-top:1px solid var(--dp-border);color:var(--dp-muted);text-align:center}
 .dp-landing-footer-brand{display:flex;align-items:center;gap:9px;color:var(--dp-text);text-decoration:none}
-.dp-landing-footer-brand>span{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:var(--dp-surface-3);color:var(--dp-primary)}
+.dp-landing-footer-brand>span{width:30px;height:30px;display:block;overflow:hidden;border-radius:9px;line-height:0}.dp-landing-footer-brand>span img{display:block;width:100%;height:100%;object-fit:cover}
 .dp-landing-footer-brand strong{font-size:13px;font-weight:900}
 .dp-landing-footer nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 20px}
 .dp-landing-footer nav a{color:var(--dp-text-2);font-size:10px;text-decoration:none}
