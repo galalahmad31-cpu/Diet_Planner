@@ -190,3 +190,19 @@ body.subscription-modal-open{overflow:hidden}
 .profile-subscription-coupon-row button:disabled{opacity:.6;cursor:wait}
 .profile-subscription-coupon-result{margin-top:8px;padding:10px 12px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2);color:var(--dp-text);font-size:11px;line-height:1.8;font-weight:700}
 @media(max-width:420px){.profile-subscription-coupon-row{flex-direction:column}.profile-subscription-coupon-row button{min-height:40px}}
+
+
+/* Profile page: compact three-tab workspace with one visible panel. */
+.profile-section-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:calc(100% - 32px);max-width:980px;margin:16px auto 12px;padding:6px;border:1px solid var(--dp-border,#dce8e3);border-radius:15px;background:var(--dp-surface-2,#edf4f1);box-shadow:0 3px 12px rgba(15,71,67,.035)}
+.profile-section-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:9px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--dp-text-2,#60736d);font:800 12px Cairo,sans-serif;white-space:nowrap;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease}
+.profile-section-tab i{font-size:13px;color:var(--dp-primary,#087f6b)}
+.profile-section-tab.is-active{background:var(--dp-surface,#fff);border-color:var(--dp-border,#dce8e3);color:var(--dp-primary,#087f6b);box-shadow:0 2px 8px rgba(15,71,67,.07)}
+.profile-section-tab:focus-visible{outline:2px solid var(--dp-primary,#087f6b);outline-offset:2px}
+.profile-tab-panels{width:100%;min-width:0}
+.profile-tab-panel[hidden]{display:none!important}
+.profile-tab-panel{width:100%;min-width:0}
+.profile-tab-panel>.glass{width:calc(100% - 32px);max-width:980px;margin:0 auto}
+.profile-tab-panel .profile-plans-section{width:calc(100% - 32px);max-width:1200px;margin:0 auto}
+@media(max-width:600px){.profile-section-tabs{width:calc(100% - 20px);gap:4px;margin:12px auto 10px;padding:4px;border-radius:13px}.profile-section-tab{min-height:42px;gap:5px;padding:8px 4px;font-size:10px;border-radius:9px}.profile-section-tab i{font-size:11px}.profile-tab-panel>.glass{width:calc(100% - 20px);padding:16px!important;border-radius:16px!important}.profile-tab-panel .profile-plans-section{width:calc(100% - 20px);margin:0 auto;padding:15px 12px;border-radius:16px}}
+@media(max-width:350px){.profile-section-tab{font-size:9px;gap:3px}.profile-section-tab i{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.profile-section-tab{transition:none}}
