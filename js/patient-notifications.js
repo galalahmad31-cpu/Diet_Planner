@@ -183,7 +183,8 @@
     empty.textContent = "لا توجد إشعارات أو تنبيهات حاليًا.";
     list.replaceChildren();
 
-    const visibleItems = root.hasAttribute("data-patient-notification-preview") ? items.slice(0, 3) : items;\n    visibleItems.forEach(item => {
+    const visibleItems = root.hasAttribute("data-patient-notification-preview") ? items.slice(0, 3) : items;
+    visibleItems.forEach(item => {
       const card = document.createElement("article");
       const unread = !item.read_at;
       card.className = "notification-card notification-event-card" + (unread ? " is-unread" : "");
