@@ -61,7 +61,7 @@
   }
 
   function cleanNotificationBody(value) {
-    return String(value || "").split(/\\r?\\n/).filter(line => !/^\\s*(?:نوع الكوبون|الكتب|كود الخصم|نوع الاشتراك):/u.test(line)).join("\\n").trim();
+    return String(value || "").split(/\r?\n/).filter(line => !/^\s*(?:نوع الكوبون|الكتب|كود الخصم|نوع الاشتراك):/u.test(line)).join("\n").trim();
   }
 
   function getDestination(type) {
@@ -183,7 +183,7 @@
     empty.textContent = "لا توجد إشعارات أو تنبيهات حاليًا.";
     list.replaceChildren();
 
-    items.forEach(item => {
+    const visibleItems = root.hasAttribute("data-patient-notification-preview") ? items.slice(0, 3) : items;\n    visibleItems.forEach(item => {
       const card = document.createElement("article");
       const unread = !item.read_at;
       card.className = "notification-card notification-event-card" + (unread ? " is-unread" : "");
