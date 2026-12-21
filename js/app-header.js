@@ -28,6 +28,7 @@
     ["books.html", "مكتبة الكتب", "fa-book-open"],
     ["patient-portal.html#portalTools", "أدوات التغذية", "fa-calculator"],
     ["feedback.html", "شاركنا رأيك", "fa-comment-dots"],
+    ["patient-notifications.html", "الإشعارات", "fa-bell"],
     ["patient-portal.html#portalProfileArea", "الصفحة الشخصية", "fa-user"],
     ["contact.html", "تواصل معنا", "fa-headset"]
   ];
