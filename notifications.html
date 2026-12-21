@@ -13,35 +13,79 @@ tailwind.config={theme:{extend:{fontFamily:{cairo:['Cairo','sans-serif']},colors
 </script>
 <link rel="stylesheet" href="css/notifications.css?v=20261125-persisted-read-v1">
 <link rel="stylesheet" href="css/push-notifications.css?v=20261221-web-push-v1">
-<link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v6">
-<script src="js/theme.js?v=20261122-theme-token-aliases-v1"></script>
-<link rel="stylesheet" href="css/components.css?v=20261120-central-v2">
-<script src="js/app-header.js?v=20261221-scroll-nav-v1" defer></script>
+  <script src="js/theme.js?v=20261122-theme-token-aliases-v1"></script>
+  <link rel="stylesheet" href="css/components.css?v=20261120-central-v2">
+  <script src="js/app-header.js?v=20261221-scroll-nav-v1" defer></script>
 <link rel="stylesheet" href="css/app-header.css?v=20261221-scroll-nav-v1">
 </head>
+
 <body class="min-h-screen notifications-page">
-<div id="loading" class="loading"><div class="flex flex-col items-center gap-3"><div class="spinner"></div><div class="text-sm font-semibold text-slate-500">جاري تحميل الإشعارات...</div></div></div>
-<main class="min-h-screen px-4 py-5 sm:px-6 lg:px-8"><div class="mx-auto max-w-4xl">
+
+<div id="loading" class="loading">
+  <div class="flex flex-col items-center gap-3">
+    <div class="spinner"></div>
+    <div class="text-sm font-semibold text-slate-500">جاري تحميل الإشعارات...</div>
+  </div>
+</div>
+
+<main class="min-h-screen px-4 py-5 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-4xl">
+
 <div data-dp-app-header data-page-title="الإشعارات"></div>
 <div data-push-settings></div>
+
 <section class="mt-6 glass rounded-3xl p-3 sm:p-4 notifications-tabs">
-<div class="grid grid-cols-4 gap-2 rounded-2xl bg-slate-100 p-1.5 notifications-tab-list">
-<button data-tab="today" class="tab-btn active rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold transition"><i class="fa-solid fa-calendar-day ml-1"></i> متابعات اليوم <span id="todayCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span></button>
-<button data-tab="tomorrow" class="tab-btn rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold text-slate-500 transition"><i class="fa-solid fa-calendar-plus ml-1"></i> متابعات الغد <span id="tomorrowCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span></button>
-<button data-tab="subscriptions" class="tab-btn rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold text-slate-500 transition"><i class="fa-solid fa-credit-card ml-1"></i> الاشتراكات <span id="subscriptionCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span></button>
-<button data-tab="messages" class="tab-btn rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold text-slate-500 transition"><i class="fa-solid fa-bell ml-1"></i> الطلبات والرسائل <span id="messagesCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span></button>
-</div>
-<div class="mt-4 flex items-center justify-between gap-3 px-1"><div><h2 id="tabTitle" class="font-extrabold text-slate-800">متابعات اليوم</h2><p id="tabSubtitle" class="mt-1 text-xs text-slate-500">المرضى الذين موعد متابعتهم اليوم.</p></div><div id="count" class="notifications-current-count flex h-9 min-w-9 items-center justify-center rounded-full px-3 text-sm font-extrabold">0</div></div>
+  <div class="grid grid-cols-4 gap-2 rounded-2xl bg-slate-100 p-1.5 notifications-tab-list">
+    <button data-tab="today" class="tab-btn active rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold transition">
+      <i class="fa-solid fa-calendar-day ml-1"></i> متابعات اليوم
+      <span id="todayCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span>
+    </button>
+    <button data-tab="tomorrow" class="tab-btn rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold text-slate-500 transition">
+      <i class="fa-solid fa-calendar-plus ml-1"></i> متابعات الغد
+      <span id="tomorrowCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span>
+    </button>
+    <button data-tab="subscriptions" class="tab-btn rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold text-slate-500 transition">
+      <i class="fa-solid fa-credit-card ml-1"></i> الاشتراكات
+      <span id="subscriptionCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span>
+    </button>
+    <button data-tab="messages" class="tab-btn rounded-xl px-2 py-3 text-xs sm:text-sm font-extrabold text-slate-500 transition">
+      <i class="fa-solid fa-bell ml-1"></i> الطلبات والرسائل
+      <span id="messagesCount" class="notifications-count-badge mr-1 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px]">0</span>
+    </button>
+  </div>
+  <div class="mt-4 flex items-center justify-between gap-3 px-1">
+    <div>
+      <h2 id="tabTitle" class="font-extrabold text-slate-800">متابعات اليوم</h2>
+      <p id="tabSubtitle" class="mt-1 text-xs text-slate-500">المرضى الذين موعد متابعتهم اليوم.</p>
+    </div>
+    <div id="count" class="notifications-current-count flex h-9 min-w-9 items-center justify-center rounded-full px-3 text-sm font-extrabold">0</div>
+  </div>
 </section>
-<section class="mt-5"><div id="notifications" class="space-y-3"></div><div id="empty" class="hidden glass rounded-3xl p-12 text-center"><div class="notifications-empty-icon mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"><i class="fa-regular fa-calendar-check text-2xl"></i></div><h3 id="emptyTitle" class="mt-4 font-extrabold text-slate-800">لا توجد متابعات اليوم</h3><p id="emptyText" class="mt-2 text-sm text-slate-500">لا توجد مواعيد متابعة مسجلة لهذا اليوم.</p></div></section>
+
+<section class="mt-5">
+  <div id="notifications" class="space-y-3"></div>
+  <div id="empty" class="hidden glass rounded-3xl p-12 text-center">
+    <div class="notifications-empty-icon mx-auto flex h-14 w-14 items-center justify-center rounded-2xl">
+      <i class="fa-regular fa-calendar-check text-2xl"></i>
+    </div>
+    <h3 id="emptyTitle" class="mt-4 font-extrabold text-slate-800">لا توجد متابعات اليوم</h3>
+    <p id="emptyText" class="mt-2 text-sm text-slate-500">لا توجد مواعيد متابعة مسجلة لهذا اليوم.</p>
+  </div>
+</section>
+
 <footer class="py-8 text-center text-xs text-slate-400">Diet Planner • Clinical Nutrition</footer>
-</div></main>
+</div>
+</main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
 <script src="js/dp-utils.js?v=20261122-central-utils-v1"></script>
-<script src="js/dp-date.js?v=20261122-central-date-v1"></script>
-<script src="js/notifications.js?v=20261219-subscription-campaigns-v2" defer></script>
+  <script src="js/dp-date.js?v=20261122-central-date-v1"></script>
+  <script src="js/notifications.js?v=20261219-subscription-campaigns-v2" defer></script>
 <script src="js/push-notifications.js?v=20261221-web-push-v1" defer></script>
-</body></html>
+  
+</body>
+</html>
