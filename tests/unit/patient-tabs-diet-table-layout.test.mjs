@@ -20,12 +20,12 @@ test("diet plan table columns use one explicit colgroup and adapt to the availab
     read("../../patient-profile.html"),
     read("../../css/diet-builder.css")
   ]);
-  assert.ok(renderer.includes("const columnWidths=compact?[36,16,30,18]:(editable?[28,14,28,18,12]:[36,14,29,21])"));
+  assert.ok(renderer.includes("const columnWidths=compact?(editable?[34,16,25,15,10]:[38,17,29,16])"));
   assert.ok(renderer.includes("const columns="));
   assert.ok(renderer.includes("<colgroup>"));
   assert.ok(renderer.includes("</colgroup>"));
   assert.doesNotMatch(styles, /#daysContainer \.dpb-table(?:-wrap)?(?:--compact)?\{/);
-  assert.ok(builderCss.includes(".dpb-table--compact .dpb-household{width:30%;min-width:0;"));
+  assert.ok(builderCss.includes(".dpb-table--compact .dpb-household{min-width:140px}"));
   assert.ok(!builderCss.includes(".dpb-table th:nth-child(1)"));
   assert.ok(html.includes("diet-plan.css?v=20261220-compact-meal-items-v4"));
 });
