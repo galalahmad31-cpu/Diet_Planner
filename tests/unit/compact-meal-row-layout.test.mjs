@@ -38,7 +38,7 @@ test("mobile food item stays on one compact horizontal row", () => {
 test("mobile notes are revealed on demand without reserving a permanent row", () => {
  assert.match(builder, /row\.classList\.toggle\('dpb-notes-open',!expanded\)/);
  assert.match(builder, /input\.focus\(\)/);
- assert.match(styles, /tr\.dpb-notes-open td\.dpb-notes input\{display:block/);
+ assert.match(styles, /tr\.dpb-notes-open td\.dpb-notes input\{\s*display:block/);
  assert.match(styles, /\.dpb-notes-toggle\[aria-expanded="true"\]/);
 });
 
@@ -62,7 +62,7 @@ test("responsive meal-row rules remain centralized and assets are cache-busted",
  assert.doesNotMatch(pageStyles, /dpb-table--compact/);
  assert.equal((styles.match(/Responsive meal-item grid:/g)||[]).length,1);
  assert.ok(profileHtml.includes("diet-builder.css?v=20261221-mobile-meal-notes-fix-v1"));
- assert.ok(dietHtml.includes("diet-builder.css?v=20261221-mobile-meal-notes-fix-v1"));
+ assert.ok(dietHtml.includes("diet-builder.css?v=20261221-clinical-meal-rows-v1"));
  assert.ok(dietHtml.includes("diet-builder.js?v=20261221-clinical-meal-rows-v1"));
  assert.ok(profileJs.includes("diet-builder.js?v=20261221-clinical-meal-rows-v1"));
 });
