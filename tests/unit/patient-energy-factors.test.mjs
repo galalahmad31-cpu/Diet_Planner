@@ -40,3 +40,32 @@ test("factor controls and formula note use the shared responsive energy workspac
   assert.match(styles, /\.energy-formula-note/);
   assert.match(styles, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
+
+test("patient demographics come from the patient record and are not re-entered in the energy form", () => {
+  assert.match(html, /id="energyPatientGender"/);
+  assert.match(html, /id="energyPatientAge"/);
+  assert.match(html, /id="energyPatientHeight"/);
+  assert.doesNotMatch(html, /id="energyGender"|id="energyAge"|id="energyHeight"/);
+  assert.match(calculator, /data\.gender/);
+  assert.match(calculator, /data\.birth_date/);
+  assert.match(calculator, /data\.height/);
+  assert.match(calculator, /calcPatientDemographics\?\.gender/);
+  assert.match(calculator, /calcPatientDemographics\?\.age/);
+  assert.match(calculator, /calcPatientDemographics\?\.height/);
+  assert.doesNotMatch(calculator, /energy_gender:\s|energy_age:\s|energy_height_cm:\s/);
+});
+
+test("missing sex or age is not silently replaced with a default demographic", () => {
+  assert.match(calculator, /\['male', 'female'\]\.includes\(gender\)/);
+  assert.match(calculator, /بيانات النوع أو تاريخ الميلاد غير مكتملة/);
+  assert.match(calculator, /storedAge == null \|\| storedAge === ''/);
+});
+
+test("approval RPC reads and locks current patient demographics from the patients table", () => {
+  assert.match(migration, /patient_row\.gender/);
+  assert.match(migration, /patient_row\.birth_date/);
+  assert.match(migration, /patient_row\.height/);
+  assert.match(migration, /where patient_row\.id = p_patient_id\s+for update/i);
+  assert.doesNotMatch(migration, /v_gender := p_payload/);
+  assert.doesNotMatch(migration, /v_age := nullif\(p_payload/);
+});
