@@ -43,54 +43,56 @@
 .dpb-table tbody tr:last-child td{border-bottom:0}
 .dpb-table .dpb-empty{text-align:center;color:var(--dp-muted,#94a3b8);padding:24px}
 .dpb-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-/* Compact meal item layout: one shared contract across phone, tablet and desktop. */
+/* Responsive meal-item grid: one row per food, adapted to available width. */
 .dpb-table--compact{width:100%;min-width:0;table-layout:fixed}
-.dpb-table--compact .dpb-food{width:36%}
-.dpb-table--compact .dpb-grams{width:16%;white-space:nowrap}
-.dpb-table--compact .dpb-household{width:30%;min-width:0;line-height:1.55}
-.dpb-table--compact .dpb-notes{width:18%;min-width:0}
 .dpb-table--compact .dpb-food-content{display:grid;gap:2px;min-width:0}
-.dpb-table--compact .dpb-inline-delete{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:26px;padding:3px 9px;border:0;border-radius:7px;background:var(--dp-surface-2,#f1f5f4);color:var(--dp-danger,#b91c1c);font:inherit;font-size:9px;font-weight:800;cursor:pointer}
-.dpb-table--compact .dpb-notes input{min-height:30px}
+.dpb-table--compact .dpb-inline-delete,.dpb-table--compact .dpb-delete-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:30px;min-height:30px;padding:5px 8px;border:1px solid var(--dp-border,#e2e8f0);border-radius:8px;background:var(--dp-surface-2,#f8fafc);color:var(--dp-danger,#b91c1c);font:inherit;font-size:10px;font-weight:800;cursor:pointer}
+.dpb-table--compact .dpb-notes-toggle{display:none}
+.dpb-table--compact .dpb-notes input{min-height:32px}
+.dpb-table--compact .dpb-actions{text-align:center;white-space:nowrap}
+.dpb-table--compact .dpb-delete-label{display:inline}
 @media(min-width:641px){
  .dpb-table-wrap--compact{width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
  .dpb-table--compact{min-width:620px}
  .dpb-table--compact th,.dpb-table--compact td{box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:normal}
- .dpb-table--compact .dpb-food{width:36%}
- .dpb-table--compact .dpb-grams{width:16%}
- .dpb-table--compact .dpb-household{width:30%;min-width:170px}
- .dpb-table--compact .dpb-notes{width:18%}
- .dpb-table--compact td.dpb-food{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+ .dpb-table--compact .dpb-food{font-weight:800}
+ .dpb-table--compact .dpb-grams{white-space:nowrap}
+ .dpb-table--compact .dpb-household{min-width:140px}
+ .dpb-table--compact .dpb-notes{min-width:120px}
+}
+@media(min-width:1101px){
+ .dpb-table-wrap--compact{overflow-x:visible}
+ .dpb-table--compact{min-width:0}
+ .dpb-table--compact th,.dpb-table--compact td{padding:10px 12px}
+ .dpb-table--compact .dpb-food-name-ar{font-size:12px}
+ .dpb-table--compact .dpb-food-name-en{font-size:10px}
+ .dpb-table--compact input{min-height:35px}
 }
 @media(max-width:640px){
  .dpb-table-wrap--compact{width:100%;min-width:0;overflow:visible;border:0;border-radius:0;background:transparent}
  .dpb-table--compact{display:block;width:100%;min-width:0;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:11px}
  .dpb-table--compact colgroup,.dpb-table--compact thead{display:none}
  .dpb-table--compact tbody{display:grid;gap:0;min-width:0}
- .dpb-table--compact tr.dpb-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:9px 10px;min-width:0;padding:13px 2px;border:0;border-bottom:1px solid var(--dp-border,#e2e8f0);border-radius:0;background:transparent;box-shadow:none}
- .dpb-table--compact td{display:flex;align-items:center;justify-content:flex-start;min-width:0;width:auto!important;padding:0;border:0!important;background:transparent!important;font-size:11px;white-space:normal;overflow-wrap:anywhere}
- .dpb-table--compact td.dpb-food{grid-column:1/-1;grid-row:1;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;padding:0 0 8px;border-bottom:1px solid var(--dp-border)!important;text-align:start}
- .dpb-table--compact .dpb-food-content{flex:1;min-width:0;gap:3px}
- .dpb-table--compact .dpb-food-name-ar{display:block;min-width:0;font-size:12px;line-height:1.55;font-weight:900;overflow-wrap:anywhere}
- .dpb-table--compact .dpb-food-name-en{display:block;width:100%;margin:0;font-size:9px;line-height:1.4;overflow-wrap:anywhere}
- .dpb-table--compact .dpb-inline-delete{min-height:27px;padding:3px 10px;background:var(--dp-surface-2,#f1f5f4);font-size:9px}
- .dpb-table--compact td.dpb-grams{grid-column:1;grid-row:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center;min-width:0;white-space:nowrap}
- .dpb-table--compact td.dpb-grams::before{content:"الكمية";color:var(--dp-muted,#64748b);font-size:9px;font-weight:800}
- .dpb-table--compact td.dpb-grams input{display:block;width:100%;min-width:0;max-width:100%;height:36px;min-height:36px;padding:5px 7px;text-align:center;font-size:11px}
- .dpb-table--compact td.dpb-grams span{width:auto;min-width:16px;text-align:center;font-size:9px}
- .dpb-table--compact td.dpb-household{grid-column:2;grid-row:2;display:grid;align-content:center;justify-content:start;gap:4px;min-width:0;padding:7px 9px;border:1px solid var(--dp-border,#e2e8f0)!important;border-radius:9px;background:var(--dp-surface-2,#f8fafc)!important;color:var(--dp-primary,#087f6b);font-size:10px;font-weight:800;line-height:1.5;text-align:start;white-space:normal;overflow-wrap:anywhere}
- .dpb-table--compact td.dpb-household::before{content:"المقياس المنزلي";color:var(--dp-muted,#64748b);font-size:8px;font-weight:800}
- .dpb-table--compact td.dpb-notes{grid-column:1/-1;grid-row:3;display:block;min-width:0}
- .dpb-table--compact td.dpb-notes input{width:100%;min-width:0;height:30px;min-height:30px;padding:4px 2px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--dp-text,#1e293b);font-size:10px}
- .dpb-table--compact td.dpb-notes input:placeholder-shown:not(:focus){height:27px;min-height:27px;padding-inline:2px;color:var(--dp-muted,#64748b)}
- .dpb-table--compact td.dpb-notes input:focus{padding-inline:8px;border-color:var(--dp-primary,#087f6b);background:var(--dp-input,#fff);outline:none}
- .dpb-table--compact tr.dpb-empty-row{display:block;padding:0;border:0;background:transparent;box-shadow:none}
- .dpb-table--compact td.dpb-empty{display:block;width:100%;padding:12px 9px;border:1px dashed var(--dp-border,#e2e8f0)!important;border-radius:9px;color:var(--dp-muted,#64748b);text-align:center;white-space:normal;overflow-wrap:break-word}
-}
-@media print{
- .dpb-table-wrap{overflow:visible}
- .dpb-table{min-width:0}
- .dpb-table .dpb-actions{display:none!important}
+ .dpb-table--compact tr.dpb-row{display:grid;grid-template-columns:minmax(0,1fr) 68px 86px 34px 34px;align-items:center;gap:5px;min-width:0;padding:9px 2px;border:0;border-bottom:1px solid var(--dp-border,#e2e8f0);border-radius:0;background:transparent}
+ .dpb-table--compact td{display:flex;align-items:center;justify-content:center;min-width:0;width:auto!important;padding:0;border:0!important;background:transparent!important;font-size:10px;white-space:normal;overflow-wrap:anywhere}
+ .dpb-table--compact td.dpb-food{justify-content:flex-start;min-width:0;text-align:start}
+ .dpb-table--compact .dpb-food-content{width:100%;min-width:0;gap:1px}
+ .dpb-table--compact .dpb-food-name-ar{display:block;overflow:hidden;font-size:11px;line-height:1.4;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+ .dpb-table--compact .dpb-food-name-en{display:none}
+ .dpb-table--compact td.dpb-grams{display:flex;gap:2px;white-space:nowrap}
+ .dpb-table--compact td.dpb-grams input{width:calc(100% - 15px);min-width:0;max-width:100%;height:33px;min-height:33px;padding:4px 2px;text-align:center;font-size:10px}
+ .dpb-table--compact td.dpb-grams span{width:13px;min-width:13px;text-align:center;font-size:8px}
+ .dpb-table--compact td.dpb-household{min-width:0;color:var(--dp-primary,#087f6b);font-size:9px;font-weight:800;line-height:1.35;text-align:center}
+ .dpb-table--compact td.dpb-notes{position:relative}
+ .dpb-table--compact .dpb-notes-toggle{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--dp-border,#e2e8f0);border-radius:8px;background:var(--dp-surface-2,#f8fafc);color:var(--dp-text-2,#475569);font-size:12px}
+ .dpb-table--compact .dpb-notes-toggle[aria-expanded="true"]{border-color:var(--dp-primary,#087f6b);background:var(--dp-tab-active-bg,#e5f4f0);color:var(--dp-primary,#087f6b)}
+ .dpb-table--compact td.dpb-notes input{display:none;width:min(58vw,230px);height:34px;min-height:34px;padding:5px 8px;border:1px solid var(--dp-primary,#087f6b);border-radius:8px;background:var(--dp-input,#fff);font-size:10px}
+ .dpb-table--compact tr.dpb-notes-open td.dpb-notes input{display:block;position:absolute;z-index:3;inset-inline-end:0;top:calc(100% + 5px);box-shadow:0 5px 18px var(--dp-shadow,rgba(15,23,42,.14))}
+ .dpb-table--compact .dpb-inline-delete{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:0;background:transparent;font-size:14px}
+ .dpb-table--compact .dpb-delete-label{display:none}
+ .dpb-table--compact td.dpb-actions{display:flex;justify-content:center}
+ .dpb-table--compact .dpb-empty-row{display:block;padding:0;border:0;background:transparent}
+ .dpb-table--compact td.dpb-empty{display:block;width:100%;padding:12px 9px;border:1px dashed var(--dp-border,#e2e8f0)!important;border-radius:9px;color:var(--dp-muted,#64748b);text-align:center;white-space:normal}
 }
 /* Shared meal controls: one visual system for the diet library and patient plan. */
 .meal-card{min-width:0;border:0;border-top:1px solid var(--dp-border,#e2e8f0);border-radius:0;background:transparent}
