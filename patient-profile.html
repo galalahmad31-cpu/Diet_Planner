@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
   <script src="js/dp-confirm.js?v=20261122-simple-confirm-v1" defer></script>
-  <script src="js/patient-energy-calculator.js?v=20261221-manual-energy-factors-v1" defer></script>
+  <script src="js/patient-energy-calculator.js?v=20261221-patient-demographics-v1" defer></script>
   <script src="js/weight-logs-table.js?v=20261213-growth-measurements-v2" defer></script>
   <script src="js/growth-who-data.js?v=20261213-who-2006-lms-v1" defer></script>
   <script src="js/growth-cdc-data.js?v=20261213-cdc-2000-lms-v1" defer></script>
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="css/diet-plan.css?v=20261221-clinical-meal-rows-v1">
   <link rel="stylesheet" href="css/diet-builder.css?v=20261221-clinical-meal-rows-v1">
   <link rel="stylesheet" href="css/nutrition-summary.css?v=20261220-progress-rings-table-layout-v2">
-  <link rel="stylesheet" href="css/patient-profile.css?v=20261221-manual-energy-factors-v1">
+  <link rel="stylesheet" href="css/patient-profile.css?v=20261221-patient-demographics-v1">
   
   <link rel="stylesheet" href="css/weight-logs-table.css?v=20261213-growth-measurements-v1">
   <link rel="stylesheet" href="css/patient-growth.css?v=20261213-unified-growth-indicator-v1">
@@ -185,11 +185,13 @@
       <div><span class="workspace-step">01 · ENERGY</span><h3>حساب الاحتياج من الطاقة</h3><p>بيانات المريض ← المعادلة ← الاحتياج اليومي</p></div>
       <div class="equation-switch"><button id="eqBtnMifflin" data-action="selectEnergyEquation" data-equation="mifflin" type="button">Mifflin-St Jeor</button><button id="eqBtnSchofield" data-action="selectEnergyEquation" data-equation="schofield" type="button">Schofield</button></div>
     </div>
-    <div class="patient-inputs">
-      <div><label for="energyGender">النوع</label><select id="energyGender"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
-      <div><label for="energyAge">العمر (سنة)</label><input id="energyAge" min="0" placeholder="30" step="0.1" type="number"/></div>
-      <div><label for="energyWeight">الوزن (كجم)</label><input id="energyWeight" min="0.1" placeholder="75" step="0.1" type="number"/></div>
-      <div id="heightField"><label for="energyHeight">الطول (سم)</label><input id="energyHeight" min="30" placeholder="175" step="0.1" type="number"/></div>
+    <div class="patient-energy-inputs">
+      <div class="patient-demographics" aria-label="بيانات المريض المسجلة">
+        <div><small>النوع</small><strong id="energyPatientGender">—</strong></div>
+        <div><small>العمر</small><strong id="energyPatientAge">—</strong></div>
+        <div><small>الطول</small><strong id="energyPatientHeight">—</strong></div>
+      </div>
+      <div class="patient-weight-field"><label for="energyWeight">الوزن الحالي (كجم)</label><input id="energyWeight" min="0.1" placeholder="75" step="0.1" type="number"/></div>
     </div>
     <div class="activity-row"><div class="energy-factor-field"><label for="calcActivity">معامل النشاط البدني (Activity Factor)</label><input id="calcActivity" type="number" inputmode="decimal" min="0.01" max="3.5" step="0.01" value="1.55" placeholder="مثال: 1.2"/></div><div class="energy-factor-field"><label for="calcStress">معامل الإجهاد (Stress Factor)</label><input id="calcStress" type="number" inputmode="decimal" min="0.01" max="5" step="0.01" value="1" placeholder="مثال: 1.0"/></div><button id="calculateEnergyBtn" type="button">احسب الاحتياج <i class="fa-solid fa-arrow-left"></i></button></div><p class="energy-formula-note" dir="ltr">TEE = BMR × Activity Factor × Stress Factor</p>
     <div class="energy-results">
