@@ -9,6 +9,7 @@ const worker = read("service-worker.js");
 const client = read("js/push-notifications.js");
 const sender = read("supabase/functions/send-push/index.ts");
 const notificationsPage = read("notifications.html");
+const notificationsClient = read("js/notifications.js");
 const patientPortal = read("patient-portal.html");
 
 test("Web Push reuses the existing notifications table and adds one device table", () => {
@@ -51,8 +52,8 @@ test("the service worker displays pushes and routes clicks back into the app", (
   assert.match(worker, /client\.navigate\(target\)/);
   assert.match(sender, /notification_id: notification\.id/);
   assert.match(sender, /notifications\.html\?notification_id=/);
-  assert.match(notificationsPage, /focusPushNotification/);
-  assert.match(notificationsPage, /data-notification-card/);
+  assert.match(notificationsClient, /focusPushNotification/);
+  assert.match(notificationsClient, /data-notification-card/);
 });
 
 test("professional and patient notification areas share one push client", () => {
