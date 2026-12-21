@@ -151,7 +151,7 @@ test('patient macro percentages remain readable as a labeled row on phones', () 
   assert.match(css, /\.macro-grams::before\{[\s\S]*?content:"الكمية"/);
   assert.match(css, /\.macro-percent input\{[\s\S]*?width:46px/);
   assert.match(css, /\.macro-name\{[\s\S]*?grid-column:1/);
-  assert.match(html, /patient-profile\.css\?v=20261220-clinical-workspace-v1\&rev=20261220-plan-menu-v3/);
+  assert.match(html, /patient-profile\.css\?v=20261221-manual-energy-factors-v1/);
 });
 
 test('patient plan dropdown is not clipped by the module panel and scrolls internally', () => {
