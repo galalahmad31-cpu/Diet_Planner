@@ -4,7 +4,7 @@
   if (!db) return;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-  let busy = false, historyActionBusy = false, searchTimer = null, searchSequence = 0;
+  let busy = false, historyActionBusy = false, recipientSearchTimer = null, exclusionSearchTimer = null, recipientSearchSequence = 0, exclusionSearchSequence = 0;
   const selectedRecipients = new Map();
   const excludedRecipients = new Map();
   const historyById = new Map();
@@ -55,21 +55,22 @@
     }).join("");
   }
   async function searchAccounts(inputId,resultsId,excluded=false){
-    const term=$(inputId).value.trim(),sequence=++searchSequence;
+    const term=$(inputId).value.trim(),sequence=excluded?++exclusionSearchSequence:++recipientSearchSequence;
+    const isCurrent=()=>sequence===(excluded?exclusionSearchSequence:recipientSearchSequence);
     if(term.length<2){renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.",resultsId,excluded);return;}
     const safeTerm=term.replace(/[,%()]/g," ").trim();if(!safeTerm){renderRecipientResults([],"أدخل اسمًا أو بريدًا أو رقم هاتف صالحًا.",resultsId,excluded);return;}
     renderRecipientResults([],"جاري البحث...",resultsId,excluded);
     try{
       const {data,error}=await db.from("profiles").select("id,full_name,email,phone,account_type,role").neq("role","admin").or("full_name.ilike.%"+safeTerm+"%,email.ilike.%"+safeTerm+"%,phone.ilike.%"+safeTerm+"%").order("full_name",{ascending:true}).limit(20);
       if(error)throw error;
-      if(sequence!==searchSequence)return;
+      if(!isCurrent())return;
       renderRecipientResults(data||[],null,resultsId,excluded);
-    }catch(error){console.error("Communication account search failed:",error);if(sequence===searchSequence)renderRecipientResults([],"تعذر البحث عن المستخدمين. تحقق من الاتصال والصلاحيات.",resultsId,excluded);}
+    }catch(error){console.error("Communication account search failed:",error);if(isCurrent())renderRecipientResults([],"تعذر البحث عن المستخدمين. تحقق من الاتصال والصلاحيات.",resultsId,excluded);}
   }
   function searchRecipients(){return searchAccounts("communicationRecipientSearch","communicationRecipientResults",false);}
   function searchExcludedRecipients(){return searchAccounts("communicationExclusionSearch","communicationExclusionResults",true);}
-  function scheduleRecipientSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(searchRecipients,250);}
-  function scheduleExclusionSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(searchExcludedRecipients,250);}
+  function scheduleRecipientSearch(){clearTimeout(recipientSearchTimer);recipientSearchTimer=setTimeout(searchRecipients,250);}
+  function scheduleExclusionSearch(){clearTimeout(exclusionSearchTimer);exclusionSearchTimer=setTimeout(searchExcludedRecipients,250);}
   async function loadCoupons(){
     const select=$("communicationCoupon");
     const [books,subscriptions]=await Promise.all([
@@ -178,7 +179,7 @@
     }finally{historyActionBusy=false;}
   }
   async function load(){
-    try{await loadCoupons();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");}
+    try{await loadCoupons();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.","communicationRecipientResults");renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.","communicationExclusionResults",true);}
     catch(error){console.error("Communication center load failed:",error);setState("تعذر تحميل إعدادات النشر: "+(error?.message||"خطأ غير معروف"));}
   }
   async function publish(event){
@@ -210,7 +211,7 @@
       const {data,error}=await db.rpc("admin_publish_communication",{p_mode:mode,p_title:title,p_body:body,p_notification_audience:hasNotice?audience:null,p_recipient_ids:recipientIds,p_excluded_recipient_ids:excludedRecipientIds,p_coupon_id:couponId,p_coupon_type:couponType,p_announcement_audience:hasAnnouncement?$("communicationAnnouncementAudience").value:null,p_announcement_type:hasAnnouncement?$("communicationAnnouncementType").value:null,p_announcement_priority:hasAnnouncement?priority:null,p_announcement_expires_at:hasAnnouncement?expiresAt:null});
       if(error)throw error;if(!data?.success)throw new Error("لم يؤكد النظام اكتمال عملية النشر.");
       const pieces=[];if(data.announcement_id)pieces.push("نُشر الإعلان");if(data.recipient_count!==undefined&&hasNotice)pieces.push("أُرسل الإشعار إلى "+Number(data.recipient_count).toLocaleString("ar-EG")+" حساب");
-      setState(pieces.join("، ")+" بنجاح.");form.reset();selectedRecipients.clear();$("communicationPublishMode").value="notification";$("communicationAudience").value="all";$("communicationRecipientSearch").value="";syncMode();syncAudience();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.");
+      setState(pieces.join("، ")+" بنجاح.");form.reset();selectedRecipients.clear();excludedRecipients.clear();$("communicationPublishMode").value="notification";$("communicationAudience").value="all";$("communicationRecipientSearch").value="";$("communicationExclusionSearch").value="";syncMode();syncAudience();renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.","communicationRecipientResults");renderRecipientResults([],"اكتب حرفين على الأقل لبدء البحث.","communicationExclusionResults",true);
       await Promise.all([loadHistory(),new Promise(resolve=>{const refresh=$("refreshAnnouncementsBtn");if(refresh){refresh.click();window.setTimeout(resolve,0);}else resolve();})]);
     }catch(error){console.error("Unified communication publishing failed:",error);setState(error?.message||"تعذر إتمام النشر.");}
     finally{busy=false;button.disabled=false;syncMode();}
@@ -224,14 +225,6 @@
   $("communicationAudience")?.addEventListener("change",syncAudience);
   $("communicationRecipientSearch")?.addEventListener("input",scheduleRecipientSearch);
   $("communicationExclusionSearch")?.addEventListener("input",scheduleExclusionSearch);
-  $("communicationRecipientResults")?.addEventListener("click",event=>{
-    const button=event.target.closest("[data-add-recipient]");if(!button)return;const id=button.dataset.addRecipient;
-    if(selectedRecipients.has(id))selectedRecipients.delete(id);else{
-      if(selectedRecipients.size>=500){setState("يمكن اختيار 500 مستخدم كحد أقصى.");return;}
-      const label=button.querySelector("strong")?.textContent||"",detail=button.querySelector("small")?.textContent||"",account=button.querySelector(".communication-recipient-account")?.textContent||"";
-      selectedRecipients.set(id,{id,full_name:label,email:detail,account_type:account==="مريض"?"patient":account==="مختص"?"professional":null});
-    }searchRecipients();renderSelectedRecipients();
-  });
   $("communicationSelectedRecipients")?.addEventListener("click",event=>{const button=event.target.closest("[data-remove-recipient]");if(!button)return;selectedRecipients.delete(button.dataset.removeRecipient);renderSelectedRecipients();searchRecipients();});
   $("communicationRecipientResults")?.addEventListener("click",event=>{
     const button=event.target.closest("[data-add-recipient]");if(!button)return;const id=button.dataset.addRecipient;
