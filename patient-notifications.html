@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c43">
+  <meta name="robots" content="noindex,nofollow">
+  <title>الإشعارات | Diet Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
+  <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
+  <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
+  <link rel="stylesheet" href="css/patient-notifications.css?v=20261221-independent-inbox-v1">
+  <link rel="stylesheet" href="css/push-notifications.css?v=20261221-retry-diagnostics-v2">
+  <link rel="stylesheet" href="css/app-header.css?v=20261221-brand-v3">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="js/theme.js?v=20261122-theme-token-aliases-v1" defer></script>
+  <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
+  <script src="js/app-header.js?v=20261221-patient-notifications-v1" defer></script>
+  <script src="js/patient-notifications.js?v=20261221-clean-message-v1" defer></script>
+  <script src="js/patient-notifications-page.js?v=20261221-independent-inbox-v1" defer></script>
+  <script src="js/push-notifications.js?v=20261221-retry-diagnostics-v2" defer></script>
+</head>
+<body class="patient-portal-page">
+  <div data-dp-patient-header></div>
+  <main class="portal-main">
+    <section id="patientNotifications" class="patient-notifications" aria-labelledby="patientNotificationsTitle">
+      <div class="patient-notifications-header">
+        <div class="patient-notifications-title">
+          <span class="portal-section-icon" aria-hidden="true"><i class="fa-regular fa-bell"></i></span>
+          <h1 id="patientNotificationsTitle">مركز الإشعارات</h1>
+          <span class="patient-notifications-count" data-patient-notification-count hidden>0</span>
+        </div>
+        <button type="button" class="patient-notifications-read-all" data-patient-notification-read-all hidden>تحديد الكل كمقروء</button>
+      </div>
+      <div data-push-settings></div>
+      <div class="patient-notification-list" data-patient-notification-list aria-live="polite"></div>
+      <p class="patient-notification-empty" data-patient-notification-empty>جاري تحميل الإشعارات...</p>
+      <p class="patient-notification-status" data-patient-notification-status role="status"></p>
+    </section>
+  </main>
+  <footer class="portal-footer">Diet Planner <span>•</span> مركز إشعارات المريض</footer>
+</body>
+</html>
