@@ -1,4 +1,4 @@
-const CACHE_NAME = "diet-planner-pwa-shell-v6";
+const CACHE_NAME = "diet-planner-pwa-shell-v7";
 const APP_SCOPE = self.registration.scope;
 const OFFLINE_URL = new URL("offline.html", APP_SCOPE).href;
 const PRECACHE_URLS = [
