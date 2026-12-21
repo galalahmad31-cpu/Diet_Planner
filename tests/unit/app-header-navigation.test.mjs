@@ -20,9 +20,9 @@ test('navigation automatically reveals the active destination', () => {
 });
 
 test('mobile keeps the shared horizontal navigation at the top below the brand row', () => {
-  assert.match(css, /@media\\(max-width:767px\\)/);
-  assert.match(css, /\\.dp-app-header__nav\\{position:relative;inset:auto/);
-  assert.match(css, /\\.dp-app-header__track\\{gap:6px;width:100%/);
+  assert.match(css, /@media\(max-width:767px\)/);
+  assert.match(css, /\.dp-app-header__nav\{position:relative;inset:auto/);
+  assert.match(css, /\.dp-app-header__track\{gap:6px;width:100%/);
   assert.doesNotMatch(css, /position:fixed;inset-inline:0;inset-block-end:0/);
   assert.doesNotMatch(css, /dp-nav-mobile-space|safe-area-inset-bottom/);
 });
