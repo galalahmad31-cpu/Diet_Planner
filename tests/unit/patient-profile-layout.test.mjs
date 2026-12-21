@@ -169,3 +169,14 @@ test('nutrition plan dropdown keeps its state after deletion and renders structu
   assert.match(css, /#visitsList \.followup-day-copy\{display:grid;gap:4px;min-width:0/);
   assert.match(css, /\.followup-plan-popover\{[\s\S]*?overflow-x:hidden;overflow-y:auto/);
 });
+
+test('mobile meal items use a readable two-line card layout instead of compressed table columns', async () => {
+  const builderCss = await readFile(new URL('../../css/diet-builder.css', import.meta.url), 'utf8');
+  const mobile = builderCss.slice(builderCss.indexOf('@media(max-width:640px)'), builderCss.indexOf('/* Shared meal controls:'));
+  assert.match(mobile, /grid-template-areas:"food grams actions" "household household notes"/);
+  assert.match(mobile, /\.dpb-table--compact \.dpb-food-name-ar\{[\s\S]*?white-space:normal/);
+  assert.match(mobile, /\.dpb-table--compact td\.dpb-grams input\{[\s\S]*?flex:0 0 58px/);
+  assert.match(mobile, /\.dpb-table--compact td\.dpb-actions\{grid-area:actions/);
+  assert.match(mobile, /\.dpb-table--compact \.dpb-inline-delete\{/);
+  assert.doesNotMatch(mobile, /grid-template-columns:minmax\(0,1fr\) 34px 68px 86px 34px/);
+});
