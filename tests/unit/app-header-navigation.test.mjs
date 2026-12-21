@@ -10,7 +10,7 @@ test('shared header is the single role-aware navigation renderer', () => {
   assert.match(js, /const patientPages = \[/);
   assert.match(js, /const publicPages = \[/);
   assert.match(js, /items\.forEach\(item => track\.append\(makeLink\(item, role\)\)\)/);
-  assert.match(js, /data-account-role/);
+  assert.match(js, /header\.dataset\.accountRole = role/);
 });
 
 test('navigation automatically reveals the active destination', () => {
