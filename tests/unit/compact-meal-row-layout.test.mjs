@@ -1,26 +1,67 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 
-test("compact meal items use a single responsive layout and preserve all controls", async () => {
- const builder=await readFile(join(process.cwd(),"js/diet-builder.js"),"utf8");
- const styles=await readFile(join(process.cwd(),"css/diet-builder.css"),"utf8");
- const pageStyles=await readFile(join(process.cwd(),"css/diet-plan.css"),"utf8");
- assert.match(builder,/renderTable\(rows,\{editable,caption,compact:true\}\)/);
- assert.match(builder,/class="dpb-inline-delete" data-dpb-delete/);
- assert.match(builder,/placeholder="\x27\+\(compact\?\x27إضافة ملاحظة\x27/);
- assert.match(builder,/editable&&!compact\?'<td class="dpb-actions no-print"/);
- assert.match(builder,/compact\?\[36,16,30,18\]/);
- const phoneBlock=styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1]||"";
- assert.ok(phoneBlock.includes(".dpb-table--compact tr.dpb-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"));
- assert.match(phoneBlock,/td\.dpb-food\{grid-column:1\/-1;grid-row:1/);
- assert.match(phoneBlock,/td\.dpb-grams\{grid-column:1;grid-row:2/);
- assert.match(phoneBlock,/td\.dpb-household\{grid-column:2;grid-row:2/);
- assert.match(phoneBlock,/td\.dpb-household::before\{content:"المقياس المنزلي"/);
- assert.match(phoneBlock,/td\.dpb-notes\{grid-column:1\/-1;grid-row:3/);
- assert.match(phoneBlock,/dpb-notes input:placeholder-shown:not\(:focus\)/);
- assert.match(phoneBlock,/dpb-inline-delete/);
- assert.doesNotMatch(styles.slice(0,styles.indexOf("/* Compact meal item layout:")),/dpb-table--compact/);
- assert.doesNotMatch(pageStyles,/dpb-table--compact/);
+const [builder, styles, pageStyles, profileHtml, dietHtml, profileJs] = await Promise.all([
+ readFile(new URL("../../js/diet-builder.js", import.meta.url), "utf8"),
+ readFile(new URL("../../css/diet-builder.css", import.meta.url), "utf8"),
+ readFile(new URL("../../css/diet-plan.css", import.meta.url), "utf8"),
+ readFile(new URL("../../patient-profile.html", import.meta.url), "utf8"),
+ readFile(new URL("../../diet.html", import.meta.url), "utf8"),
+ readFile(new URL("../../js/patient-profile.js", import.meta.url), "utf8")
+]);
+
+test("one semantic renderer owns food rows, fields, notes and delete actions", () => {
+ assert.match(builder, /function renderTable\(rows/);
+ assert.match(builder, /data-dpb-field="grams"/);
+ assert.match(builder, /data-dpb-field="notes"/);
+ assert.match(builder, /data-dpb-notes-toggle/);
+ assert.match(builder, /data-dpb-delete/);
+ assert.match(builder, /handlers\.onDelete\?\./);
+ assert.match(builder, /handlers\.onInput\?\./);
+ assert.match(builder, /handlers\.onChange\?\./);
+ assert.match(builder, /function renderMealCard[\s\S]*?compact:true/);
+});
+
+test("mobile food item stays on one compact horizontal row", () => {
+ const mobile = styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1] || "";
+ assert.match(mobile, /grid-template-columns:minmax\(0,1fr\) 68px 86px 34px 34px/);
+ assert.match(mobile, /td\.dpb-food\{justify-content:flex-start/);
+ assert.match(mobile, /td\.dpb-grams input/);
+ assert.match(mobile, /td\.dpb-household/);
+ assert.match(mobile, /dpb-notes-toggle/);
+ assert.match(mobile, /dpb-inline-delete/);
+ assert.doesNotMatch(mobile, /grid-template-rows:auto auto auto/);
+ assert.doesNotMatch(mobile, /td\.dpb-notes\{grid-column:1\/-1/);
+});
+
+test("mobile notes are revealed on demand without reserving a permanent row", () => {
+ assert.match(builder, /row\.classList\.toggle\('dpb-notes-open',!expanded\)/);
+ assert.match(builder, /input\.focus\(\)/);
+ assert.match(styles, /tr\.dpb-notes-open td\.dpb-notes input\{display:block/);
+ assert.match(styles, /\.dpb-notes-toggle\[aria-expanded="true"\]/);
+});
+
+test("tablet uses a compact table without forced stacked cards", () => {
+ assert.match(styles, /@media\(min-width:641px\)/);
+ assert.match(styles, /\.dpb-table--compact\{min-width:620px\}/);
+ assert.match(styles, /\.dpb-table--compact \.dpb-household\{min-width:140px\}/);
+ assert.doesNotMatch(styles, /@media\(min-width:641px\)[\s\S]*?tr\.dpb-row\{display:grid/);
+});
+
+test("desktop uses available width and retains clear action and note columns", () => {
+ assert.match(styles, /@media\(min-width:1101px\)/);
+ assert.match(styles, /\.dpb-table-wrap--compact\{overflow-x:visible\}/);
+ assert.match(styles, /\.dpb-table--compact\{min-width:0\}/);
+ assert.match(builder, /<th>الصنف<\/th><th>الكمية<\/th><th>المقياس المنزلي<\/th><th>ملاحظة<\/th>/);
+ assert.match(builder, /<td class="dpb-actions no-print">/);
+});
+
+test("responsive meal-row rules remain centralized and assets are cache-busted", () => {
+ assert.doesNotMatch(pageStyles, /dpb-table--compact/);
+ assert.equal((styles.match(/Responsive meal-item grid:/g)||[]).length,1);
+ assert.ok(profileHtml.includes("diet-builder.css?v=20261221-clinical-meal-rows-v1"));
+ assert.ok(dietHtml.includes("diet-builder.css?v=20261221-clinical-meal-rows-v1"));
+ assert.ok(dietHtml.includes("diet-builder.js?v=20261221-clinical-meal-rows-v1"));
+ assert.ok(profileJs.includes("diet-builder.js?v=20261221-clinical-meal-rows-v1"));
 });
