@@ -67,6 +67,7 @@
       <label class="communication-field communication-field-title">العنوان<input id="communicationTitle" maxlength="160" minlength="3" required placeholder="اكتب عنوان الرسالة"></label>
       <label class="communication-field communication-field-body">نص المحتوى<textarea id="communicationBody" maxlength="5000" rows="4" required placeholder="اكتب محتوى الإعلان أو الإشعار"></textarea></label>
       <label class="communication-field communication-field-audience" id="communicationAudienceField">جمهور الإشعار<select id="communicationAudience"><option value="all">كل المستخدمين</option><option value="active_subscribers">المشتركون النشطون</option><option value="professionals">المختصون</option><option value="patients">المرضى</option><option value="selected_users">أشخاص محددون</option></select></label>
+      <label class="communication-field communication-field-exclusions" id="communicationExclusionsToggleField">استثناء من الجمهور <span class="communication-field-hint">اختياري — لن يصل الإشعار للحسابات المحددة</span></label>
       <label class="communication-field" id="communicationAnnouncementAudienceField" hidden>مكان ظهور الإعلان<select id="communicationAnnouncementAudience"><option value="both">مساحة المريض والمختص</option><option value="patient">مساحة المريض فقط</option><option value="professional">مساحة المختص فقط</option></select></label>
       <label class="communication-field" id="communicationAnnouncementTypeField" hidden>نوع الإعلان<select id="communicationAnnouncementType"><option value="update">تحديث جديد</option><option value="announcement">إعلان مهم</option><option value="tip">نصيحة واستخدام</option><option value="alert">تنبيه</option></select></label>
       <label class="communication-field" id="communicationPriorityField" hidden>أولوية الإعلان (0–100)<input id="communicationPriority" type="number" min="0" max="100" step="1" value="0"></label>
@@ -74,6 +75,13 @@
       <label id="communicationCouponField" class="communication-field communication-field-coupon" hidden>الكوبون (كتب أو اشتراكات)<select id="communicationCoupon"><option value="">بدون كوبون</option></select></label>
      </div>
      <div id="communicationRecipientsField" class="communication-recipients-field" hidden><label for="communicationRecipientSearch">ابحث عن المستخدمين بالاسم أو البريد أو الهاتف</label><input id="communicationRecipientSearch" type="search" autocomplete="off" placeholder="اكتب اسمًا أو بريدًا أو رقم هاتف..."><div id="communicationRecipientResults" class="communication-recipient-results" role="listbox" aria-label="نتائج البحث عن المستخدمين"></div><div id="communicationSelectedRecipients" class="communication-selected-recipients" aria-live="polite"></div><small>يمكن اختيار حتى 500 مستخدم. حسابات الإدارة مستبعدة.</small></div>
+     <div id="communicationExclusionsField" class="communication-recipients-field communication-exclusions-field" hidden>
+      <label for="communicationExclusionSearch">استثناء حسابات من الجمهور المحدد</label>
+      <input id="communicationExclusionSearch" type="search" autocomplete="off" placeholder="ابحث بالاسم أو البريد أو الهاتف...">
+      <div id="communicationExclusionResults" class="communication-recipient-results" role="listbox" aria-label="نتائج البحث عن حسابات الاستثناء"></div>
+      <div id="communicationExcludedRecipients" class="communication-selected-recipients" aria-live="polite"></div>
+      <small>لن تُنشأ إشعارات للحسابات المستثناة. يمكن استثناء حتى 500 مستخدم.</small>
+     </div>
      <div class="communication-compose-footer">
       <p class="communication-admin-note">عند اختيار «إعلان + إشعار» يُنفذ النشران داخل معاملة واحدة؛ إما ينجح الاثنان أو لا يُحفظ أي منهما. لا تصل الرسائل إلى حسابات الإدارة.</p>
       <div class="communication-admin-actions"><button class="btn btn-primary" id="communicationSend" type="submit"><i class="fa-solid fa-paper-plane"></i> نشر الآن</button></div>
