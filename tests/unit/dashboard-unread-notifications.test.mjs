@@ -40,6 +40,8 @@ test("dashboard exposes one unread counter and refreshes its notification assets
   assert.match(page, /id="dashboardUnreadCount"/);
   assert.match(page, /app-dashboard\.js\?v=20261221-unread-notification-summary-v1/);
   assert.match(page, /app\.css\?v=20261221-unread-notification-summary-v1/);
+  assert.match(page, /app-header\.js\?v=20261221-unread-notification-summary-v1/);
+  assert.match(page, /dark-theme\.css\?v=20261221-unread-notification-summary-v1/);
 });
 
 test("unread styling remains distinct in both light and dark themes", () => {
