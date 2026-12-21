@@ -26,7 +26,7 @@ test("one semantic renderer owns food rows, fields, notes and delete actions", (
 test("mobile food item stays on one compact horizontal row", () => {
  const mobile = styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1] || "";
  assert.ok(mobile.includes("grid-template-columns:minmax(0,1fr) 88px 34px"));
- assert.match(mobile, /td\.dpb-food\{justify-content:flex-start/);
+ assert.match(mobile, /\.dpb-table--compact td\.dpb-food\{grid-area:food;justify-content:flex-start/);
  assert.match(mobile, /td\.dpb-grams input/);
  assert.match(mobile, /td\.dpb-household/);
  assert.match(mobile, /dpb-notes-toggle/);
