@@ -346,18 +346,43 @@ body.patient-profile-page #plansPanel>.dashboard-panel{overflow:visible}
   color:var(--dp-primary)!important;
   box-shadow:0 1px 2px var(--dp-shadow);
 }
-#patientEnergyPanel #calcTab .patient-inputs{
+#patientEnergyPanel #calcTab .patient-energy-inputs{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:minmax(0,1fr) minmax(150px,.34fr);
+  gap:10px;
+  align-items:end;
+}
+#patientEnergyPanel #calcTab .patient-demographics{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:8px;
-}
-#patientEnergyPanel #calcTab .patient-inputs>div{
   min-width:0;
-  padding:0;
-  border:0;
-  background:transparent;
 }
-#patientEnergyPanel #calcTab .patient-inputs label,
+#patientEnergyPanel #calcTab .patient-demographics>div{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid var(--dp-border);
+  border-radius:8px;
+  background:var(--dp-surface);
+}
+#patientEnergyPanel #calcTab .patient-demographics small{
+  color:var(--dp-muted);
+  font-size:9px;
+  font-weight:800;
+}
+#patientEnergyPanel #calcTab .patient-demographics strong{
+  overflow:hidden;
+  color:var(--dp-text);
+  font-size:11px;
+  font-weight:900;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#patientEnergyPanel #calcTab .patient-weight-field{min-width:0}
+#patientEnergyPanel #calcTab .patient-weight-field label,
 #patientEnergyPanel #calcTab .activity-row label{
   display:block;
   margin:0 0 4px;
@@ -365,8 +390,7 @@ body.patient-profile-page #plansPanel>.dashboard-panel{overflow:visible}
   font-size:10px;
   font-weight:800;
 }
-#patientEnergyPanel #calcTab .patient-inputs input,
-#patientEnergyPanel #calcTab .patient-inputs select,
+#patientEnergyPanel #calcTab .patient-weight-field input,
 #patientEnergyPanel #calcTab .activity-row input,
 #patientEnergyPanel #calcTab .target-adjustment input{
   box-sizing:border-box;
@@ -633,7 +657,7 @@ body.patient-profile-page #plansPanel>.dashboard-panel{overflow:visible}
 #patientEnergyPanel #calcTab button:focus-visible{outline:2px solid var(--dp-accent);outline-offset:2px}
 @media(max-width:760px){
   #patientEnergyPanel .embedded-calculator{padding:10px}
-  #patientEnergyPanel #calcTab .patient-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+  #patientEnergyPanel #calcTab .patient-energy-inputs{grid-template-columns:1fr}
   #patientEnergyPanel #calcTab .activity-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   #patientEnergyPanel #calcTab .activity-row button{grid-column:1/-1;width:100%}
   #patientEnergyPanel #calcTab .macro-footer{align-items:stretch;flex-direction:column}
