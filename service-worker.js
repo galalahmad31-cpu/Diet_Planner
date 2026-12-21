@@ -1,29 +1,53 @@
-const CACHE_NAME = "diet-planner-pwa-shell-v1";
-const OFFLINE_URL = "/offline.html";
-const PRECACHE_URLS = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.svg", "/icons/icon-192.png", "/icons/icon-512.svg", "/icons/icon-maskable.svg"];
+const CACHE_NAME = "diet-planner-pwa-shell-v2";
+const APP_SCOPE = self.registration.scope;
+const OFFLINE_URL = new URL("offline.html", APP_SCOPE).href;
+const PRECACHE_URLS = [
+  "offline.html", "manifest.webmanifest", "icons/icon-192.svg",
+  "icons/icon-192.png", "icons/icon-512.svg", "icons/icon-maskable.svg"
+].map(path => new URL(path, APP_SCOPE).href);
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)));
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_URLS)));
   self.skipWaiting();
 });
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key.startsWith("diet-planner-pwa-") && key !== CACHE_NAME).map((key) => caches.delete(key))
-    )).then(() => self.clients.claim())
-  );
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith("diet-planner-pwa-") && key !== CACHE_NAME).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
 });
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch { payload = {}; }
+  event.waitUntil(self.registration.showNotification(payload.title || "Diet Planner", {
+    body: payload.body || "لديك إشعار جديد. افتح التطبيق لمراجعته.",
+    icon: new URL("icons/icon-192.png", APP_SCOPE).href,
+    badge: new URL("icons/icon-192.png", APP_SCOPE).href,
+    tag: "diet-planner-notification",
+    renotify: false,
+    data: { url: payload.data?.url || "notifications.html" }
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "notifications.html", APP_SCOPE).href;
+  event.waitUntil(self.clients.matchAll({ type:"window", includeUncontrolled:true }).then(async clients => {
+    for (const client of clients) {
+      if (new URL(client.url).origin === self.location.origin) {
+        await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
+});
+
+self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-
-  // Never cache authentication, patient data, API responses, or HTML pages.
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/") ||
       url.pathname.startsWith("/rest/") || url.pathname.startsWith("/storage/")) return;
-
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -31,12 +55,10 @@ self.addEventListener("fetch", (event) => {
     }));
     return;
   }
-
   const isShellAsset = /\.(?:css|js|svg|png|webp|ico|woff2?)$/i.test(url.pathname) ||
-    url.pathname === "/manifest.webmanifest";
+    url.pathname.endsWith("/manifest.webmanifest");
   if (!isShellAsset) return;
-
-  event.respondWith(fetch(request).then(async (response) => {
+  event.respondWith(fetch(request).then(async response => {
     if (response && response.ok && response.type === "basic") {
       const cache = await caches.open(CACHE_NAME);
       await cache.put(request, response.clone());
