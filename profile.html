@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="css/tailwind.css?v=20260923-2">
-<link rel="stylesheet" href="css/profile.css?v=20261220-subscription-coupons-v1">
+<link rel="stylesheet" href="css/profile.css?v=20261221-profile-tabs-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
@@ -26,7 +26,14 @@
 <div class="profile-page-shell w-full max-w-none mx-0">
 <div data-dp-app-header data-page-title="الصفحة الشخصية"></div>
 
-<section class="profile-content-grid mt-4 grid gap-4 md:grid-cols-2">
+<nav class="profile-section-tabs" role="tablist" aria-label="أقسام الصفحة الشخصية">
+  <button id="profileTabDoctor" class="profile-section-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="profilePanelDoctor" data-profile-tab="doctor"><i class="fa-solid fa-id-card" aria-hidden="true"></i><span>بيانات الطبيب</span></button>
+  <button id="profileTabSubscription" class="profile-section-tab" type="button" role="tab" aria-selected="false" aria-controls="profilePanelSubscription" data-profile-tab="subscription" tabindex="-1"><i class="fa-solid fa-crown" aria-hidden="true"></i><span>حالة الاشتراك</span></button>
+  <button id="profileTabPlans" class="profile-section-tab" type="button" role="tab" aria-selected="false" aria-controls="profilePanelPlans" data-profile-tab="plans" tabindex="-1"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>خطط الاشتراك</span></button>
+</nav>
+
+<div class="profile-tab-panels">
+<section id="profilePanelDoctor" class="profile-tab-panel" role="tabpanel" aria-labelledby="profileTabDoctor">
   <div class="glass rounded-3xl p-5 sm:p-6">
     <div class="mb-5 flex items-center gap-2 border-b border-slate-100 pb-4">
       <i class="fa-solid fa-id-card text-brand-600"></i><h2 class="font-black text-slate-800">بيانات الطبيب</h2>
@@ -67,7 +74,9 @@
       </div>
     </form>
   </div>
+</section>
 
+<section id="profilePanelSubscription" class="profile-tab-panel" role="tabpanel" aria-labelledby="profileTabSubscription" hidden>
   <div class="glass rounded-3xl p-5 sm:p-6">
     <div class="mb-5 flex items-center gap-2 border-b border-slate-100 pb-4">
       <i class="fa-solid fa-crown text-amber-500"></i><h2 class="font-black text-slate-800">حالة الاشتراك</h2>
@@ -91,6 +100,7 @@
   </div>
 </section>
 
+<section id="profilePanelPlans" class="profile-tab-panel" role="tabpanel" aria-labelledby="profileTabPlans" hidden>
 <section class="profile-plans-section" aria-labelledby="profilePlansTitle">
   <div class="profile-plans-heading">
     <div>
@@ -142,6 +152,8 @@
     </section>
   </div>
 </section>
+</section>
+</div>
 
 <footer class="py-7 text-center text-xs text-slate-400">Developed by <span class="font-bold text-brand-600">Dr. Ahmed Galal</span></footer>
 </div>
@@ -158,7 +170,7 @@
 <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
 <script src="js/subscription-plans.js?v=20261220-subscription-coupons-v1" defer></script>
 <script src="js/dp-date.js?v=20261122-central-date-v1"></script>
-  <script src="js/profile.js?v=20261124-stable-subscription-state-v1" defer></script>
+  <script src="js/profile.js?v=20261221-profile-tabs-v1" defer></script>
   
 </body>
 </html>
