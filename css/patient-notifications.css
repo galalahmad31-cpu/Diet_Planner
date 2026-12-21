@@ -36,7 +36,7 @@
 .patient-notifications .notification-card-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .patient-notifications .notification-card-title{margin:0;color:var(--dp-text);font-size:.95rem;font-weight:900;overflow-wrap:anywhere}
 .patient-notifications .notification-unread-label{padding:3px 8px;border-radius:999px;background:var(--dp-notification-warning-bg);color:var(--dp-notification-warning-text);font-size:10px;font-weight:900}
-.patient-notifications .notification-copy{margin:6px 0 0;color:var(--dp-text-2);font-size:.84rem;line-height:1.7;overflow-wrap:anywhere}
+.patient-notifications .notification-copy{margin:6px 0 0;color:var(--dp-text-2);font-size:.84rem;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere}
 .patient-notifications .notification-date{display:inline-flex;align-items:center;gap:6px;margin-top:9px;color:var(--dp-text-2);font-size:.74rem;font-weight:700}
 .patient-notifications .notification-open-button{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;gap:5px;min-height:36px;padding:8px 12px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2);color:var(--dp-text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .patient-notifications .notification-open-button:hover{border-color:var(--dp-primary);color:var(--dp-primary)}
@@ -55,3 +55,6 @@
   .patient-notifications .notification-card{transition:none}
   .patient-notifications .notification-card:hover{transform:none}
 }
+
+.patient-notifications-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.patient-notifications-view-all{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 12px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2);color:var(--dp-primary);font-size:12px;font-weight:800;text-decoration:none}.patient-notifications-view-all:hover{border-color:var(--dp-primary)}
+body.patient-portal-page .patient-notifications{max-width:980px;margin:24px auto;padding:clamp(16px,3vw,24px)}body.patient-portal-page .patient-notifications h1{font-size:1.2rem;font-weight:900;color:var(--dp-text)}
