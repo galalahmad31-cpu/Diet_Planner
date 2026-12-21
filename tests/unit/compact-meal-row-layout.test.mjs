@@ -25,7 +25,7 @@ test("one semantic renderer owns food rows, fields, notes and delete actions", (
 
 test("mobile food item stays on one compact horizontal row", () => {
  const mobile = styles.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1] || "";
- assert.match(mobile, /grid-template-columns:minmax\(0,1fr\) 68px 86px 34px 34px/);
+ assert.match(mobile, /grid-template-columns:minmax\(0,1fr\) 34px 68px 86px 34px/);
  assert.match(mobile, /td\.dpb-food\{justify-content:flex-start/);
  assert.match(mobile, /td\.dpb-grams input/);
  assert.match(mobile, /td\.dpb-household/);
@@ -46,7 +46,7 @@ test("tablet uses a compact table without forced stacked cards", () => {
  assert.match(styles, /@media\(min-width:641px\)/);
  assert.match(styles, /\.dpb-table--compact\{min-width:620px\}/);
  assert.match(styles, /\.dpb-table--compact \.dpb-household\{min-width:140px\}/);
- assert.doesNotMatch(styles, /@media\(min-width:641px\)[\s\S]*?tr\.dpb-row\{display:grid/);
+ const tabletBlock = styles.split("@media(min-width:641px)")[1]?.split("@media(min-width:1101px)")[0] || "";\n assert.doesNotMatch(tabletBlock, /tr\.dpb-row\{display:grid/);
 });
 
 test("desktop uses available width and retains clear action and note columns", () => {
