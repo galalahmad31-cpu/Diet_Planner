@@ -44,6 +44,7 @@ test("the shared client opts in only after a user action and can unsubscribe", (
 test("the service worker displays pushes and routes clicks back into the app", () => {
   assert.match(worker, /addEventListener\("push"/);
   assert.match(worker, /showNotification/);
+  assert.match(worker, /icons\/notification-badge\.svg/);
   assert.match(worker, /addEventListener\("notificationclick"/);
   assert.match(worker, /notifications\.html/);
   assert.match(worker, /diet-planner-notification-\$\{/);
