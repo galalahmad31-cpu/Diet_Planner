@@ -79,66 +79,32 @@
 
 
   // ---------------------------------------------------------
-  // Notification card indicators
-  // Keep this calculation aligned with js/notifications.js.
-  // Data is fetched for the signed-in user and remains protected by RLS.
+  // Dashboard notifications — persisted notification store is authoritative.
   // ---------------------------------------------------------
-  function notificationDateKey(value) {
-    const key = String(value ?? "").slice(0, 10);
-    return /^\d{4}-\d{2}-\d{2}$/.test(key) ? key : "";
-  }
+  let dashboardUserId = null;
 
-  function notificationTodayKey() {
-    const now = new Date();
-    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-  }
-
-  function notificationAddMonths(baseDate, months) {
-    const key = notificationDateKey(baseDate);
-    if (!key || !Number.isInteger(Number(months))) return "";
-    const [year, month, day] = key.split("-").map(Number);
-    const date = new Date(year, month - 1, day);
-    date.setMonth(date.getMonth() + Number(months));
-    if (date.getDate() !== day) date.setDate(0);
-    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-  }
-
-  function notificationDaysUntil(targetDate, referenceDate) {
-    const target = notificationDateKey(targetDate);
-    const reference = notificationDateKey(referenceDate);
-    if (!target || !reference) return null;
-    const [ty, tm, td] = target.split("-").map(Number);
-    const [ry, rm, rd] = reference.split("-").map(Number);
-    return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(ry, rm - 1, rd)) / 86400000);
-  }
-
-  function notificationFormatDate(value) {
-    const key = notificationDateKey(value);
-    if (!key) return "";
-    const [year, month, day] = key.split("-");
-    return `${day}/${month}/${year}`;
-  }
-
-  function renderDashboardNotifications(items, loadState = "loaded") {
+  function renderDashboardNotifications(items, unreadCount = 0, loadState = "loaded") {
     const host = document.getElementById("dashboardNotificationsContent");
+    const badge = document.getElementById("dashboardUnreadCount");
     if (!host) return;
-    host.replaceChildren();
 
-    if (loadState === "loading") {
-      const loading = document.createElement("div");
-      loading.className = "dashboard-notifications-loading";
-      loading.textContent = "جارٍ تحميل الإشعارات...";
-      host.appendChild(loading);
-      host.dataset.loadState = loadState;
-      return;
+    if (badge) {
+      const total = Number(unreadCount) || 0;
+      badge.textContent = total > 99 ? "99+" : String(total);
+      badge.hidden = total === 0;
+      badge.setAttribute("aria-label", total ? `${total} إشعارات غير مقروءة` : "لا توجد إشعارات غير مقروءة");
     }
 
-    if (loadState === "error" || loadState === "unavailable") {
+    host.replaceChildren();
+
+    if (loadState === "loading" || loadState === "error" || loadState === "unavailable") {
       const message = document.createElement("div");
       message.className = "dashboard-notifications-empty";
-      message.textContent = loadState === "unavailable"
-        ? "سجّل الدخول لعرض إشعارات المرضى ومهام المتابعة."
-        : "تعذر تحميل الإشعارات حاليًا.";
+      message.textContent = loadState === "loading"
+        ? "جارٍ تحميل الإشعارات..."
+        : loadState === "unavailable"
+          ? "سجّل الدخول لعرض إشعاراتك."
+          : "تعذر تحميل الإشعارات حاليًا.";
       host.appendChild(message);
       host.dataset.loadState = loadState;
       return;
@@ -147,15 +113,17 @@
     if (!items.length) {
       const empty = document.createElement("div");
       empty.className = "dashboard-notifications-empty";
-      empty.textContent = "لا توجد إشعارات أو مهام متابعة مستحقة حاليًا.";
+      empty.textContent = "لا توجد إشعارات حاليًا.";
       host.appendChild(empty);
-      host.dataset.loadState = loadState;
+      host.dataset.loadState = "loaded";
       return;
     }
 
     items.forEach((item) => {
+      const unread = !item.read_at;
       const row = document.createElement("article");
-      row.className = `dashboard-notification-row ${item.kind}`;
+      row.className = `dashboard-notification-row ${item.kind} ${unread ? "is-unread" : "is-read"}`;
+      row.setAttribute("aria-label", unread ? "إشعار جديد غير مقروء" : "إشعار مقروء");
 
       const icon = document.createElement("span");
       icon.className = "dashboard-notification-row-icon";
@@ -167,95 +135,123 @@
       const details = document.createElement("div");
       details.className = "dashboard-notification-row-details";
 
-      const patient = document.createElement("strong");
-      patient.className = "dashboard-notification-patient";
-      patient.textContent = item.patientName || "المريض";
+      const heading = document.createElement("div");
+      heading.className = "dashboard-notification-row-heading";
+      const title = document.createElement("strong");
+      title.className = "dashboard-notification-patient";
+      title.textContent = item.patientName || item.title || "إشعار";
+      heading.appendChild(title);
+
+      if (unread) {
+        const label = document.createElement("span");
+        label.className = "dashboard-notification-unread-label";
+        label.textContent = "جديد";
+        heading.appendChild(label);
+      }
 
       const action = document.createElement("span");
       action.className = "dashboard-notification-action";
-      action.textContent = item.action;
+      action.textContent = item.patientName ? (item.title || item.body || "") : (item.body || "");
+
+      details.append(heading, action);
+      if (item.patientName && item.body) {
+        const body = document.createElement("span");
+        body.className = "dashboard-notification-body";
+        body.textContent = item.body;
+        details.appendChild(body);
+      }
 
       const date = document.createElement("time");
       date.className = "dashboard-notification-date";
-      date.textContent = notificationFormatDate(item.date);
-      date.dateTime = item.date || "";
+      if (item.created_at) {
+        const parsed = new Date(item.created_at);
+        if (!Number.isNaN(parsed.getTime())) {
+          date.dateTime = parsed.toISOString();
+          date.textContent = parsed.toLocaleDateString("en-GB");
+        }
+      }
 
-      details.append(patient, action);
       row.append(icon, details, date);
       host.appendChild(row);
     });
 
-    host.dataset.loadState = loadState;
+    host.dataset.loadState = "loaded";
   }
 
-  async function loadDashboardNotifications(userId) {
-    if (!userId) {
-      renderDashboardNotifications([], "unavailable");
+  async function loadDashboardNotifications(user, { sync = true } = {}) {
+    if (!user?.id) {
+      renderDashboardNotifications([], 0, "unavailable");
       return;
     }
 
     const supabase = window.DietPlannerAccess?.supabaseClient;
     if (!supabase) {
-      renderDashboardNotifications([], "unavailable");
+      renderDashboardNotifications([], 0, "unavailable");
       return;
     }
 
-    renderDashboardNotifications([], "loading");
+    renderDashboardNotifications([], 0, "loading");
 
     try {
-      const { data, error } = await supabase
-        .from("patient_finances")
-        .select("patient_id,subscription_end_date,next_follow_up_date,subscription_start_date,subscription_months,patients(name)")
-        .eq("user_id", userId);
+      // The shared header and dashboard reuse one in-flight sync operation.
+      if (sync) await window.DPNotificationStore?.sync?.(user);
 
-      if (error) throw error;
+      const [listResult, countResult, financeResult] = await Promise.all([
+        supabase.from("notifications")
+          .select("id,event_type,title,body,created_at,read_at,patient_id")
+          .eq("recipient_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(6),
+        supabase.from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("recipient_id", user.id)
+          .is("read_at", null),
+        supabase.from("patient_finances")
+          .select("patient_id,patients(name)")
+          .eq("user_id", user.id)
+      ]);
 
-      const today = notificationTodayKey();
-      const notifications = [];
+      if (listResult.error) throw listResult.error;
+      if (countResult.error) throw countResult.error;
+      if (financeResult.error) throw financeResult.error;
 
-      (data || []).forEach((row) => {
-        const patientName = row.patients?.name || "المريض";
-        const followUp = notificationDateKey(row.next_follow_up_date);
-        const followUpDays = followUp ? notificationDaysUntil(followUp, today) : null;
+      const patientNames = new Map((financeResult.data || []).map(row => [
+        row.patient_id,
+        row.patients?.name || "المريض"
+      ]));
 
-        if (followUpDays === 0 || followUpDays === 1) {
-          notifications.push({
-            patientName,
-            kind: "follow-up",
-            icon: "fa-solid fa-calendar-check",
-            action: followUpDays === 0 ? "مطلوب: متابعة المريض اليوم" : "مطلوب: متابعة المريض غدًا",
-            date: followUp
-          });
-        }
+      const items = (listResult.data || []).map(notification => ({
+        ...notification,
+        patientName: notification.patient_id ? patientNames.get(notification.patient_id) || "المريض" : "",
+        kind: notification.event_type === "calculated_subscription"
+          ? "subscription"
+          : String(notification.event_type || "").startsWith("calculated_follow_up")
+            ? "follow-up"
+            : notification.event_type === "admin_message"
+              ? "announcement"
+              : "message",
+        icon: notification.event_type === "calculated_subscription"
+          ? "fa-solid fa-credit-card"
+          : String(notification.event_type || "").startsWith("calculated_follow_up")
+            ? "fa-solid fa-calendar-check"
+            : notification.event_type === "admin_message"
+              ? "fa-solid fa-bullhorn"
+              : notification.event_type === "message_received"
+                ? "fa-solid fa-comment-dots"
+                : "fa-solid fa-bell"
+      }));
 
-        const subscriptionEnd = notificationDateKey(row.subscription_end_date) ||
-          notificationAddMonths(row.subscription_start_date, row.subscription_months);
-        const subscriptionDays = subscriptionEnd ? notificationDaysUntil(subscriptionEnd, today) : null;
-
-        if (subscriptionDays !== null && subscriptionDays <= 7) {
-          let action = "مطلوب: التواصل مع المريض لتجديد الاشتراك";
-          if (subscriptionDays === 0) action = "مطلوب: تجديد الاشتراك — ينتهي اليوم";
-          else if (subscriptionDays === 1) action = "مطلوب: التواصل للتجديد — ينتهي غدًا";
-          else if (subscriptionDays > 1) action = `مطلوب: التواصل للتجديد — متبقي ${subscriptionDays} أيام`;
-          else action = "مطلوب: التواصل مع المريض — الاشتراك منتهٍ";
-
-          notifications.push({
-            patientName,
-            kind: "subscription",
-            icon: "fa-solid fa-credit-card",
-            action,
-            date: subscriptionEnd
-          });
-        }
-      });
-
-      notifications.sort((a, b) => b.date.localeCompare(a.date) || a.patientName.localeCompare(b.patientName, "ar"));
-      renderDashboardNotifications(notifications, "loaded");
+      renderDashboardNotifications(items, countResult.count || 0, "loaded");
     } catch (error) {
-      renderDashboardNotifications([], "error");
+      renderDashboardNotifications([], 0, "error");
       console.warn("Dashboard notifications could not be loaded:", error);
     }
   }
+
+  window.addEventListener("dp:notifications-updated", event => {
+    if (!dashboardUserId || event.detail?.userId !== dashboardUserId) return;
+    void loadDashboardNotifications({ id: dashboardUserId }, { sync: false });
+  });
 
   // Public announcements feed; RLS limits this query to published items.
   const ANNOUNCEMENT_LABELS = {
@@ -358,7 +354,8 @@
 
       await renderAccountName(status.user, status.isAdmin === true);
       // Load the dashboard notification summary after authentication.
-      await loadDashboardNotifications(status.user.id);
+      dashboardUserId = status.user.id;
+      await loadDashboardNotifications(status.user);
     } catch (error) {
       console.error("Dashboard access verification failed:", error);
       // The public dashboard remains available even when account verification fails.
