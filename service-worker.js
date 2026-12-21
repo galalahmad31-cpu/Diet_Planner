@@ -1,4 +1,4 @@
-const CACHE_NAME = "diet-planner-pwa-shell-v2";
+const CACHE_NAME = "diet-planner-pwa-shell-v3";
 const APP_SCOPE = self.registration.scope;
 const OFFLINE_URL = new URL("offline.html", APP_SCOPE).href;
 const PRECACHE_URLS = [
@@ -23,19 +23,34 @@ self.addEventListener("push", event => {
     body: payload.body || "لديك إشعار جديد. افتح التطبيق لمراجعته.",
     icon: new URL("icons/icon-192.png", APP_SCOPE).href,
     badge: new URL("icons/icon-192.png", APP_SCOPE).href,
-    tag: "diet-planner-notification",
+    tag: payload.data?.notification_id
+      ? `diet-planner-notification-${payload.data.notification_id}`
+      : `diet-planner-notification-${Date.now()}`,
     renotify: false,
-    data: { url: payload.data?.url || "notifications.html" }
+    data: {
+      url: payload.data?.url || "notifications.html",
+      notification_id: payload.data?.notification_id || null
+    }
   }));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || "notifications.html", APP_SCOPE).href;
-  event.waitUntil(self.clients.matchAll({ type:"window", includeUncontrolled:true }).then(async clients => {
+  const requestedTarget = new URL(event.notification.data?.url || "notifications.html", APP_SCOPE);
+  const scopeUrl = new URL(APP_SCOPE);
+  const target = requestedTarget.origin === scopeUrl.origin &&
+    requestedTarget.pathname.startsWith(scopeUrl.pathname)
+      ? requestedTarget.href
+      : new URL("notifications.html", APP_SCOPE).href;
+
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async clients => {
     for (const client of clients) {
-      if (new URL(client.url).origin === self.location.origin) {
+      const clientUrl = new URL(client.url);
+      if (clientUrl.origin !== scopeUrl.origin || !clientUrl.pathname.startsWith(scopeUrl.pathname)) continue;
+      try {
         await client.navigate(target);
-        return client.focus();
+        return await client.focus();
+      } catch (error) {
+        console.error("Unable to navigate the existing app window:", error);
       }
     }
     return self.clients.openWindow(target);
