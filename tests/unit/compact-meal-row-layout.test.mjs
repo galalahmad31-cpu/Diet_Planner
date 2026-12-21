@@ -46,7 +46,8 @@ test("tablet uses a compact table without forced stacked cards", () => {
  assert.match(styles, /@media\(min-width:641px\)/);
  assert.match(styles, /\.dpb-table--compact\{min-width:620px\}/);
  assert.match(styles, /\.dpb-table--compact \.dpb-household\{min-width:140px\}/);
- const tabletBlock = styles.split("@media(min-width:641px)")[1]?.split("@media(min-width:1101px)")[0] || "";\n assert.doesNotMatch(tabletBlock, /tr\.dpb-row\{display:grid/);
+ const tabletBlock = styles.split("@media(min-width:641px)")[1]?.split("@media(min-width:1101px)")[0] || "";
+ assert.doesNotMatch(tabletBlock, /tr\.dpb-row\{display:grid/);
 });
 
 test("desktop uses available width and retains clear action and note columns", () => {
