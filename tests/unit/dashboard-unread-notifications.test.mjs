@@ -14,6 +14,7 @@ test("dashboard reads persisted notifications and counts unread rows for the sig
   assert.match(dashboard, /\.eq\("recipient_id", user\.id\)/);
   assert.match(dashboard, /\.is\("read_at", null\)/);
   assert.match(dashboard, /count: "exact", head: true/);
+  assert.match(dashboard, /\.order\("read_at", \{ ascending: true, nullsFirst: true \}\)/);
 });
 
 test("unread dashboard notifications receive a semantic new state and label", () => {
