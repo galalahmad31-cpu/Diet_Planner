@@ -46,25 +46,49 @@ function renderGovernorates(){
  select.value=values.includes(selected)?selected:"";
 }
 async function loadOffers(profiles){
- const ids=profiles.map(p=>p.user_id);
+ const ids=profiles.map(p=>p.user_id).filter(Boolean);
  if(!ids.length)return;
- const {data,error}=await db.from("professional_directory_offers").select("professional_id,service_name,description,price,original_price,duration_label,sort_order").in("professional_id",ids).eq("is_active",true).order("sort_order").order("created_at");
- if(error){console.error("[Professional Directory] Offers load failed:",error);return;}
- for(const id of ids)state.offers.set(id,[]);
- for(const offer of data||[])state.offers.get(offer.professional_id)?.push(offer);
+ ids.forEach(id=>state.offers.set(id,[]));
+ try{
+  const {data,error}=await db.from("professional_directory_offers")
+   .select("professional_id,service_name,description,price,original_price,duration_label,sort_order")
+   .in("professional_id",ids).eq("is_active",true).order("sort_order").order("created_at");
+  if(error)throw error;
+  for(const offer of data||[])state.offers.get(offer.professional_id)?.push(offer);
+ }catch(error){
+  // Offers are supplementary; their failure must never hide verified directory profiles.
+  console.error("[Professional Directory] Offers unavailable; profiles will still render:",error);
+ }
 }
 async function loadProfiles(){
  if(state.loading)return;
- if(!db){$("directoryStatus").textContent="تعذر تهيئة الاتصال بقاعدة البيانات.";return;}
- state.loading=true;const more=$("directoryMore");more.disabled=true;
- $("directoryStatus").textContent=state.profiles.length?"جاري تحميل المزيد...":"جاري تحميل المتخصصين...";
+ const more=$("directoryMore"),status=$("directoryStatus");
+ if(!db){status.textContent="تعذر تهيئة الاتصال بقاعدة البيانات. أعد تحميل الصفحة بعد التحقق من الاتصال.";more.hidden=false;more.textContent="إعادة المحاولة";return;}
+ state.loading=true;more.disabled=true;
+ status.textContent=state.profiles.length?"جاري تحميل المزيد...":"جاري تحميل المتخصصين...";
  try{
   const {data,error}=await db.rpc("list_public_professional_directory",{p_limit:PAGE_SIZE,p_offset:state.offset,p_profile_id:null});
   if(error)throw error;
-  const payload=data||{},page=Array.isArray(payload.profiles)?payload.profiles:[];
+  const payload=typeof data==="string"?JSON.parse(data):(data||{});
+  if(!Array.isArray(payload.profiles))throw new Error("invalid_directory_response");
+  const page=payload.profiles.filter(profile=>profile&&profile.user_id);
   await loadOffers(page);
-  state.profiles.push(...page);state.offset+=page.length;renderGovernorates();renderProfiles();more.hidden=state.offset>=Number(payload.total||0);
- }catch(error){console.error("[Professional Directory] Load failed:",error);$("directoryStatus").textContent="تعذر تحميل المتخصصين. أعد المحاولة بعد التحقق من الاتصال.";more.hidden=state.profiles.length===0;}
+  const known=new Set(state.profiles.map(profile=>profile.user_id));
+  state.profiles.push(...page.filter(profile=>!known.has(profile.user_id)));
+  state.offset+=page.length;
+  renderGovernorates();renderProfiles();
+  const hasMore=state.offset<Number(payload.total||0);
+  more.hidden=!hasMore;
+  more.textContent="عرض المزيد";
+  status.textContent=state.profiles.length?"عدد النتائج المحمّلة: "+filteredProfiles().length:"لا توجد ملفات مهنية متاحة حاليًا.";
+ }catch(error){
+  console.error("[Professional Directory] Load failed:",error);
+  status.textContent=state.profiles.length
+   ?"تعذر تحميل المزيد من المختصين. يمكنك إعادة المحاولة."
+   :"تعذر تحميل المختصين. تحقق من الاتصال ثم أعد المحاولة.";
+  more.hidden=false;
+  more.textContent="إعادة المحاولة";
+ }
  finally{state.loading=false;more.disabled=false;}
 }
 function requestKey(professionalId){return String(professionalId);}
