@@ -20,13 +20,15 @@
   <link rel="stylesheet" href="css/announcements.css?v=20261122-shared-announcements-v1">
   <link rel="stylesheet" href="css/home-shell.css?v=20261121-home-shell-v1">
   
-  <link rel="stylesheet" href="css/patient-notifications.css?v=20261123-professional-parity-v1">\n  <link rel="stylesheet" href="css/push-notifications.css?v=20261221-web-push-v1">
+  <link rel="stylesheet" href="css/patient-notifications.css?v=20261123-professional-parity-v1">
+  <link rel="stylesheet" href="css/push-notifications.css?v=20261221-web-push-v1">
   <script src="js/theme.js?v=20261122-theme-token-aliases-v1" defer></script>
   <script src="js/app-header.js?v=20261221-scroll-nav-v1" defer></script>
   <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
   <script src="js/dp-confirm.js?v=20261122-simple-confirm-v1" defer></script>
   
-  <script src="js/patient-notifications.js?v=20261219-subscription-offers-v2" defer></script>\n  <script src="js/push-notifications.js?v=20261221-web-push-v1" defer></script>
+  <script src="js/patient-notifications.js?v=20261219-subscription-offers-v2" defer></script>
+  <script src="js/push-notifications.js?v=20261221-web-push-v1" defer></script>
   <script src="js/food-picker.js?v=20261123-single-source-v1" defer></script>
   <script src="js/weight-logs-table.js?v=20261213-growth-measurements-v2" defer></script>
   <script src="js/patient-portal.js?v=20261220-personal-profile-workspace-v1" defer></script>
@@ -46,6 +48,7 @@
           <div class="patient-notifications-title"><span class="portal-section-icon" aria-hidden="true"><i class="fa-regular fa-bell"></i></span><h2 id="patientNotificationsTitle">مركز الإشعارات</h2><span class="patient-notifications-count" data-patient-notification-count hidden>0</span></div>
           <button type="button" class="patient-notifications-read-all" data-patient-notification-read-all hidden>تحديد الكل كمقروء</button>
         </div>
+        <div data-push-settings></div>
         <div class="patient-notification-list" data-patient-notification-list aria-live="polite"></div>
         <p class="patient-notification-empty" data-patient-notification-empty>جاري تحميل الإشعارات...</p>
         <p class="patient-notification-status" data-patient-notification-status role="status"></p>
