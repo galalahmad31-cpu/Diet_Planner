@@ -87,6 +87,7 @@ function render() {
         ? new Date(notification.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
         : '';
       element.className = 'card glass rounded-3xl p-4 sm:p-5 notification-card notification-event-card';
+      element.dataset.notificationCard = notification.id;
       element.innerHTML = `
         <div class="flex items-start gap-3">
           <div class="notification-event-icon"><i class="fa-solid ${notification.icon}"></i></div>
@@ -112,6 +113,7 @@ function render() {
     const element = document.createElement('div');
 
     element.className = 'card glass rounded-3xl p-4 sm:p-5 notification-card' + (notification.read_at ? ' is-read' : '');
+    element.dataset.notificationCard = notification.id;
 
     element.innerHTML = `
       <div class="flex items-start gap-4">
@@ -237,6 +239,24 @@ async function loadNotifications() {
   $('loading').style.display = 'none';
 }
 
+async function focusPushNotification() {
+  const notificationId = new URLSearchParams(location.search).get('notification_id');
+  if (!notificationId) return;
+  const entry = Object.entries(state.notifications).find(([, items]) => items.some(item => item.id === notificationId));
+  if (!entry) {
+    console.warn('Push notification target was not found in the current account inbox.');
+    return;
+  }
+  state.activeTab = entry[0];
+  updateTabButtons();
+  render();
+  const card = [...document.querySelectorAll('[data-notification-card]')].find(element => element.dataset.notificationCard === notificationId);
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.setAttribute('data-push-target', 'true');
+  const openButton = card.querySelector('[data-notification-open]');
+  if (openButton) openButton.click();
+}
 function subscribeToNotifications() {
   if (!currentUser?.id || notificationChannel) return;
   notificationChannel = supabase
@@ -325,6 +345,7 @@ document.addEventListener('click', async (event) => {
 (async () => {
   try {
     await loadNotifications();
+    await focusPushNotification();
     subscribeToNotifications();
   } catch (error) {
     showError(error);
