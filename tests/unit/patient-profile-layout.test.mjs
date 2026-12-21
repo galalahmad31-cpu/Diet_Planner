@@ -180,3 +180,13 @@ test('mobile meal items use a readable two-line card layout instead of compresse
   assert.match(mobile, /\.dpb-table--compact \.dpb-inline-delete\{/);
   assert.doesNotMatch(mobile, /grid-template-columns:minmax\(0,1fr\) 34px 68px 86px 34px/);
 });
+
+test('mobile notes toggle remains visible and its input is interactive when expanded', async () => {
+  const builderCss = await readFile(new URL('../../css/diet-builder.css', import.meta.url), 'utf8');
+  const mobile = builderCss.slice(builderCss.indexOf('@media(max-width:640px)'), builderCss.indexOf('/* Shared meal controls:'));
+  assert.match(mobile, /\.dpb-table--compact \.dpb-notes-toggle\{[\s\S]*?display:inline-flex;visibility:visible;pointer-events:auto/);
+  assert.match(mobile, /\.dpb-table--compact tr\.dpb-notes-open td\.dpb-notes input\{[\s\S]*?display:block;visibility:visible;pointer-events:auto/);
+  const builder = await readFile(new URL('../../js/diet-builder.js', import.meta.url), 'utf8');
+  assert.match(builder, /data-dpb-notes-toggle/);
+  assert.match(builder, /row\.classList\.toggle\('dpb-notes-open',!expanded\)/);
+});
