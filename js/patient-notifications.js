@@ -60,6 +60,10 @@
       : "";
   }
 
+  function cleanNotificationBody(value) {
+    return String(value || "").split(/\\r?\\n/).filter(line => !/^\\s*(?:نوع الكوبون|الكتب|كود الخصم|نوع الاشتراك):/u.test(line)).join("\\n").trim();
+  }
+
   function getDestination(type) {
     if (type === "nutrition_plan_published") return "patient-health.html#portalPlansPanel";
     if (type === "message_received") return "communications.html";
@@ -214,7 +218,7 @@
 
       const body = document.createElement("p");
       body.className = "notification-copy";
-      body.textContent = item.body || "";
+      body.textContent = item.computed ? (item.body || "") : cleanNotificationBody(item.body);
 
       const time = document.createElement("time");
       time.className = "notification-date";
