@@ -47,7 +47,7 @@ test("the compact food row adapts across phone, tablet and desktop", async () =>
   assert.ok(builder.includes("data-dpb-notes-toggle"));
   assert.ok(builder.includes("data-dpb-delete"));
   assert.ok(profileJs.includes("js/diet-builder.js?v=20261221-clinical-meal-rows-v1"));
-  assert.ok(profileHtml.includes("diet-builder.css?v=20261221-clinical-meal-rows-v1"));
-  assert.ok(dietHtml.includes('href="css/diet-builder.css?v=20261221-clinical-meal-rows-v1"'));
+  assert.ok(profileHtml.includes("diet-builder.css?v=20261221-mobile-meal-notes-fix-v1"));
+  assert.ok(dietHtml.includes('href="css/diet-builder.css?v=20261221-mobile-meal-notes-fix-v1"'));
   assert.ok(dietHtml.includes('src="js/diet-builder.js?v=20261221-clinical-meal-rows-v1"'));
 });
