@@ -50,7 +50,10 @@ Deno.serve(async (request: Request) => {
   }
 
   const { data: notification, error: notificationError } = await admin
-    .from("notifications").select("id,recipient_id").eq("id", notificationId).maybeSingle();
+    .from("notifications")
+    .select("id,recipient_id,event_type,patient_id,actor_id")
+    .eq("id", notificationId)
+    .maybeSingle();
   if (notificationError) {
     console.error("Notification lookup failed:", notificationError.message);
     return new Response("Notification lookup failed", { status: 500 });
@@ -70,7 +73,10 @@ Deno.serve(async (request: Request) => {
   const payload = JSON.stringify({
     title: "Diet Planner",
     body: "لديك إشعار جديد. افتح التطبيق لمراجعته.",
-    data: { url: "notifications.html" }
+    data: {
+      notification_id: notification.id,
+      url: `notifications.html?notification_id=${encodeURIComponent(notification.id)}`
+    }
   });
 
   let sent = 0;
