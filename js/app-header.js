@@ -368,7 +368,8 @@
         const total = Number(count || 0);
         badge.textContent = total > 99 ? "99+" : String(total);
         badge.hidden = total === 0;
-        currentLink.setAttribute("aria-label", total ? `الإشعارات، ${total} تنبيه` : "الإشعارات");
+        currentLink.setAttribute("aria-label", total ? `الإشعارات، ${total} تنبيه غير مقروء` : "الإشعارات");
+        window.dispatchEvent(new CustomEvent("dp:notifications-updated", { detail: { userId: user.id, total } }));
       } catch (error) {
         console.error("Notification badge sync failed:", error);
       }
