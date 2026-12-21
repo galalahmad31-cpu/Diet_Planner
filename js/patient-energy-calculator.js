@@ -12,6 +12,7 @@ let calcInitialized = false;
 let calcEventsBound = false;
 let lastEnergyCalculation = null;
 let selectedEnergyEquation = 'mifflin';
+let calcPatientDemographics = null;
 
 function calcShowToast(msg, type = 'success') {
     const container = document.getElementById('toastContainer');
@@ -28,6 +29,33 @@ function calcShowToast(msg, type = 'success') {
     }, 3000);
 }
 
+function getPatientAgeFromRecord(birthDate, storedAge) {
+    if (birthDate) {
+        const parts = String(birthDate).slice(0, 10).split('-').map(Number);
+        if (parts.length === 3 && parts.every(Number.isFinite)) {
+            const [year, month, day] = parts;
+            const today = new Date();
+            let age = today.getFullYear() - year;
+            if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age -= 1;
+            return age >= 0 ? age : null;
+        }
+    }
+    const fallback = Number(storedAge);
+    return Number.isFinite(fallback) && fallback >= 0 ? fallback : null;
+}
+
+function renderPatientDemographics() {
+    const data = calcPatientDemographics || {};
+    const values = {
+        energyPatientGender: data.gender === 'male' ? 'ذكر' : data.gender === 'female' ? 'أنثى' : 'غير مسجل',
+        energyPatientAge: Number.isFinite(data.age) ? String(data.age) + ' سنة' : 'غير مسجل',
+        energyPatientHeight: Number.isFinite(data.height) ? String(data.height) + ' سم' : 'غير مسجل'
+    };
+    Object.entries(values).forEach(([id, value]) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value;
+    });
+}
 function canApproveEnergyTargets() {
     return window.DietPlannerPatientProfileAccess?.canManagePatientCare?.() === true;
 }
@@ -35,11 +63,8 @@ function canApproveEnergyTargets() {
         function selectEnergyEquation(eq) {
             selectedEnergyEquation = eq === 'schofield' ? 'schofield' : 'mifflin';
 
-            const heightField = document.getElementById('heightField');
             const mifflinBtn = document.getElementById('eqBtnMifflin');
             const schofieldBtn = document.getElementById('eqBtnSchofield');
-
-            heightField?.classList.toggle('hidden', selectedEnergyEquation !== 'mifflin');
 
             const active = 'flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-700 shadow-sm';
             const inactive = 'flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-xs font-extrabold transition text-slate-500';
@@ -56,14 +81,19 @@ function canApproveEnergyTargets() {
             lastEnergyCalculation = null;
             const pendingButton = document.getElementById('approveEnergyTargetsBtn');
             if (pendingButton) pendingButton.disabled = true;
-            const gender = document.getElementById('energyGender').value;
-            const age = parseFloat(document.getElementById('energyAge').value);
+            const gender = calcPatientDemographics?.gender;
+            const age = calcPatientDemographics?.age;
+            const height = calcPatientDemographics?.height;
             const weight = parseFloat(document.getElementById('energyWeight').value);
             const activity = Number(document.getElementById('calcActivity').value);
             const stress = Number(document.getElementById('calcStress').value);
 
-            if (!Number.isFinite(age) || age < 0 || !Number.isFinite(weight) || weight <= 0) {
-                calcShowToast('أدخل العمر والوزن بشكل صحيح أولاً', 'error');
+            if (!['male', 'female'].includes(gender) || !Number.isFinite(age) || age < 0) {
+                calcShowToast('بيانات النوع أو تاريخ الميلاد غير مكتملة. حدّث بيانات المريض أولاً.', 'error');
+                return;
+            }
+            if (!Number.isFinite(weight) || weight <= 0) {
+                calcShowToast('أدخل الوزن الحالي بشكل صحيح أولاً', 'error');
                 return;
             }
             if (!Number.isFinite(activity) || activity <= 0 || activity > 3.5) {
@@ -79,8 +109,7 @@ function canApproveEnergyTargets() {
             let group;
 
             if (selectedEnergyEquation === 'mifflin') {
-                const height = parseFloat(document.getElementById('energyHeight').value);
-                if (!Number.isFinite(height) || height <= 0) {
+                if (!Number.isFinite(height) || height < 30 || height > 260) {
                     calcShowToast('أدخل الطول لأن معادلة Mifflin-St Jeor تحتاج الطول', 'error');
                     return;
                 }
@@ -226,9 +255,11 @@ async function loadCalculatorPatientData() {
         return false;
     }
 
-    document.getElementById('energyGender').value = data.energy_gender || data.gender || 'male';
-    document.getElementById('energyAge').value = data.energy_age ?? data.age ?? '';
-    document.getElementById('energyHeight').value = data.energy_height_cm ?? data.height ?? '';
+    const genderValue = ['male', 'ذكر'].includes(data.gender) ? 'male' : ['female', 'أنثى'].includes(data.gender) ? 'female' : null;
+    const patientAge = getPatientAgeFromRecord(data.birth_date, data.age);
+    const patientHeight = data.height == null || data.height === '' ? null : Number(data.height);
+    calcPatientDemographics = { gender: genderValue, age: patientAge, height: patientHeight };
+    renderPatientDemographics();
     document.getElementById('calcActivity').value = String(data.energy_activity_factor ?? '1.55');
     document.getElementById('calcStress').value = String(data.energy_stress_factor ?? '1');
 
@@ -241,6 +272,15 @@ async function loadCalculatorPatientData() {
         document.getElementById('calcAdjustment').value = data.energy_adjustment ?? 0;
         selectEnergyEquation(data.energy_equation || 'mifflin');
         calculateSelectedEnergy();
+        const demographicsChanged = data.energy_gender !== genderValue || Number(data.energy_age) !== Number(patientAge) || (data.energy_height_cm == null ? null : Number(data.energy_height_cm)) !== patientHeight;
+        if (demographicsChanged) {
+            const status = document.getElementById('energyApprovalStatus');
+            if (status) {
+                status.classList.remove('is-approved');
+                status.classList.add('is-error');
+                status.textContent = 'تغيرت بيانات المريض منذ آخر اعتماد؛ راجع الحساب وأعد اعتماد الاحتياجات.';
+            }
+        }
         document.getElementById('calcAdjustment').value = data.energy_adjustment ?? 0;
         updateTargetAndMacros();
 
@@ -320,9 +360,6 @@ async function applyCustomTargetToPatient() {
 
     const payload = {
         energy_equation: selectedEnergyEquation,
-        energy_gender: document.getElementById('energyGender').value,
-        energy_age: Number(document.getElementById('energyAge').value),
-        energy_height_cm: Number(document.getElementById('energyHeight').value) || null,
         energy_weight_kg: Number(document.getElementById('energyWeight').value),
         energy_activity_factor: lastEnergyCalculation.activity,
         energy_stress_factor: lastEnergyCalculation.stress,
@@ -392,7 +429,7 @@ function bindPatientEnergyCalculator() {
     document.getElementById('calculateEnergyBtn')?.addEventListener('click', calculateSelectedEnergy);
     document.getElementById('approveEnergyTargetsBtn')?.addEventListener('click', applyCustomTargetToPatient);
 
-    ['energyGender', 'energyAge', 'energyWeight', 'energyHeight', 'calcActivity', 'calcStress'].forEach(id => {
+    ['energyWeight', 'calcActivity', 'calcStress'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', markEnergyCalculationStale);
         document.getElementById(id)?.addEventListener('change', markEnergyCalculationStale);
     });
