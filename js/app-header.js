@@ -64,6 +64,8 @@
   };
   let notificationChannel = null;
   let notificationUserId = null;
+  let notificationSyncUserId = null;
+  let notificationSyncPromise = null;
   let renderRevision = 0;
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
   function revealActiveNavigation(track) {
@@ -329,6 +331,18 @@
     return records;
   }
 
+  function syncNotificationStore(user, supabase = access()?.supabaseClient) {
+    if (!supabase || !user?.id) return Promise.reject(new Error("تعذر تحديد حساب المستخدم."));
+    if (notificationSyncUserId === user.id && notificationSyncPromise) return notificationSyncPromise;
+
+    notificationSyncUserId = user.id;
+    const pending = syncCalculatedNotifications(supabase, user).finally(() => {
+      if (notificationSyncPromise === pending) notificationSyncPromise = null;
+    });
+    notificationSyncPromise = pending;
+    return pending;
+  }
+
   async function syncNotificationBadge(user) {
     const supabase = access()?.supabaseClient;
     if (!supabase || !user?.id) {
@@ -343,7 +357,7 @@
 
     const refresh = async () => {
       try {
-        await syncCalculatedNotifications(supabase, user);
+        await syncNotificationStore(user, supabase);
         const { count, error } = await supabase.from("notifications")
           .select("id", { count: "exact", head: true })
           .eq("recipient_id", user.id).is("read_at", null);
@@ -375,7 +389,7 @@
     sync: async user => {
       const supabase = access()?.supabaseClient;
       if (!supabase || !user?.id) throw new Error("تعذر تحديد حساب المستخدم.");
-      await syncCalculatedNotifications(supabase, user);
+      await syncNotificationStore(user, supabase);
     }
   };
 
