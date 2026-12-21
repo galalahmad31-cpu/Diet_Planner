@@ -1211,7 +1211,7 @@ html[data-theme="dark"] .dashboard-announcement-type{
   border-color:var(--dp-border)!important;
 }
 
-html[data-theme="dark"] .dashboard-notification-row.is-unread{
+html[data-theme="dark"] .dashboard-notifications-section .dashboard-notification-row.is-unread{
   background:color-mix(in srgb,var(--dp-success) 17%,var(--dp-surface))!important;
   border-color:color-mix(in srgb,var(--dp-success) 48%,var(--dp-border))!important;
 }
