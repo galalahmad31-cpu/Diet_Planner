@@ -1,9 +1,9 @@
-const CACHE_NAME = "diet-planner-pwa-shell-v3";
+const CACHE_NAME = "diet-planner-pwa-shell-v4";
 const APP_SCOPE = self.registration.scope;
 const OFFLINE_URL = new URL("offline.html", APP_SCOPE).href;
 const PRECACHE_URLS = [
   "offline.html", "manifest.webmanifest", "icons/icon-192.svg",
-  "icons/icon-192.png", "icons/icon-512.svg", "icons/icon-maskable.svg"
+  "icons/icon-192.png", "icons/notification-badge.svg", "icons/icon-512.svg", "icons/icon-maskable.svg"
 ].map(path => new URL(path, APP_SCOPE).href);
 
 self.addEventListener("install", event => {
@@ -22,7 +22,7 @@ self.addEventListener("push", event => {
   event.waitUntil(self.registration.showNotification(payload.title || "Diet Planner", {
     body: payload.body || "لديك إشعار جديد. افتح التطبيق لمراجعته.",
     icon: new URL("icons/icon-192.png", APP_SCOPE).href,
-    badge: new URL("icons/icon-192.png", APP_SCOPE).href,
+    badge: new URL("icons/notification-badge.svg", APP_SCOPE).href,
     tag: payload.data?.notification_id
       ? `diet-planner-notification-${payload.data.notification_id}`
       : `diet-planner-notification-${Date.now()}`,
