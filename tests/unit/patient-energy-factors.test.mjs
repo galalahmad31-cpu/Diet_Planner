@@ -6,6 +6,7 @@ const html = readFileSync(new URL("../../patient-profile.html", import.meta.url)
 const calculator = readFileSync(new URL("../../js/patient-energy-calculator.js", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../../css/patient-profile.css", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../../supabase/migrations/20261221150000_add_patient_energy_stress_factor_and_validate_total_energy.sql", import.meta.url), "utf8");
+const demographicsMigration = readFileSync(new URL("../../supabase/migrations/20261221160000_use_patient_profile_demographics_for_energy.sql", import.meta.url), "utf8");
 
 test("activity and stress factors are manually editable numeric inputs", () => {
   assert.match(html, /id="calcActivity" type="number"/);
@@ -62,10 +63,10 @@ test("missing sex or age is not silently replaced with a default demographic", (
 });
 
 test("approval RPC reads and locks current patient demographics from the patients table", () => {
-  assert.match(migration, /patient_row\.gender/);
-  assert.match(migration, /patient_row\.birth_date/);
-  assert.match(migration, /patient_row\.height/);
-  assert.match(migration, /where patient_row\.id = p_patient_id\s+for update/i);
-  assert.doesNotMatch(migration, /v_gender := p_payload/);
-  assert.doesNotMatch(migration, /v_age := nullif\(p_payload/);
+  assert.match(demographicsMigration, /patient_row\.gender/);
+  assert.match(demographicsMigration, /patient_row\.birth_date/);
+  assert.match(demographicsMigration, /patient_row\.height/);
+  assert.match(demographicsMigration, /where patient_row\.id = p_patient_id\s+for update/i);
+  assert.doesNotMatch(demographicsMigration, /v_gender := p_payload/);
+  assert.doesNotMatch(demographicsMigration, /v_age := nullif\(p_payload/);
 });
