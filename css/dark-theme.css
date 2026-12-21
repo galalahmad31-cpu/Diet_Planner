@@ -1210,6 +1210,15 @@ html[data-theme="dark"] .dashboard-announcement-type{
   color:var(--dp-accent)!important;
   border-color:var(--dp-border)!important;
 }
+
+html[data-theme="dark"] .dashboard-notification-row.is-unread{
+  background:color-mix(in srgb,var(--dp-success) 17%,var(--dp-surface))!important;
+  border-color:color-mix(in srgb,var(--dp-success) 48%,var(--dp-border))!important;
+}
+html[data-theme="dark"] .dashboard-notification-unread-label{
+  background:color-mix(in srgb,var(--dp-success) 28%,var(--dp-surface))!important;
+  color:#8fe0b7!important;
+}
 html[data-theme="dark"] .dashboard-announcement-dialog,
 html[data-theme="dark"] .dp-announcement-dialog :is(input,select,textarea){
   background:var(--dp-input)!important;
