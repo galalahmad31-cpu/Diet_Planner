@@ -40,6 +40,7 @@ function getPatientAgeFromRecord(birthDate, storedAge) {
             return age >= 0 ? age : null;
         }
     }
+    if (storedAge == null || storedAge === '') return null;
     const fallback = Number(storedAge);
     return Number.isFinite(fallback) && fallback >= 0 ? fallback : null;
 }
@@ -272,7 +273,7 @@ async function loadCalculatorPatientData() {
         document.getElementById('calcAdjustment').value = data.energy_adjustment ?? 0;
         selectEnergyEquation(data.energy_equation || 'mifflin');
         calculateSelectedEnergy();
-        const demographicsChanged = data.energy_gender !== genderValue || Number(data.energy_age) !== Number(patientAge) || (data.energy_height_cm == null ? null : Number(data.energy_height_cm)) !== patientHeight;
+        const demographicsChanged = !genderValue || !Number.isFinite(patientAge) || data.energy_gender !== genderValue || Number(data.energy_age) !== Number(patientAge) || (data.energy_height_cm == null ? null : Number(data.energy_height_cm)) !== patientHeight;
         if (demographicsChanged) {
             const status = document.getElementById('energyApprovalStatus');
             if (status) {
