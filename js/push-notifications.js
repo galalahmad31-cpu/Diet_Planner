@@ -54,6 +54,7 @@
   async function init(root) {
     if (!root || root.dataset.pushReady === "true") return;
     root.dataset.pushReady = "true";
+    root.classList.add("dp-push-settings");
 
     root.innerHTML = `
       <div class="dp-push-settings__inner">
@@ -135,7 +136,7 @@
           "التحقق من اشتراك هذا الجهاز": "تعذر قراءة اشتراك الإشعارات لهذا الجهاز.",
           "حفظ اشتراك الجهاز": "تعذر حفظ اشتراك الجهاز في الحساب."
         };
-        setStatus(root, (messages[stage] || "تعذر تجهيز الإشعارات.") + " اضغط إعادة المحاولة، وإذا استمرت المشكلة أرسل للدعم لقطة من Console.", true);
+        setStatus(root, (messages[stage] || "تعذر تجهيز إشعارات الهاتف على هذا الجهاز.") + " يمكنك متابعة إشعاراتك من هذه الصفحة، أو إعادة المحاولة لاحقًا.", true);
         return false;
       }
     }
