@@ -20,12 +20,12 @@ test('navigation automatically reveals the active destination', () => {
 });
 
 test('mobile keeps the shared horizontal navigation at the top below the brand row', () => {
-  assert.match(css, /@media\(max-width:767px\)/);
-  assert.match(css, /\.dp-app-header__nav\{position:fixed;inset-inline:0;inset-block-end:0/);
-  assert.match(css, /env\(safe-area-inset-bottom,0px\)/);
-  assert.match(css, /body\.dp-has-app-header\{padding-bottom:var\(--dp-nav-mobile-space\)!important\}/);
+  assert.match(css, /@media\\(max-width:767px\\)/);
+  assert.match(css, /\\.dp-app-header__nav\\{position:relative;inset:auto/);
+  assert.match(css, /\\.dp-app-header__track\\{gap:6px;width:100%/);
+  assert.doesNotMatch(css, /position:fixed;inset-inline:0;inset-block-end:0/);
+  assert.doesNotMatch(css, /dp-nav-mobile-space|safe-area-inset-bottom/);
 });
-
 test('tablet and desktop use a top horizontal scrollable navigation track', () => {
   assert.match(css, /\.dp-app-header\{--dp-nav-green:#087F6B/);
   assert.match(css, /\.dp-app-header__track\{[\s\S]*?overflow-x:auto;overflow-y:hidden/);
