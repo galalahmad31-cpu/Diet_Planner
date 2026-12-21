@@ -15,5 +15,5 @@ test("meal item renderer keeps food, quantity, household measure, note and delet
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b),"item fields must keep a stable visual and DOM order");
  assert.match(renderer,/aria-label="الكمية بالجرام"/);
  assert.match(renderer,/aria-label="ملاحظة الصنف"/);
- assert.match(renderer,/aria-label="حذف الصنف"/);
+ assert.match(renderer,/aria-label="حذف \x27\+esc\(row\.name\|\|\x27الصنف\x27\)/);
 });
