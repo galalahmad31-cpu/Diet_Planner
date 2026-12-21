@@ -70,6 +70,7 @@
     let user = null;
     let registration = null;
     let subscription = null;
+    let configured = false;
     let busy = false;
 
     if (!client) {
@@ -121,8 +122,10 @@
           setButton(button, "تفعيل إشعارات الهاتف");
           setStatus(root, "التفعيل اختياري، ولن نطلب الإذن إلا عند الضغط على الزر.");
         }
+        configured = true;
         return true;
       } catch (error) {
+        configured = false;
         console.error("Push setup failed at stage:", stage, error);
         setButton(button, "إعادة المحاولة", false, Boolean(subscription));
         const messages = {
@@ -143,7 +146,7 @@
       button.disabled = true;
 
       try {
-        if (!registration) {
+        if (!configured) {
           await configure();
           return;
         }
