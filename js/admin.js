@@ -254,7 +254,7 @@ async function savePlan(id){
  if(!payload.name||!payload.description||!Number.isInteger(payload.duration_days)||payload.duration_days<1||!Number.isFinite(payload.price)||payload.price<0){toast('أكمل اسم الخطة ووصفها والسعر والمدة بصورة صحيحة.');return}
  const r=id?await sb.from('subscription_plans').update(payload).eq('id',id):await sb.from('subscription_plans').insert(payload);
  if(r.error){toast(r.error.message||'تعذر حفظ الخطة');return}
- closeModal();toast('تم حفظ الخطة');await loadAll()
+ closeModal();toast('تم حفظ الخطة');await loadAll();window.dispatchEvent(new Event('dp:subscription-plans-updated'))
 }
 function subForm(s){
  const profile=state.profiles.find(p=>p.id===s.user_id);
@@ -666,6 +666,7 @@ function switchTab(tab){
   if(tab==='doctors')loadDoctorsPage();
   if(tab==='professional-review')loadProfessionalReviewPage(0);
   if(tab==='communication')window.DPAdminCommunication?.load?.();
+  if(tab==='coupons')window.DPAdminRewards?.load?.();
   if(tab==='coupons'){
     document.querySelectorAll('[data-promotion-panel]').forEach(panel=>panel.hidden=panel.dataset.promotionPanel!=='coupons');
     document.querySelectorAll('[data-promotion-view]').forEach(button=>{const active=button.dataset.promotionView==='coupons';button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
