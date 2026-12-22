@@ -380,11 +380,14 @@
       tab.addEventListener('keydown', (event) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
-        let next = index;
+        const availableTabs = tabs.filter((item) => !item.hidden);
+        const currentIndex = availableTabs.indexOf(tab);
+        if (currentIndex < 0 || !availableTabs.length) return;
+        let next = currentIndex;
         if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = tabs.length - 1;
-        else next = (index + (event.key === 'ArrowLeft' ? 1 : -1) + tabs.length) % tabs.length;
-        activateProfileTab(tabs[next].dataset.profileTab, true);
+        else if (event.key === 'End') next = availableTabs.length - 1;
+        else next = (currentIndex + (event.key === 'ArrowLeft' ? 1 : -1) + availableTabs.length) % availableTabs.length;
+        activateProfileTab(availableTabs[next].dataset.profileTab, true);
       });
     });
     activateProfileTab('doctor');
