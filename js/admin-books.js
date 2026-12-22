@@ -265,6 +265,17 @@
    Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
   });
   const read=async(query,label)=>{const result=await withTimeout(query,label);if(result.error)throw result.error;return result.data??[]};
+  const readAll=async(buildQuery,label)=>{
+   const rows=[],pageSize=1000;let offset=0;
+   while(true){
+    const result=await withTimeout(buildQuery().range(offset,offset+pageSize-1),label);
+    if(result.error)throw result.error;
+    const batch=result.data||[];rows.push(...batch);
+    if(batch.length<pageSize)break;
+    offset+=pageSize;
+   }
+   return rows;
+  };
   const tasks=await Promise.allSettled([
    read(sb.from("books").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false}),"الكتب"),
    read(sb.from("book_delivery_links").select("book_id,delivery_url"),"روابط تسليم الكتب"),
@@ -275,7 +286,7 @@
    read(sb.from("subscription_coupons").select("*").order("created_at",{ascending:false}),"كوبونات الاشتراكات"),
    read(sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الاشتراكات"),
    read(sb.from("subscription_plans").select("id,name,price,is_active,is_free_trial").eq("is_active",true).eq("is_free_trial",false).gt("price",0).order("price",{ascending:true}),"باقات الاشتراك"),
-   read(sb.from("profiles").select("id,full_name,email").eq("account_type","professional").order("full_name").limit(2000),"المختصون"),
+   readAll(()=>sb.from("profiles").select("id,full_name,email").eq("account_type","professional").order("full_name").order("id"),"المختصون"),
    read(sb.from("coupon_audience_rules").select("*"),"استهداف الكوبونات")
   ]);
   const value=(index,fallback=[])=>tasks[index].status==="fulfilled"?tasks[index].value:fallback;
