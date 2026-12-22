@@ -53,7 +53,7 @@
        '<label>نسبة الخصم (%)<input data-invitee-field="discount_percent" type="number" min="0.01" max="100" step="0.01" value="'+esc(row.discount_percent)+'"></label>'+
        '<label>صلاحية الكوبون (بالأيام)<input data-invitee-field="validity_days" type="number" min="1" max="3650" step="1" value="'+esc(row.validity_days)+'"></label>'+
        '<button type="button" class="rewards-invitee-remove" data-remove-invitee="'+index+'">حذف</button></div>';
-    }).join('')||'<p class="rewards-empty">لم تُضف مكافآت للمدعوين. أضف باقة لتحديد مكافأتها.</p>';
+    }).join('')||'<p class="rewards-empty">لم تُضف خصومات للمشتركين الجدد. أضف باقة لتحديد الخصم.</p>';
     const add=$('addInviteeReward');if(add)add.disabled=state.inviteeRewards.length>=state.plans.length||!state.plans.length;
   }
   function renderTargetOptions(type){
@@ -77,7 +77,7 @@
   function renderHistory(){
     const qualified=state.referrals.filter(x=>x.status==='qualified').length,pending=state.referrals.filter(x=>x.status==='pending').length,issued=state.rewards.filter(x=>x.status==='issued').length;
     $('rewardStats').innerHTML=[['إحالات ناجحة ضمن آخر 500',qualified],['قيد الانتظار ضمن آخر 500',pending],['مكافآت متاحة ضمن آخر 500',issued],['إجمالي الإحالات',state.referralTotal]].map(([l,v])=>'<div class="rewards-stat"><span>'+l+'</span><strong>'+Number(v).toLocaleString('ar-EG')+'</strong></div>').join('');
-    $('referralAdminRows').innerHTML=state.referrals.slice(0,100).map(r=>{const a=state.users.find(u=>u.id===r.referrer_user_id),b=state.users.find(u=>u.id===r.referred_user_id);return '<article class="rewards-admin-item"><div><strong>'+esc(b?.full_name||b?.email||r.referred_user_id)+'</strong><small>الداعي: '+esc(a?.full_name||a?.email||(r.referrer_user_id||'حملة عامة'))+' · الكود: '+esc(r.referral_code)+'</small><small>'+(r.status==='qualified'?'اشتراك مدفوع معتمد':r.status==='pending'?'بانتظار أول اشتراك مدفوع':'مرفوض')+' · '+date(r.created_at)+'</small></div></article>';}).join('')||'<p class="rewards-empty">لا توجد إحالات مسجلة.</p>';
+    $('referralAdminRows').innerHTML=state.referrals.slice(0,100).map(r=>{const a=state.users.find(u=>u.id===r.referrer_user_id),b=state.users.find(u=>u.id===r.referred_user_id);return '<article class="rewards-admin-item"><div><strong>'+esc(b?.full_name||b?.email||r.referred_user_id)+'</strong><small>صاحب الدعوة: '+esc(a?.full_name||a?.email||(r.referrer_user_id||'حملة عامة'))+' · الكود: '+esc(r.referral_code)+'</small><small>'+(r.status==='qualified'?'اشتراك مدفوع معتمد':r.status==='pending'?'بانتظار أول اشتراك مدفوع':'مرفوض')+' · '+date(r.created_at)+'</small></div></article>';}).join('')||'<p class="rewards-empty">لا توجد إحالات مسجلة.</p>';
     const coupons=new Map(state.coupons.map(c=>[c.id,c]));
     $('rewardLedgerRows').innerHTML=state.rewards.map(r=>{const cp=coupons.get(r.coupon_id)||coupons.get(r.book_coupon_id),u=state.users.find(x=>x.id===r.user_id);return '<article class="rewards-admin-item"><div><strong>'+esc(u?.full_name||u?.email||r.user_id)+'</strong><small>'+(r.source_type==='referral'?'مكافأة إحالات':'مكافأة ولاء')+' · '+(r.book_coupon_id?'كتب':'اشتراكات')+' · '+esc(cp?.code||'—')+' · خصم '+Number(cp?.discount_value||0)+'%</small><small>'+(r.status==='issued'?'متاحة':r.status==='redeemed'?'مستخدمة':r.status==='expired'?'منتهية':'ملغاة')+' · '+date(r.earned_at)+'</small></div></article>';}).join('')||'<p class="rewards-empty">لا توجد مكافآت صادرة.</p>';
   }
@@ -206,7 +206,7 @@
     formCard.replaceWith(manage);couponPanel.append(list,uses);
     const refSection=rewardsPanel.querySelector('[data-reward-panel="referrals"]'),loyaltySection=rewardsPanel.querySelector('[data-reward-panel="loyalty"]'),historySection=rewardsPanel.querySelector('[data-reward-panel="history"]');
     const rewardNav=document.createElement('nav');rewardNav.className='promotion-section-nav';rewardNav.setAttribute('aria-label','أقسام الإحالات');
-    rewardNav.innerHTML='<button type="button" class="is-active" data-referral-subview="settings" aria-pressed="true">إعدادات الإحالات</button><button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المدعو</button><button type="button" data-referral-subview="referrer" aria-pressed="false">مكافأة الداعي</button>';
+    rewardNav.innerHTML='<button type="button" class="is-active" data-referral-subview="settings" aria-pressed="true">إعدادات الإحالات</button><button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المشترك الجديد</button><button type="button" data-referral-subview="referrer" aria-pressed="false">مكافأة صاحب الدعوة</button>';
     refSection.insertBefore(rewardNav,refSection.firstElementChild);
     const referralForm=refSection.querySelector('#rewardSettingsForm'),referrerCard=refSection.querySelector('#rewardRuleForm')?.closest('.rewards-admin-panel');
     const inviteeConfig=referralForm?.querySelector('#inviteeRewardsTitle')?.closest('.rewards-invitee-config');
