@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const admin = readFileSync(new URL('../../js/admin-books.js', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const rewards = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../../supabase/migrations/20261222130000_coupon_professional_audience_targeting.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261222110638_coupon_professional_audience_targeting.sql', import.meta.url), 'utf8');
 
 test('coupon admin supports all professionals, selected professionals, and exclusions', () => {
   assert.match(adminHtml, /id="couponAudienceMode"/);
