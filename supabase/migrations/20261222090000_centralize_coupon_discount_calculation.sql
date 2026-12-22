@@ -9,7 +9,7 @@ language plpgsql
 immutable
 security invoker
 set search_path = ''
-as $function$
+as $function$;
 declare
   v_original numeric(12,2);
   v_discount numeric(12,2);
@@ -41,7 +41,7 @@ CREATE OR REPLACE FUNCTION public.preview_book_coupon(p_book_id uuid, p_code tex
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 declare
  v_user uuid:=auth.uid(); v_book record; v_coupon record; v_use record;
  v_original numeric(12,2); v_discount numeric(12,2); v_final numeric(12,2); v_used integer; v_has_use boolean:=false;
@@ -73,14 +73,14 @@ begin
  where public.book_coupon_uses.submitted_at is null;
  return jsonb_build_object('coupon_id',v_coupon.id,'code',upper(btrim(p_code)),'original_amount',v_original,'discount_amount',v_discount,'final_amount',v_final,'title',v_coupon.title);
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.preview_subscription_coupon(p_plan_id uuid, p_code text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 declare
   v_user uuid:=auth.uid();
   v_plan public.subscription_plans%rowtype;
@@ -111,14 +111,14 @@ begin
   return jsonb_build_object('coupon_id',v_coupon.id,'code',upper(btrim(p_code)),'title',v_coupon.title,
     'original_amount',v_original,'discount_amount',v_discount,'final_amount',v_final);
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.create_subscription(p_plan_id uuid, p_full_name text DEFAULT NULL::text, p_notes text DEFAULT NULL::text, p_payment_proof_path text DEFAULT NULL::text, p_coupon_code text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 declare
   v_user_id uuid := auth.uid();
   v_plan public.subscription_plans%rowtype;
@@ -249,5 +249,5 @@ begin
     return jsonb_build_object('success', false, 'error', v_error);
   end;
 end;
-$function$
+$function$;
 
