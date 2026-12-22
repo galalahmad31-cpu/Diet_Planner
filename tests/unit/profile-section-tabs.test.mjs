@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../../profile.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../../css/profile.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../../js/profile.js', import.meta.url), 'utf8');
+const auth = readFileSync(new URL('../../js/auth-access.js', import.meta.url), 'utf8');
 
 test('profile page has exactly three accessible section tabs and matching panels', () => {
   const tabs = [...html.matchAll(/data-profile-tab="(doctor|subscription|plans)"/g)].map((match) => match[1]);
@@ -41,4 +42,18 @@ test('profile data requests have bounded loading time and recover independently'
   assert.match(js, /'تحميل خطط الاشتراك'/);
   assert.match(js, /state\.subscriptionsLoaded = true;\s*setSubscriptionStatus\(\s*'تعذر التحميل'/);
   assert.match(js, /تعذر تحميل خطط الاشتراك/);
+});
+
+test('new professional registrations open subscription plans while existing professionals keep profile default', () => {
+  assert.match(auth, /async function checkUserAccess\(session, \{ isNewRegistration = false \} = \{\}\)/);
+  assert.match(auth, /checkUserAccess\(data\.session, \{ isNewRegistration: true \}\)/);
+  assert.match(auth, /window\.location\.replace\(isNewRegistration \? "profile\.html#plans" : "profile\.html"\)/);
+  assert.match(auth, /isNewGoogleProfessional[\s\S]*oauth_account_type[\s\S]*created_at[\s\S]*15 \* 60 \* 1000/);
+  assert.match(js, /const requestedTab = window\.location\.hash\.slice\(1\)/);
+  assert.match(js, /\['doctor', 'subscription', 'plans'\]\.includes\(requestedTab\) \? requestedTab : 'doctor'/);
+});
+
+test('active professionals and patients retain their existing destinations', () => {
+  assert.match(auth, /if \(active === true\)[\s\S]*window\.location\.replace\("app\.html"\)/);
+  assert.match(auth, /if \(accountType === "patient"\)[\s\S]*window\.location\.replace\("patient-portal\.html"\)/);
 });
