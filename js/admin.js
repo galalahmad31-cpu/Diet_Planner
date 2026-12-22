@@ -661,18 +661,28 @@ function switchCommunicationView(view){
 }
 function switchTab(tab){
   state.activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  ['requests','plans','doctors','professional-review','communication','jobs','books','coupons','rewards','privacy','contact'].forEach(x=>{$('tab-'+x).style.display=x===tab?'block':'none'});
+  ['requests','plans','doctors','professional-review','communication','jobs','books','coupons','privacy','contact'].forEach(x=>{$('tab-'+x).style.display=x===tab?'block':'none'});
   if(tab==='requests')loadRequestsPage();
   if(tab==='doctors')loadDoctorsPage();
   if(tab==='professional-review')loadProfessionalReviewPage(0);
   if(tab==='communication')window.DPAdminCommunication?.load?.();
-  if(tab==='coupons')window.DPAdminBooks?.load?.();
-   if(tab==='rewards')window.DPAdminRewards?.load?.();
+  if(tab==='coupons'){
+    document.querySelectorAll('[data-promotion-panel]').forEach(panel=>panel.hidden=panel.dataset.promotionPanel!=='coupons');
+    document.querySelectorAll('[data-promotion-view]').forEach(button=>{const active=button.dataset.promotionView==='coupons';button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
+    window.DPAdminBooks?.load?.();
+  }
   if(tab==='privacy')loadPrivacyPolicy();
   if(tab==='contact')window.DietPlannerAdminContact?.load?.();
 }
 
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.querySelectorAll('[data-promotion-view]').forEach(button=>button.addEventListener('click',()=>{
+  const view=button.dataset.promotionView;
+  document.querySelectorAll('[data-promotion-view]').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
+  document.querySelectorAll('[data-promotion-panel]').forEach(panel=>panel.hidden=panel.dataset.promotionPanel!==view);
+  if(view==='rewards')window.DPAdminRewards?.load?.();
+  if(view==='coupons')window.DPAdminBooks?.load?.();
+}));
 $('newPlanBtn').onclick=()=>openPlan(null);
  $('refreshBtn').onclick=()=>loadRequestsPage(0);
  $('refreshDoctorsBtn').onclick=()=>loadDoctorsPage(0);
