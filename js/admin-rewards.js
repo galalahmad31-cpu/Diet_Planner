@@ -2,7 +2,7 @@
   'use strict';
   const access=window.DietPlannerAccess, sb=access?.supabaseClient;
   const $=id=>document.getElementById(id);
-  const state={busy:false,users:[],rules:[],codes:[],referrals:[],rewards:[],coupons:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
+  const state={busy:false,settingsSaving:false,users:[],rules:[],codes:[],referrals:[],rewards:[],coupons:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date=v=>v?new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
   function toast(message){const n=$('rewardsAdminToast');if(!n)return;n.textContent=message;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,3200);}
@@ -107,19 +107,22 @@
   }
   async function saveSettings(event,type){
     event.preventDefault();
+    if(state.settingsSaving)return;
     const referrals=$('rewardReferralsEnabled').checked;
     const loyalty=$('rewardLoyaltyEnabled').checked;
     const allowed=[...state.audience.referral];
     const raw=$('rewardMaxReferrals').value.trim(),max=raw?Number(raw):null;
     if(type==='referral'&&max!==null&&(!Number.isInteger(max)||max<1))return toast('الحد الأقصى للإحالات يجب أن يكون عددًا صحيحًا موجبًا.');
     const loyaltyAllowed=[...state.audience.loyalty];
+    if($('rewardAudienceMode').value==='selected'&&!allowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للإحالات، أو اختر كل المستخدمين.');
+    if($('loyaltyAudienceMode').value==='selected'&&!loyaltyAllowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للولاء، أو اختر كل المستخدمين.');
     const payload={enabled:referrals||loyalty,referrals_enabled:referrals,loyalty_enabled:loyalty,
       audience_mode:$('rewardAudienceMode').value,allowed_referrer_ids:allowed,
       max_referrals_per_user:type==='referral'?max:(raw?Number(raw):null),
       loyalty_audience_mode:$('loyaltyAudienceMode').value,loyalty_allowed_user_ids:loyaltyAllowed};
-    const button=$(type==='referral'?'rewardSettingsSave':'loyaltySettingsSave');button.disabled=true;
+    const buttons=[$('rewardSettingsSave'),$('loyaltySettingsSave')];state.settingsSaving=true;buttons.forEach(button=>button.disabled=true);
     try{const {error}=await sb.rpc('admin_update_reward_program',{p_settings:payload});if(error)throw error;toast('تم حفظ إعدادات '+(type==='referral'?'الإحالات':'الولاء')+'.');await load();}
-    catch(e){toast(e.message||'تعذر حفظ الإعدادات.');}finally{button.disabled=false;}
+    catch(e){toast(e.message||'تعذر حفظ الإعدادات.');}finally{state.settingsSaving=false;buttons.forEach(button=>button.disabled=false);}
   }
   async function saveRule(event,type){
     event.preventDefault();const p=type==='referral'?'reward':'loyalty';
