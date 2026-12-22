@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const migration = read('../../supabase/migrations/20261222130000_centralize_promotion_notifications.sql').toLowerCase();
+const migration = read('../../supabase/migrations/20261222123913_centralize_promotion_notifications.sql').toLowerCase();
 const rewards = read('../../js/rewards.js');
 const notifications = read('../../js/notifications.js');
 const profile = read('../../profile.html');
