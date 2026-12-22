@@ -289,7 +289,7 @@
      <input id="rewardRuleType" type="hidden" value="referral">
      <div class="rewards-form-grid">
       <label>عدد الإحالات الناجحة المطلوبة<input id="rewardThreshold" type="number" min="1" step="1" required></label>
-      <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label>
+      <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label><label>الخصم على<select id="rewardTargetType"><option value="subscription">الاشتراكات</option><option value="book">الكتب</option></select></label><label class="wide">العناصر المستهدفة<select id="rewardTargetIds" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق المكافأة على جميع العناصر المدفوعة من النوع المحدد.</small></label>
       <label>صلاحية الكوبون بالأيام<input id="rewardValidity" type="number" min="1" step="1" value="30" required></label>
       <label>أقصى عدد مكافآت لكل مستخدم<input id="rewardMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
       <label class="rewards-check"><input id="rewardRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
@@ -322,7 +322,7 @@
      <input id="loyaltyRuleType" type="hidden" value="loyalty">
      <div class="rewards-form-grid">
       <label>أيام الاشتراك المدفوعة المطلوبة<input id="loyaltyThreshold" type="number" min="1" step="1" required></label>
-      <label>نسبة الخصم %<input id="loyaltyDiscount" type="number" min="0.01" max="100" step="0.01" required></label>
+      <label>نسبة الخصم %<input id="loyaltyDiscount" type="number" min="0.01" max="100" step="0.01" required></label><label>الخصم على<select id="loyaltyTargetType"><option value="subscription">الاشتراكات</option><option value="book">الكتب</option></select></label><label class="wide">العناصر المستهدفة<select id="loyaltyTargetIds" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق المكافأة على جميع العناصر المدفوعة من النوع المحدد.</small></label>
       <label>صلاحية الكوبون بالأيام<input id="loyaltyValidity" type="number" min="1" step="1" value="30" required></label>
       <label>أقصى عدد مكافآت لكل مستخدم<input id="loyaltyMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
       <label class="rewards-check"><input id="loyaltyRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
@@ -387,6 +387,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-no-referral-campaigns-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261221-audience-exclusions-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-reward-target-scope-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261221-audience-exclusions-v1"></script>
   
 </body></html>
