@@ -30,7 +30,7 @@ test('coupon notifications honor professional targeting and exclusions', () => {
   assert.ok(migration.includes("p.account_type='professional'"));
   assert.ok(migration.includes('new.excluded_user_ids'));
   assert.ok(migration.includes('new.included_user_ids'));
-  assert.ok(migration.includes("new.audience_mode='legacy_all' then return new"));
+  assert.ok(migration.includes("new.audience_mode='all_professionals'"));
 });
 
 test('program notifications use the configured eligible professional audiences', () => {
@@ -81,7 +81,7 @@ test('promotion notifications open the existing rewards page and scripts parse',
 
 
 test('coupon edits create a new ordinary offer notification revision only once', () => {
-  const revision = (read('../../supabase/migrations/20261222150000_coupon_revision_notifications.sql') + read('../../supabase/migrations/20261222160000_coupon_audience_delta_notifications.sql')).toLowerCase();
+  const revision = (read('../../supabase/migrations/20261222150000_coupon_revision_notifications.sql') + read('../../supabase/migrations/20261222160000_coupon_audience_delta_notifications.sql') + read('../../supabase/migrations/20261222180000_unify_coupon_activation_notifications.sql')).toLowerCase();
   assert.ok(revision.includes('private.dispatch_coupon_offer'));
   assert.ok(revision.includes("'promotion:coupon:'||p_coupon_kind||':'||p_coupon_id::text||':'||p_revision"));
   assert.ok(revision.includes("'عرض جديد متاح لك'"));
@@ -92,9 +92,11 @@ test('coupon edits create a new ordinary offer notification revision only once',
   assert.ok(revision.includes('v_added_ids'));
   assert.ok(revision.includes('v_removed_ids'));
   assert.ok(revision.includes("to_jsonb(new)-'updated_at'"));
+  assert.ok(revision.includes("where audience_mode='legacy_all'"));
   assert.ok(revision.includes('gen_random_uuid()::text'));
   assert.ok(revision.includes("v_expires<=now()"));
   assert.ok(revision.includes('v_max_uses is not null and v_used>=v_max_uses'));
+  assert.ok(revision.includes("v_rule.audience_mode in ('all_professionals','legacy_all')"));
 });
 
 test('coupon edits notify the current audience first, then only newly added audience members', () => {
