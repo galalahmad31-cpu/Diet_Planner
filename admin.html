@@ -274,7 +274,12 @@
       <label class="rewards-check wide"><input id="rewardReferralsEnabled" type="checkbox"><span>تشغيل برنامج الإحالات</span></label>
       <label>الجمهور المسموح له<select id="rewardAudienceMode"><option value="all">كل المستخدمين المؤهلين</option><option value="selected">مستخدمون محددون</option><option value="invited">أكواد حملات بدعوة الإدارة فقط</option></select></label>
       <label>الحد الأقصى للإحالات لكل داعٍ<input id="rewardMaxReferrals" type="number" min="1" step="1" placeholder="بلا حد"></label>
-      <label class="wide" id="rewardSelectedUsersField" hidden>المستخدمون المسموح لهم بالدعوة<select id="rewardAllowedUsers" multiple size="5"></select></label>
+      <div class="wide rewards-audience-picker" id="rewardSelectedUsersField" hidden>
+       <label for="rewardAudienceSearch">ابحث عن المستخدمين بالاسم أو البريد الإلكتروني</label>
+       <input id="rewardAudienceSearch" type="search" autocomplete="off" placeholder="اكتب الاسم أو البريد الإلكتروني...">
+       <div class="rewards-audience-toolbar"><strong id="rewardAudienceCount" aria-live="polite">تم تحديد 0 مستخدم</strong><div><button id="rewardAudienceSelectVisible" type="button" class="btn btn-outline btn-sm">تحديد نتائج البحث</button><button id="rewardAudienceClear" type="button" class="btn btn-outline btn-sm">إلغاء تحديد الكل</button></div></div>
+       <p id="rewardAudienceResultsInfo" class="rewards-inline-help"></p><div id="rewardAudienceResults" class="rewards-audience-results" aria-label="المستخدمون المسموح لهم بالدعوة"></div>
+      </div>
      </div>
      <div class="rewards-actions"><button class="btn btn-primary" id="rewardSettingsSave" type="submit">حفظ إعدادات الإحالات</button></div>
     </form>
@@ -302,7 +307,12 @@
      <div class="rewards-form-grid">
       <label class="rewards-check wide"><input id="rewardLoyaltyEnabled" type="checkbox"><span>تشغيل برنامج الولاء</span></label>
       <label>الجمهور المسموح له<select id="loyaltyAudienceMode"><option value="all">كل المستخدمين المؤهلين</option><option value="selected">مستخدمون محددون</option></select></label>
-      <label class="wide" id="loyaltySelectedUsersField" hidden>المستخدمون المسموح لهم بالولاء<select id="loyaltyAllowedUsers" multiple size="5"></select></label>
+      <div class="wide rewards-audience-picker" id="loyaltySelectedUsersField" hidden>
+       <label for="loyaltyAudienceSearch">ابحث عن المستخدمين بالاسم أو البريد الإلكتروني</label>
+       <input id="loyaltyAudienceSearch" type="search" autocomplete="off" placeholder="اكتب الاسم أو البريد الإلكتروني...">
+       <div class="rewards-audience-toolbar"><strong id="loyaltyAudienceCount" aria-live="polite">تم تحديد 0 مستخدم</strong><div><button id="loyaltyAudienceSelectVisible" type="button" class="btn btn-outline btn-sm">تحديد نتائج البحث</button><button id="loyaltyAudienceClear" type="button" class="btn btn-outline btn-sm">إلغاء تحديد الكل</button></div></div>
+       <p id="loyaltyAudienceResultsInfo" class="rewards-inline-help"></p><div id="loyaltyAudienceResults" class="rewards-audience-results" aria-label="المستخدمون المسموح لهم بالولاء"></div>
+      </div>
      </div>
      <div class="rewards-actions"><button class="btn btn-primary" id="loyaltySettingsSave" type="submit">حفظ إعدادات الولاء</button></div>
     </form>
