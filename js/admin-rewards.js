@@ -3,7 +3,7 @@
   const access = window.DietPlannerAccess;
   const sb = access?.supabaseClient;
   const $ = (id) => document.getElementById(id);
-  const state = { loaded: false, busy: false, users: [], rules: [], codes: [], referrals: [], rewards: [], editingRuleId: null };
+  const state = { loaded: false, busy: false, users: [], rules: [], codes: [], referrals: [], rewards: [], rewardCoupons: [], editingRuleId: null };
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date = (v) => v ? new Date(v).toLocaleString('ar-EG', {dateStyle:'medium',timeStyle:'short'}) : '—';
   function toast(message) {
@@ -48,6 +48,21 @@
       '" data-active="' + String(c.is_active) + '">' + (c.is_active ? 'إيقاف' : 'تفعيل') + '</button></article>'
     ).join('') || '<p class="rewards-empty">لا توجد أكواد حملات حتى الآن.</p>';
   }
+
+  function renderLedger() {
+    const host = $('rewardLedgerRows');
+    const coupons = new Map(state.rewardCoupons.map(c => [c.id,c]));
+    host.innerHTML = state.rewards.map(r => {
+      const coupon = coupons.get(r.coupon_id);
+      const user = state.users.find(u => u.id === r.user_id);
+      return '<article class="rewards-admin-item"><div><strong>' + esc(user?.full_name || user?.email || r.user_id) +
+        '</strong><small>' + (r.source_type === 'referral' ? 'إحالات ناجحة' : 'ولاء اشتراكات') + ' · ' +
+        esc(coupon?.code || '—') + ' · خصم ' + Number(coupon?.discount_value || 0) +
+        '%</small><small>' + (r.status === 'issued' ? 'متاحة' : r.status === 'redeemed' ? 'مستخدمة' : r.status === 'expired' ? 'منتهية' : 'ملغاة') +
+        ' · ' + date(r.earned_at) + '</small></div></article>';
+    }).join('') || '<p class="rewards-empty">لم تصدر أي مكافآت حتى الآن.</p>';
+  }
+
   function renderStats() {
     const qualified = state.referrals.filter(x => x.status === 'qualified').length;
     const pending = state.referrals.filter(x => x.status === 'pending').length;
@@ -95,12 +110,13 @@
         sb.from('profiles').select('id,full_name,email').order('created_at', {ascending:false}).limit(1000),
         sb.from('referral_codes').select('*').order('created_at', {ascending:false}).limit(500),
         sb.from('referral_attributions').select('*').order('created_at', {ascending:false}).limit(500),
-        sb.from('reward_ledger').select('*').order('earned_at', {ascending:false}).limit(500)
+        sb.from('reward_ledger').select('*').order('earned_at', {ascending:false}).limit(500),
+        sb.from('subscription_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500)
       ]);
       const error = results.find(r => r.error)?.error;
       if (error) throw error;
-      const [settings,rules,users,codes,referrals,rewards] = results.map(r => r.data || []);
-      state.rules = rules; state.users = users; state.codes = codes; state.referrals = referrals; state.rewards = rewards;
+      const [settings,rules,users,codes,referrals,rewards,rewardCoupons] = results.map(r => r.data || []);
+      state.rules = rules; state.users = users; state.codes = codes; state.referrals = referrals; state.rewards = rewards; state.rewardCoupons = rewardCoupons;
       $('rewardProgramEnabled').checked = !!settings?.enabled;
       $('rewardAudienceMode').value = settings?.audience_mode || 'all';
       $('rewardMaxReferrals').value = settings?.max_referrals_per_user ?? '';
@@ -108,7 +124,7 @@
       const allowed = new Set(settings?.allowed_referrer_ids || []);
       [...$('rewardAllowedUsers').options].forEach(o => { o.selected = allowed.has(o.value); });
       $('rewardSelectedUsersField').hidden = $('rewardAudienceMode').value !== 'selected';
-      renderRules(); renderCodes(); renderStats();
+      renderRules(); renderCodes(); renderStats(); renderLedger();
       setState('تم تحميل البيانات. المكافآت تصدر تلقائيًا بعد اعتماد أول اشتراك مدفوع للإحالة.');
       state.loaded = true;
     } catch (error) {
