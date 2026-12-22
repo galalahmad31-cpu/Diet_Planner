@@ -33,7 +33,8 @@ begin
  if p_coupon_kind not in ('book','subscription') or p_coupon_id is null or p_user_id is null then return false; end if;
  select * into v_rule from public.coupon_audience_rules
  where coupon_kind=p_coupon_kind and coupon_id=p_coupon_id;
- if not found or v_rule.audience_mode='legacy_all' then return true; end if;
+ if not found then return false; end if;
+ if v_rule.audience_mode='legacy_all' then return true; end if;
  select account_type into v_account_type from public.profiles where id=p_user_id;
  if v_account_type is distinct from 'professional' then return false; end if;
  if p_user_id=any(v_rule.excluded_user_ids) then return false; end if;
