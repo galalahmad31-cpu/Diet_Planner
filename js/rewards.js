@@ -101,7 +101,7 @@
     const plans=Array.isArray(benefit.target_items)?benefit.target_items.map(item=>String(item?.name||'').trim()).filter(Boolean):[];
     const scope=benefit.applies_to_all?'جميع باقات الاشتراك المدفوعة':plans.length?plans.map(escapeHTML).join('، '):'لا توجد باقات مؤهلة حاليًا';
     const canUse=!expired&&(benefit.applies_to_all||plans.length>0);
-    return '<article class="my-invitee-benefit-item"><div class="my-rewards-card-heading"><strong>خصم '+Number(benefit.discount_percent||0).toLocaleString('ar-EG')+'%</strong><span class="my-reward-status '+(canUse?'is-available':'is-unavailable')+'">'+(expired?'منتهي':canUse?'متاح':'غير قابل للاستخدام')+'</span></div>'+
+    return '<article class="my-invitee-benefit-item"><div class="my-rewards-card-heading"><strong>خصم الانضمام '+Number(benefit.discount_percent||0).toLocaleString('ar-EG')+'%</strong><span class="my-reward-status '+(canUse?'is-available':'is-unavailable')+'">'+(expired?'منتهي':canUse?'متاح':'غير قابل للاستخدام')+'</span></div>'+
      '<div class="my-rewards-benefit-code"><div><small>كود الخصم</small><b dir="ltr">'+code+'</b></div>'+(canUse?'<button type="button" class="my-reward-copy" data-copy-coupon="'+code+'">نسخ الكود</button>':'')+'</div>'+
      '<dl class="my-rewards-facts"><div><dt>يسري على</dt><dd>'+scope+'</dd></div><div><dt>بداية العرض</dt><dd>'+formatDate(benefit.issued_at||benefit.starts_at)+'</dd></div><div><dt>آخر موعد للاستخدام</dt><dd>'+formatDate(benefit.expires_at)+'</dd></div></dl></article>';
    }).join('')+'<p class="my-rewards-muted">سيُتحقق من الكوبون ويُطبق الخصم تلقائيًا عند اختيار الباقة المطابقة.</p></section>';
