@@ -257,9 +257,16 @@
       await applySubscriptionCoupon();
       const result=$('subscriptionCouponResult');
       if(result&&state.couponPreview?.code===data.code){
-        result.textContent='خصم الدعوة متاح حتى '+new Date(data.expires_at).toLocaleDateString('ar-EG')+' — '+result.textContent;
+        result.textContent='تم تفعيل خصم الدعوة تلقائيًا ('+Number(data.discount_percent).toLocaleString('ar-EG')+'%)، صالح حتى '+new Date(data.expires_at).toLocaleDateString('ar-EG')+' — '+result.textContent;
+      } else if(result&&!state.couponPreview) {
+        result.textContent='وجدنا خصم إحالة لهذا الحساب، لكن تعذر تطبيقه على هذه الباقة. اختر باقة أخرى أو أدخل كودًا آخر.';
+        result.hidden=false;
       }
-    }catch(error){console.error('Invitee referral benefit could not be loaded:',error);}
+    }catch(error){
+      console.error('Invitee referral benefit could not be loaded:',error);
+      const result=$('subscriptionCouponResult');
+      if(result){result.textContent='تعذر تحميل خصم الدعوة تلقائيًا. يمكنك إدخال الكود يدويًا.';result.hidden=false;}
+    }
   }
 
   function openSubscribe(planId) {
