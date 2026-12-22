@@ -27,7 +27,7 @@
  <button id="adminGateRetry" class="btn btn-primary" type="button" hidden>إعادة المحاولة</button>
 </section>
 <main class="container" id="adminContent" style="display:none">
-<nav class="tabs"><button class="tab active" data-tab="requests"><i class="fa-solid fa-inbox"></i> طلبات الاشتراك</button><button class="tab" data-tab="plans"><i class="fa-solid fa-layer-group"></i> إدارة الخطط</button><button class="tab" data-tab="doctors"><i class="fa-solid fa-user-doctor"></i> الأطباء والاشتراكات</button><button class="tab" data-tab="professional-review"><i class="fa-solid fa-clipboard-check"></i> اعتماد الملفات المهنية <b id="professionalReviewPendingCount" class="admin-review-count">0</b></button><button class="tab" data-tab="communication"><i class="fa-solid fa-paper-plane"></i> مركز التواصل</button><button class="tab" data-tab="jobs"><i class="fa-solid fa-briefcase"></i> إدارة الوظائف</button><button class="tab" data-tab="books"><i class="fa-solid fa-book-open"></i> مكتبة الكتب</button><button class="tab" data-tab="coupons"><i class="fa-solid fa-ticket"></i> العروض والكوبونات</button><button class="tab" data-tab="rewards"><i class="fa-solid fa-gift"></i> الولاء والإحالات</button><button class="tab" data-tab="privacy"><i class="fa-solid fa-shield-halved"></i> سياسة الخصوصية</button><button class="tab" data-tab="contact"><i class="fa-solid fa-headset"></i> وسائل التواصل</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="requests"><i class="fa-solid fa-inbox"></i> طلبات الاشتراك</button><button class="tab" data-tab="plans"><i class="fa-solid fa-layer-group"></i> إدارة الخطط</button><button class="tab" data-tab="doctors"><i class="fa-solid fa-user-doctor"></i> الأطباء والاشتراكات</button><button class="tab" data-tab="professional-review"><i class="fa-solid fa-clipboard-check"></i> اعتماد الملفات المهنية <b id="professionalReviewPendingCount" class="admin-review-count">0</b></button><button class="tab" data-tab="communication"><i class="fa-solid fa-paper-plane"></i> مركز التواصل</button><button class="tab" data-tab="jobs"><i class="fa-solid fa-briefcase"></i> إدارة الوظائف</button><button class="tab" data-tab="books"><i class="fa-solid fa-book-open"></i> مكتبة الكتب</button><button class="tab" data-tab="coupons"><i class="fa-solid fa-gift"></i> العروض والمكافآت</button><button class="tab" data-tab="privacy"><i class="fa-solid fa-shield-halved"></i> سياسة الخصوصية</button><button class="tab" data-tab="contact"><i class="fa-solid fa-headset"></i> وسائل التواصل</button></nav>
 <section id="tab-requests">
 <div class="toolbar requests-toolbar"><div class="stats"><button type="button" class="stat stat-filter selected" data-request-filter="all" aria-pressed="true">كل الطلبات <b id="totalCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="pending" aria-pressed="false">قيد المراجعة <b id="pendingCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="paid" aria-pressed="false">مفعّلة <b id="paidCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="canceled" aria-pressed="false">ملغاة <b id="canceledCount">0</b></button></div><input id="requestSearch" class="search" type="search" placeholder="ابحث بالاسم أو البريد أو الخطة..." aria-label="البحث في طلبات الاشتراك"><button class="btn btn-outline" id="refreshBtn"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
 <div class="card"><div id="requestState" class="state">جاري التحميل...</div><div class="wrap" id="requestWrap" style="display:none"><table><thead><tr><th>المستخدم</th><th>نوع الحساب</th><th>تأكيد البريد</th><th>آخر دخول</th><th>الخطة</th><th>السعر</th><th>تاريخ الطلب</th><th>البداية / النهاية</th><th>الحالة</th><th>إثبات الدفع</th><th>إجراءات</th></tr></thead><tbody id="requestsBody"></tbody></table></div></div>
@@ -234,6 +234,8 @@
 
 
   <section id="tab-coupons" style="display:none">
+ <nav class="promotion-subnav" aria-label="إدارة العروض والمكافآت"><button type="button" class="promotion-subnav-button is-active" data-promotion-view="coupons" aria-pressed="true">الكوبونات</button><button type="button" class="promotion-subnav-button" data-promotion-view="rewards" aria-pressed="false">الولاء والإحالات</button></nav>
+ <div data-promotion-panel="coupons">
  <div class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>إدارة الكوبونات</h2><p>نموذج وقائمة موحدان؛ حدد نوع الكوبون للكتب أو الاشتراكات.</p></div><button id="couponAdminRefresh" class="btn btn-outline" type="button"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
   <form id="couponAdminForm" class="book-coupon-admin-form">
    <label><span>نوع الكوبون *</span><select id="couponAdminKind" required><option value="book">كوبون كتب</option><option value="subscription">كوبون اشتراكات</option></select></label>
@@ -253,8 +255,8 @@
   <div id="couponsAdminState" class="books-admin-state">جاري تحميل الكوبونات...</div><div id="couponsAdminList" class="book-coupons-admin-list" hidden></div>
  </div>
  <div class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>سجل استخدام الكوبونات</h2><p>سجل موحد لاستخدامات الكتب والاشتراكات.</p></div></div><div id="couponsAdminUsesState" class="books-admin-state">جاري تحميل سجل الاستخدام...</div><div id="couponsAdminUsesList" class="book-coupon-uses-admin-list" hidden></div></div>
-</section>
-<section id="tab-rewards" style="display:none">
+</div>
+ <div id="tab-rewards" data-promotion-panel="rewards" hidden>
  <div class="rewards-stats" id="rewardStats"></div>
  <div class="rewards-admin-grid">
   <section class="rewards-admin-panel">
@@ -303,6 +305,7 @@
  <section class="rewards-admin-panel"><h2>سجل المكافآت الصادرة</h2><div id="rewardLedgerRows" class="rewards-admin-list"></div></section>
  <div id="rewardsAdminState" class="rewards-inline-help" role="status">جاري تحميل البيانات...</div>
  <div id="rewardsAdminToast" class="books-admin-toast" role="status" aria-live="polite" hidden></div>
+</div>
 </section>
 <section id="tab-privacy" style="display:none">
  <div class="toolbar">
