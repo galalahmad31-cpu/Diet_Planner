@@ -48,7 +48,13 @@
   function renderRules(type){
     const host=$(type==='referral'?'rewardRulesList':'loyaltyRulesList');
     const rows=state.rules.filter(r=>r.rule_type===type);
-    host.innerHTML=rows.length?rows.map(r=>'<article class="rewards-admin-item"><div><strong>كل '+Number(r.threshold_value).toLocaleString('ar-EG')+(type==='referral'?' إحالات ناجحة':' يوم اشتراك مدفوع')+'</strong><small>خصم '+Number(r.discount_percent)+'% على '+(r.target_type==='book'?'الكتب':'الاشتراكات')+' · '+(r.target_ids?.length?'عناصر محددة ('+r.target_ids.length+')':'كل العناصر المدفوعة')+'</small><small>صلاحية '+Number(r.validity_days)+' يوم · '+(r.max_rewards_per_user?'حد المكافآت '+r.max_rewards_per_user:'بلا حد')+' · '+(r.is_active?'نشطة':'موقوفة')+'</small></div><button type="button" data-edit-rule="'+esc(r.id)+'" data-rule-type="'+type+'">تعديل</button></article>').join(''):'<p class="rewards-empty">لا توجد قواعد لهذا البرنامج حتى الآن.</p>';
+    host.innerHTML=rows.length?rows.map(r=>'<article class="rewards-admin-item rewards-rule-item"><div class="rewards-rule-details"><strong>كل '+Number(r.threshold_value).toLocaleString('ar-EG')+(type==='referral'?' إحالات ناجحة':' يوم اشتراك مدفوع')+'</strong><small>خصم '+Number(r.discount_percent)+'% على '+(r.target_type==='book'?'الكتب':'الاشتراكات')+' · '+(r.target_ids?.length?'عناصر محددة ('+r.target_ids.length+')':'كل العناصر المدفوعة')+'</small><small>صلاحية '+Number(r.validity_days)+' يوم · '+(r.max_rewards_per_user?'أقصى مكافآت '+r.max_rewards_per_user:'بلا حد')+' · '+(r.is_active?'نشطة':'موقوفة')+'</small></div><div class="rewards-rule-actions"><button type="button" data-edit-rule="'+esc(r.id)+'" data-rule-type="'+type+'">تعديل</button><button type="button" class="'+(r.is_active?'is-stop':'is-start')+'" data-toggle-rule="'+esc(r.id)+'" data-rule-type="'+type+'">'+(r.is_active?'إيقاف':'تفعيل')+'</button></div></article>').join(''):'<p class="rewards-empty">لا توجد قواعد لهذا البرنامج حتى الآن.</p>';
+  }
+  async function toggleRule(id,type){
+    const rule=state.rules.find(item=>item.id===id&&item.rule_type===type);if(!rule||state.busy)return;
+    const payload={id:rule.id,rule_type:rule.rule_type,threshold_value:rule.threshold_value,discount_percent:rule.discount_percent,validity_days:rule.validity_days,max_rewards_per_user:rule.max_rewards_per_user,is_active:!rule.is_active,target_type:rule.target_type,target_ids:Array.isArray(rule.target_ids)?rule.target_ids:[]};
+    try{const {error}=await sb.rpc('admin_save_reward_rule',{p_rule:payload});if(error)throw error;toast(rule.is_active?'تم إيقاف القاعدة.':'تم تفعيل القاعدة.');await load();}
+    catch(error){toast(error.message||'تعذر تغيير حالة القاعدة.');}
   }
   function renderHistory(){
     const qualified=state.referrals.filter(x=>x.status==='qualified').length,pending=state.referrals.filter(x=>x.status==='pending').length,issued=state.rewards.filter(x=>x.status==='issued').length;
@@ -181,7 +187,7 @@
     formCard.replaceWith(manage);couponPanel.append(list,uses);
     const refSection=rewardsPanel.querySelector('[data-reward-panel="referrals"]'),loyaltySection=rewardsPanel.querySelector('[data-reward-panel="loyalty"]'),historySection=rewardsPanel.querySelector('[data-reward-panel="history"]');
     const rewardNav=document.createElement('nav');rewardNav.className='promotion-section-nav';rewardNav.setAttribute('aria-label','أقسام الإحالات');
-    rewardNav.innerHTML='<button type="button" class="is-active" data-referral-subview="settings" aria-pressed="true">إعداد الإحالات</button><button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المدعو</button><button type="button" data-referral-subview="referrer" aria-pressed="false">مكافأة الداعي</button>';
+    rewardNav.innerHTML='<button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المدعو</button><button type="button" class="is-active" data-referral-subview="referrer" aria-pressed="true">مكافأة الداعي</button>';
     refSection.insertBefore(rewardNav,refSection.firstElementChild);
     const referralForm=refSection.querySelector('#rewardSettingsForm'),referrerCard=refSection.querySelector('#rewardRuleForm')?.closest('.rewards-admin-panel');
     const inviteeA=referralForm?.querySelector('#referralInviteeDiscount')?.closest('label'),inviteeB=referralForm?.querySelector('#referralInviteePlans')?.closest('label');
@@ -193,6 +199,9 @@
     const gridChildren=[...grid.children];grid.append(referralSettings,invitee);
     gridChildren.filter(node=>node!==inviteeA&&node!==inviteeB).forEach(node=>referralSettings.append(node));
     invitee.append(inviteeA,inviteeB);referrer.append(referrerCard);refSection.append(referrer);
+    const referralActions=referralForm.querySelector('.rewards-actions');if(referralActions){invitee.append(referralActions);const saveButton=referralActions.querySelector('#rewardSettingsSave');if(saveButton)saveButton.textContent='حفظ إعدادات مكافأة المدعو';}
+    const referralSettingsCard=referralForm.closest('.rewards-admin-panel');if(referralSettingsCard)referralSettingsCard.hidden=true;
+    rewardsPanel.querySelector('.rewards-workspace-head')?.remove();
     const loyaltyNav=document.createElement('nav');loyaltyNav.className='promotion-section-nav';loyaltyNav.setAttribute('aria-label','أقسام الولاء');
     loyaltyNav.innerHTML='<button type="button" class="is-active" data-loyalty-subview="settings" aria-pressed="true">إعدادات الولاء</button><button type="button" data-loyalty-subview="benefit" aria-pressed="false">مكافأة الولاء</button>';
     loyaltySection.insertBefore(loyaltyNav,loyaltySection.firstElementChild);
@@ -206,7 +215,7 @@
     function setPrimary(view){
       root.querySelectorAll('[data-promotion-view]').forEach(button=>{const active=button.dataset.promotionView===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       couponPanel.hidden=view!=='coupons';rewardsPanel.hidden=!['referrals','loyalty'].includes(view);refSection.hidden=view!=='referrals';loyaltySection.hidden=view!=='loyalty';historySection.hidden=view!=='records';
-      if(view==='referrals')setReferral('settings');if(view==='loyalty')setLoyalty('settings');filterCurrent();
+      if(view==='referrals')setReferral('referrer');if(view==='loyalty')setLoyalty('settings');filterCurrent();
     }
     function setCoupon(view){
       couponPanel.querySelectorAll('[data-coupon-subview]').forEach(button=>{const active=button.dataset.couponSubview===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
@@ -260,8 +269,8 @@
     $('rewardRuleCancel').addEventListener('click',()=>resetRule('referral'));
     $('loyaltyRuleCancel').addEventListener('click',()=>resetRule('loyalty'));
     $('rewardsAdminRefresh').addEventListener('click',load);
-    $('rewardRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'referral');});
-    $('loyaltyRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'loyalty');});
+    $('rewardRulesList').addEventListener('click',e=>{const toggle=e.target.closest('[data-toggle-rule]');if(toggle){toggleRule(toggle.dataset.toggleRule,'referral');return;}const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'referral');});
+    $('loyaltyRulesList').addEventListener('click',e=>{const toggle=e.target.closest('[data-toggle-rule]');if(toggle){toggleRule(toggle.dataset.toggleRule,'loyalty');return;}const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'loyalty');});
   }
   function startAdminRewards(){
     try{initPromotionWorkspace();}
