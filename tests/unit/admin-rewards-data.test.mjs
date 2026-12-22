@@ -84,7 +84,7 @@ test('invitee reward workspace uses the full content width instead of a half-wid
 
 test('rewards admin workspace has a unified responsive front-end layout', () => {
   assert.ok(adminHtml.includes('css/rewards.css?v=20261222-rewards-workspace-v6'));
-  assert.match(styles, /#promotionRewardsPanel\{[\s\S]*?width:min\(100%,1180px\)/);
+  assert.match(styles, /#promotionRewardsPanel\{display:block;width:100%;max-width:1180px;margin-inline:auto;box-sizing:border-box\}/);
   assert.match(styles, /@media\(max-width:760px\)/);
   assert.match(styles, /#promotionRewardsPanel \.rewards-invitee-row/);
 });
