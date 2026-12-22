@@ -231,12 +231,3 @@ html[data-theme="dark"] .rewards-plan-field select{
  #promotionRewardsPanel .rewards-admin-item{align-items:stretch;flex-direction:column}
 }
 
-/* These two workspaces are children of the two-column settings grid.
-   Span the full grid so their cards and controls use the available width. */
-#promotionRewardsPanel .rewards-form-grid>.promotion-referral-settings,
-#promotionRewardsPanel .rewards-form-grid>.promotion-invitee-settings{
- grid-column:1/-1;
- width:100%;
- min-width:0;
- box-sizing:border-box;
-}
