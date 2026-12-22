@@ -155,9 +155,8 @@
     catch(e){toast(e.message||'تعذر حفظ القاعدة.');}finally{button.disabled=false;}
   }
   function initPromotionWorkspace(){
-    const root=$('tab-coupons'),couponPanel=root?.querySelector('[data-promotion-panel="coupons"]'),rewardsPanel=$('#promotionRewardsPanel');
+    const root=$('tab-coupons'),couponPanel=root?.querySelector('[data-promotion-panel="coupons"]'),rewardsPanel=$('promotionRewardsPanel');
     if(!root||!couponPanel||!rewardsPanel||root.dataset.workspaceReady==='true')return;
-    root.dataset.workspaceReady='true';
     root.querySelector('.promotion-subnav')?.remove();
     rewardsPanel.querySelector('.rewards-workspace-nav')?.remove();
     const header=document.createElement('header');header.className='promotion-workspace-header';
@@ -234,6 +233,7 @@
     });
     $('promotionAdminSearch').addEventListener('input',filterCurrent);
     setPrimary('coupons');setCoupon('manage');
+    root.dataset.workspaceReady='true';
   }
   function bind(){
     document.querySelectorAll('[data-reward-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.rewardView)));
