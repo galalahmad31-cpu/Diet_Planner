@@ -137,7 +137,7 @@ begin
    ) returning id into v_coupon_id;
    if cardinality(coalesce(v_settings.referral_invitee_plan_ids,'{}'::uuid[]))>0 then
      insert into public.subscription_coupon_plans(coupon_id,plan_id)
-     select v_coupon_id,plan_id from unnest(v_settings.referral_invitee_plan_ids) plan_id;
+     select v_coupon_id,x.plan_id from unnest(v_settings.referral_invitee_plan_ids) as x(plan_id);
    end if;
    insert into public.referral_invitee_benefits(
      attribution_id,referred_user_id,coupon_id,discount_percent,issued_at,expires_at
