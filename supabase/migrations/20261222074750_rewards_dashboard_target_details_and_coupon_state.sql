@@ -26,7 +26,7 @@ begin
  v_referral_eligible := v_ref_on and (
   coalesce(v_settings.audience_mode,'all')='all'
   or (coalesce(v_settings.audience_mode,'all')='selected'
-   and v_user=any(coalesce(v_settings.allowed_referrer_ids,'{}'::uuid[])));
+   and v_user=any(coalesce(v_settings.allowed_referrer_ids,'{}'::uuid[]))));
  if not v_referral_eligible and not v_loyalty_on then
   return jsonb_build_object('enabled',false,'referrals_enabled',false,'loyalty_enabled',false,
    'referral_code',null,'qualified_referrals',0,'pending_referrals',0,'paid_days',0,
