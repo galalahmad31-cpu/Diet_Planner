@@ -81,7 +81,7 @@ test('promotion notifications open the existing rewards page and scripts parse',
 
 
 test('coupon edits create a new ordinary offer notification revision only once', () => {
-  const revision = read('../../supabase/migrations/20261222150000_coupon_revision_notifications.sql').toLowerCase();
+  const revision = (read('../../supabase/migrations/20261222150000_coupon_revision_notifications.sql') + read('../../supabase/migrations/20261222160000_coupon_audience_delta_notifications.sql')).toLowerCase();
   assert.ok(revision.includes('private.dispatch_coupon_offer'));
   assert.ok(revision.includes("'promotion:coupon:'||p_coupon_kind||':'||p_coupon_id::text||':'||p_revision"));
   assert.ok(revision.includes("'عرض جديد متاح لك'"));
