@@ -155,3 +155,14 @@ html[data-theme="dark"] .rewards-plan-field select{
   .rewards-plan-field{padding:12px;gap:7px}
   .rewards-plan-field select{min-height:44px;font-size:12px}
 }
+
+
+/* Audience mode controls */
+#rewardAudienceMode,#loyaltyAudienceMode{
+  width:100%;min-height:44px;padding:9px 38px 9px 12px;border:1px solid var(--dp-input-border,var(--dp-border));
+  border-radius:10px;background-color:var(--dp-input,var(--dp-surface));color:var(--dp-text);
+  font:700 13px Cairo,sans-serif;cursor:pointer;
+}
+#rewardAudienceMode:focus-visible,#loyaltyAudienceMode:focus-visible{
+  outline:0;border-color:var(--dp-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-primary) 15%,transparent);
+}
