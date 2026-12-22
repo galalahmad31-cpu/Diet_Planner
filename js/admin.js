@@ -666,7 +666,8 @@ function switchTab(tab){
   if(tab==='doctors')loadDoctorsPage();
   if(tab==='professional-review')loadProfessionalReviewPage(0);
   if(tab==='communication')window.DPAdminCommunication?.load?.();
-  if(tab==='coupons')window.DPAdminBooks?.load?.();\n   if(tab==='rewards')window.DPAdminRewards?.load?.();
+  if(tab==='coupons')window.DPAdminBooks?.load?.();
+   if(tab==='rewards')window.DPAdminRewards?.load?.();
   if(tab==='privacy')loadPrivacyPolicy();
   if(tab==='contact')window.DietPlannerAdminContact?.load?.();
 }
