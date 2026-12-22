@@ -458,6 +458,13 @@
     pendingSignupEmail = "";
   }
 
+  try {
+    const referralFromUrl = new URLSearchParams(window.location.search).get("ref");
+    if (referralFromUrl && /^[A-Z0-9_-]{4,32}$/i.test(referralFromUrl.trim())) {
+      sessionStorage.setItem("dp_referral_code", referralFromUrl.trim().toUpperCase());
+    }
+  } catch (_) {}
+
   function signupReferralCode() {
     try {
       const params = new URLSearchParams(window.location.search);
