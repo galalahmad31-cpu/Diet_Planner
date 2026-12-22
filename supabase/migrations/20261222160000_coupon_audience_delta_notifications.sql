@@ -57,19 +57,19 @@ declare
  v_new_ids uuid[]:='{}'::uuid[];
  v_added_ids uuid[]:='{}'::uuid[];
  v_removed_ids uuid[]:='{}'::uuid[];
- v_base_key text;
+ v_revision text;
 begin
  if new.audience_mode='legacy_all' then return new; end if;
  if tg_op='INSERT' then
   if new.coupon_kind='book' then
-   select coalesce(c.updated_at,c.created_at,clock_timestamp())::text into v_base_key
+   select coalesce(c.updated_at,c.created_at,clock_timestamp())::text into v_revision
    from public.book_coupons c where c.id=new.coupon_id;
   else
    select coalesce(c.updated_at,c.created_at,clock_timestamp())::text into v_base_key
    from public.subscription_coupons c where c.id=new.coupon_id;
   end if;
-  if v_base_key is not null then
-   perform private.dispatch_coupon_offer(new.coupon_kind,new.coupon_id,v_base_key);
+  if v_revision is not null then
+   perform private.dispatch_coupon_offer(new.coupon_kind,new.coupon_id,v_revision);
   end if;
   return new;
  end if;
