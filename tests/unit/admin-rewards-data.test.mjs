@@ -98,3 +98,9 @@ test('referral and invitee settings are separate responsive cards with a working
   assert.match(adminHtml, /id="rewardInviteeSettingsSave" type="button"/);
   assert.match(source, /rewardInviteeSettingsSave'\)\.addEventListener\('click',\(\)=>saveSettings/);
 });
+
+test('referral settings and invitee rewards span the full settings grid width', () => {
+  assert.match(styles, /\.rewards-form-grid>\.promotion-referral-settings,[\s\S]*?grid-column:1\/-1/);
+  assert.match(styles, /\.rewards-form-grid>\.promotion-invitee-settings\{[\s\S]*?width:100%/);
+  assert.match(adminHtml, /css\/rewards\.css\?v=20261222-rewards-workspace-v6/);
+});
