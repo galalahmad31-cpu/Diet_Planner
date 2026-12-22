@@ -22,7 +22,7 @@ declare
   v_target_ids uuid[] := coalesce(p_target_ids,'{}'::uuid[]);
 begin
   if p_user_id is null
-     or p_source_type not in ('referral','loyalty')
+     or p_source_type is null or p_source_type not in ('referral','loyalty')
      or nullif(btrim(p_source_key),'') is null
      or p_discount_percent is null or p_discount_percent<=0 or p_discount_percent>100
      or p_validity_days is null or p_validity_days<1
