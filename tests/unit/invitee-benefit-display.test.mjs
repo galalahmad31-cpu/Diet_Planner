@@ -9,8 +9,9 @@ const profile = readFileSync(new URL('../../profile.html', import.meta.url), 'ut
 test('member rewards dashboard loads and displays the invitee benefit independently', () => {
   assert.match(rewards, /get_my_referral_invitee_benefit/);
   assert.match(rewards, /function renderInviteeBenefit\(benefits\)/);
-  assert.match(rewards, /خصم الدعوة/);
+  assert.match(rewards, /خصم الانضمام للمشترك الجديد/);
   assert.match(rewards, /hasInviteeBenefit/);
+  assert.match(rewards, /خصم الانضمام/);
 });
 
 test('subscription flow automatically previews an eligible invitee coupon', () => {
