@@ -115,8 +115,9 @@
   const referralsOn = data?.referrals_enabled === true;
   const loyaltyOn = data?.loyalty_enabled === true;
   const hasInviteeBenefit = Boolean(inviteeBenefit?.code);
+  const hasTargetedOffers = Array.isArray(offers) && offers.length > 0;
 
-  if (!referralsOn && !loyaltyOn && !hasInviteeBenefit) {
+  if (!referralsOn && !loyaltyOn && !hasInviteeBenefit && !hasTargetedOffers) {
    setRewardsVisibility(false);
    host?.replaceChildren();
    return;
