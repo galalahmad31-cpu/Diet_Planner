@@ -31,16 +31,17 @@
    const complete = cap > 0 && achieved >= cap;
    const target = threshold > 0 ? threshold * (complete ? cap : achieved + 1) : 0;
    const progress = target > 0 ? Math.min(100, current / target * 100) : 0;
-   const label = type === 'referral' ? 'إحالات ناجحة من هذه الباقة' : 'أيام اشتراك مدفوعة';
-   const planLabel = type === 'referral'
-    ? (rule.qualifying_plan_name ? 'الباقة: ' + escapeHTML(rule.qualifying_plan_name) : 'كل الباقات — قاعدة عامة')
-    : 'برنامج الولاء';
+   const planName = String(rule.qualifying_plan_name || '').trim();
+   const label = type === 'referral'
+    ? 'عندما يشترك ' + threshold.toLocaleString('ar-EG') + ' أشخاص من خلال دعوتك في ' +
+      (planId && planName ? 'باقة ' + escapeHTML(planName) : 'أي باقة')
+    : 'أيام اشتراك مدفوعة';
    const value = complete ? 'اكتملت جميع مراحل هذه القاعدة'
     : Math.min(current,target).toLocaleString('ar-EG') + ' من ' + target.toLocaleString('ar-EG');
    const scope = rule.target_type === 'book' ? 'خصم على الكتب المدفوعة' : 'خصم على باقات الاشتراك المدفوعة';
    return '<article class="my-rewards-progress">' +
     '<div class="my-rewards-progress-head"><strong>خصم ' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>' + escapeHTML(scope) + '</span></div>' +
-    '<div class="my-rewards-plan-label">' + planLabel + '</div>' +
+    
     '<div class="my-rewards-progress-meta"><span>' + label + '</span><strong>' + value + '</strong></div>' +
     '<div class="my-rewards-progress-track" role="progressbar" aria-label="' + escapeHTML(planLabel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '"><i style="width:' + progress + '%"></i></div>' +
    '</article>';
