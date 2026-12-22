@@ -50,11 +50,14 @@ test('reward-program notifications fire only on inactive-to-active transitions',
   assert.ok(activation.includes("source_key like 'promotion:program:loyalty:%'"));
 });
 
-test('specialist workspace has one compact entry point driven by existing rewards data', () => {
-  assert.ok(profile.includes('id="profileRewardsOverview"'));
-  assert.ok(rewards.includes('renderRewardsOverview(data, offers, inviteeBenefit)'));
+test('specialist profile keeps one rewards destination without a duplicate summary strip', () => {
+  assert.ok(profile.includes('id="profileTabRewards"'));
+  assert.ok(profile.includes('id="profilePanelRewards"'));
+  assert.ok(profile.includes('id="myRewardsContent"'));
   assert.ok(rewards.includes('get_my_available_coupons'));
   assert.ok(rewards.includes('get_my_rewards_dashboard'));
+  assert.ok(!profile.includes('profileRewardsOverview'));
+  assert.ok(!rewards.includes('renderRewardsOverview'));
 });
 
 test('specialist home shows personalized promotion and reward status without creating a second inbox', () => {
