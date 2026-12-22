@@ -10,22 +10,6 @@
   ? new Date(value).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})
   : '—';
 
- function renderRewardsOverview(data, offers, inviteeBenefit) {
-  const host = $('profileRewardsOverview');
-  if (!host) return;
-  const referralOn = data?.referrals_enabled === true;
-  const loyaltyOn = data?.loyalty_enabled === true;
-  const offerCount = (Array.isArray(offers) ? offers.length : 0) + (inviteeBenefit?.code ? 1 : 0);
-  const visible = referralOn || loyaltyOn || offerCount > 0;
-  host.hidden = !visible;
-  if (!visible) { host.replaceChildren(); return; }
-  const statuses = [];
-  if (referralOn) statuses.push('<span class="dp-rewards-status"><i class="fa-solid fa-user-plus"></i> برنامج الدعوات مفعّل</span>');
-  if (loyaltyOn) statuses.push('<span class="dp-rewards-status"><i class="fa-solid fa-star"></i> مكافآت النشاط مفعّلة</span>');
-  const offerText = offerCount ? '<span class="dp-rewards-status dp-rewards-status-offers"><i class="fa-solid fa-tag"></i> ' + offerCount.toLocaleString('ar-EG') + ' عرض متاح</span>' : '';
-  host.innerHTML = '<section class="dp-rewards-overview" aria-label="ملخص العروض والمكافآت"><div class="dp-rewards-overview-copy"><strong>العروض والمكافآت</strong><span>تابع العروض والبرامج المتاحة لحسابك.</span><div class="dp-rewards-overview-status">' + statuses.join('') + offerText + '</div></div><button type="button" id="openProfileRewards" class="dp-rewards-overview-link">عرض التفاصيل <i class="fa-solid fa-arrow-left"></i></button></section>';
-  $('openProfileRewards')?.addEventListener('click', () => $('profileTabRewards')?.click(), { once: true });
- }
 
  function setRewardsVisibility(visible) {
   const tab = $('profileTabRewards');
@@ -133,7 +117,6 @@
   const loyaltyOn = data?.loyalty_enabled === true;
   const hasInviteeBenefit = Boolean(inviteeBenefit?.code);
   const hasTargetedOffers = Array.isArray(offers) && offers.length > 0;
-  renderRewardsOverview(data, offers, inviteeBenefit);
 
   if (!referralsOn && !loyaltyOn && !hasInviteeBenefit && !hasTargetedOffers) {
    setRewardsVisibility(false);
