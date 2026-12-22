@@ -26,13 +26,15 @@
    const complete = cap > 0 && achieved >= cap;
    const target = threshold * (complete ? cap : achieved + 1);
    const progress = target > 0 ? Math.min(100, current / target * 100) : 0;
-   const label = type === 'referral' ? 'الإحالات الناجحة' : 'أيام الاشتراك المدفوعة';
-   const value = complete ? 'اكتملت المكافآت المتاحة'
-    : Math.min(current,target).toLocaleString('ar-EG') + ' / ' + target.toLocaleString('ar-EG') +
-      ' · خصم ' + Number(rule.discount_percent || 0) + '%';
-   return '<article class="my-rewards-progress"><div><strong>' + label +
-    '</strong><span>' + value + '</span></div><div class="my-rewards-progress-track"><i style="width:' +
-    progress + '%"></i></div></article>';
+   const label = type === 'referral' ? 'إحالات ناجحة' : 'أيام اشتراك مدفوعة';
+   const scope = rule.target_type === 'book' ? 'خصم على الكتب المدفوعة' : 'خصم على باقات الاشتراك المدفوعة';
+   const value = complete ? 'وصلت للحد الأقصى من هذه المكافأة'
+    : Math.min(current,target).toLocaleString('ar-EG') + ' من ' + target.toLocaleString('ar-EG');
+   return '<article class="my-rewards-progress">' +
+    '<div class="my-rewards-progress-head"><strong>خصم ' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>' + escapeHTML(scope) + '</span></div>' +
+    '<div class="my-rewards-progress-meta"><span>' + label + '</span><strong>' + value + '</strong></div>' +
+    '<div class="my-rewards-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '"><i style="width:' + progress + '%"></i></div>' +
+   '</article>';
   }).join('');
  }
 
@@ -78,16 +80,27 @@
   const expiry = new Date(benefit.expires_at);
   const expired = !Number.isFinite(expiry.getTime()) || expiry <= new Date();
   const code = escapeHTML(benefit.code);
-  return '<section class="my-rewards-program my-invitee-benefit">' +
-   '<h3>خصم الدعوة الممنوح لك</h3>' +
-   '<div class="my-reward-item"><div class="my-reward-details">' +
-   '<strong>خصم المستخدم الجديد</strong>' +
-   '<div class="my-reward-coupon"><b dir="ltr">' + code + '</b>' +
-   (!expired ? '<button type="button" class="my-reward-copy" data-copy-coupon="' + code + '">نسخ الكود</button>' : '') +
-   '</div><small>نسبة الخصم: ' + Number(benefit.discount_percent || 0).toLocaleString('ar-EG') + '%</small>' +
-   '<small>صالح حتى: ' + formatDate(benefit.expires_at) + '</small>' +
-   '<small>يُستخدم عند الاشتراك في باقة مدفوعة، وسيُطبّق تلقائيًا إذا كانت الباقة مؤهلة.</small>' +
-   '</div><span class="my-reward-status">' + (expired ? 'منتهٍ' : 'متاح') + '</span></div></section>';
+  const appliesToAll = benefit.applies_to_all === true;
+  const plans = Array.isArray(benefit.target_items)
+   ? benefit.target_items.map(item => String(item?.name || '').trim()).filter(Boolean)
+   : [];
+  const scope = appliesToAll ? 'جميع باقات الاشتراك المدفوعة'
+   : plans.length ? plans.map(escapeHTML).join('، ')
+   : 'لا توجد باقات مؤهلة حاليًا';
+  const canUse = !expired && (appliesToAll || plans.length > 0);
+  return '<section class="my-rewards-program my-invitee-benefit" aria-labelledby="inviteeBenefitTitle">' +
+   '<div class="my-rewards-card-heading"><div><span class="my-rewards-eyebrow">عرض خاص بحسابك</span><h3 id="inviteeBenefitTitle">خصم الدعوة</h3></div>' +
+   '<span class="my-reward-status ' + (canUse ? 'is-available' : 'is-unavailable') + '">' + (expired ? 'منتهي' : canUse ? 'متاح' : 'غير قابل للاستخدام') + '</span></div>' +
+   '<div class="my-rewards-benefit-value"><strong>' + Number(benefit.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>خصم على الاشتراك</span></div>' +
+   '<div class="my-rewards-benefit-code"><div><small>كود الخصم</small><b dir="ltr">' + code + '</b></div>' +
+   (canUse ? '<button type="button" class="my-reward-copy" data-copy-coupon="' + code + '">نسخ الكود</button>' : '') + '</div>' +
+   '<dl class="my-rewards-facts"><div><dt>يسري على</dt><dd>' + scope + '</dd></div>' +
+   '<div><dt>بداية العرض</dt><dd>' + formatDate(benefit.issued_at || benefit.starts_at) + '</dd></div>' +
+   '<div><dt>آخر موعد للاستخدام</dt><dd>' + formatDate(benefit.expires_at) + '</dd></div></dl>' +
+   '<p class="my-rewards-explainer">' + (canUse
+    ? 'اختر إحدى الباقات المؤهلة من خطط الاشتراك. سيُتحقق من الكوبون ويُطبق الخصم تلقائيًا في نموذج الاشتراك.'
+    : expired ? 'انتهت صلاحية هذا العرض، ولم يعد قابلًا للاستخدام.'
+    : 'العرض لا يحتوي حاليًا على باقات اشتراك مؤهلة. يرجى مراجعة الإدارة.') + '</p></section>';
  }
 
  function renderRewards(data, inviteeBenefit) {
