@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const migration = readFileSync(new URL('../../supabase/migrations/20261222090000_centralize_coupon_discount_calculation.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261222093316_centralize_coupon_discount_calculation.sql', import.meta.url), 'utf8');
 const lower = migration.toLowerCase();
 
 test('all three coupon pricing flows use the single private calculator', () => {
@@ -37,7 +37,7 @@ test('product-specific eligibility, redemption and concurrency controls remain i
 });
 
 test('reward coupon issuance serializes identical source keys and validates replay identity', () => {
-  const rewardMigration = readFileSync(new URL('../../supabase/migrations/20261222100000_harden_reward_coupon_idempotency.sql', import.meta.url), 'utf8').toLowerCase();
+  const rewardMigration = readFileSync(new URL('../../supabase/migrations/20261222093327_harden_reward_coupon_idempotency.sql', import.meta.url), 'utf8').toLowerCase();
   assert.ok(rewardMigration.includes('pg_advisory_xact_lock(hashtextextended(p_source_key, 9876))'));
   assert.ok(rewardMigration.includes('where source_key=p_source_key'));
   assert.ok(rewardMigration.includes('p_source_type is null'));
