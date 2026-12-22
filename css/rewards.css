@@ -27,6 +27,7 @@
 @media(max-width:640px){.rewards-workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.rewards-workspace-nav button{padding:10px 8px}.rewards-workspace-head h2{font-size:18px}.rewards-workspace-footer{align-items:stretch;flex-direction:column}}
 
 /* Shared searchable audience picker for referral and loyalty */
+.rewards-audience-picker[hidden]{display:none!important}
 .rewards-audience-picker{display:grid;gap:9px;min-width:0;padding:13px;border:1px solid var(--dp-border,#dfe8e6);border-radius:12px;background:var(--dp-surface,#fff)}
 .rewards-audience-picker>label{font-size:12px;font-weight:800;color:var(--dp-text,#263238)}
 .rewards-audience-picker>input[type=search]{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--dp-border,#dfe8e6);border-radius:9px;background:var(--dp-surface,#fff);color:var(--dp-text,#263238);font:inherit;font-size:13px}
