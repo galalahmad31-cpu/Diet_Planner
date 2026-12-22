@@ -155,7 +155,7 @@
     catch(e){toast(e.message||'تعذر حفظ القاعدة.');}finally{button.disabled=false;}
   }
   function initPromotionWorkspace(){
-    const root=$('#tab-coupons'),couponPanel=root?.querySelector('[data-promotion-panel="coupons"]'),rewardsPanel=$('#promotionRewardsPanel');
+    const root=$('tab-coupons'),couponPanel=root?.querySelector('[data-promotion-panel="coupons"]'),rewardsPanel=$('#promotionRewardsPanel');
     if(!root||!couponPanel||!rewardsPanel||root.dataset.workspaceReady==='true')return;
     root.dataset.workspaceReady='true';
     rewardsPanel.querySelector('.rewards-workspace-nav')?.remove();
