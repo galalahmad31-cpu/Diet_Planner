@@ -244,9 +244,10 @@
     }
    };
    if(wasEditing){
-    // Apply the new audience before the coupon revision trigger dispatches its single notice.
-    await saveAudience(savedCouponId);
+    // Save coupon changes first: the revision notice reaches the current audience.
+    // The audience trigger then notifies only newly added recipients.
     await saveCouponRecord();
+    await saveAudience(savedCouponId);
    }else{
     await saveCouponRecord();
     const lookup=await sb.from(kind==="subscription"?"subscription_coupons":"book_coupons").select("id").eq("code",code).single();
