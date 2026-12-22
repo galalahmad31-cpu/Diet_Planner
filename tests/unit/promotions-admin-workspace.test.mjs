@@ -42,3 +42,13 @@ test('workspace startup handles scripts loaded before or after DOMContentLoaded'
   assert.match(admin, /else startAdminRewards\(\)/);
   assert.match(admin, /root\.querySelector\('\.promotion-subnav'\)\?\.remove\(\)/);
 });
+
+test('all ID helper calls use bare IDs, never CSS selector prefixes', () => {
+  assert.doesNotMatch(admin, /\$\(['"]#[^'"]+['"]\)/);
+  assert.match(admin, /rewardsPanel=\$\('promotionRewardsPanel'\)/);
+});
+
+test('workspace initialization does not mark itself ready before setup completes', () => {
+  const init = admin.slice(admin.indexOf('function initPromotionWorkspace'), admin.indexOf('function bind()'));
+  assert.ok(init.indexOf("root.dataset.workspaceReady='true'") > init.indexOf("setPrimary('coupons');setCoupon('manage')"));
+});
