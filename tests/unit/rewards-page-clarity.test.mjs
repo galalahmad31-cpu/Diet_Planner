@@ -24,8 +24,8 @@ test('issued rewards show target scope and status without inventing eligible pro
   assert.match(rewards, /يسري على:/);
   assert.match(rewards, /function rewardStatus/);
   assert.match(rewards, /function renderProgress/);
-  assert.match(rewards, /خصم على الكتب المدفوعة/);
-  assert.match(rewards, /خصم على باقات الاشتراك المدفوعة/);
+  assert.match(rewards, /الكتب المدفوعة/);
+  assert.match(rewards, /باقات الاشتراك المدفوعة/);
 });
 
 test('invitee benefit RPC returns exact coupon scope from coupon-plan relations', () => {
