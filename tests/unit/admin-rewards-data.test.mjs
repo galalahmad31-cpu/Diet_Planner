@@ -8,6 +8,8 @@ const promotionsStyles = readFileSync(new URL('../../css/promotions-workspace.cs
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const rewardsClient = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
 const subscriptionPlans = readFileSync(new URL('../../js/subscription-plans.js', import.meta.url), 'utf8');
+const referralRuleScopeMigration = readFileSync(new URL('../../supabase/migrations/20261222173000_reward_rules_unique_per_qualifying_plan.sql', import.meta.url), 'utf8');
+
 
 test('reward administration uses exact database totals instead of presenting capped rows as totals', () => {
   assert.match(source, /select\('id',\s*\{count:\s*'exact',\s*head:\s*true\}\)/);
@@ -97,4 +99,10 @@ test('invitee reward editor is a single full-width section with responsive rows 
 
 test('obsolete half-width promotion wrappers are not retained in the rewards stylesheet', () => {
   assert.doesNotMatch(promotionsStyles, /\.promotion-referral-settings|\.promotion-invitee-settings/);
+});
+
+test('referral milestones are unique within each qualifying plan, not globally', () => {
+  assert.match(referralRuleScopeMigration, /drop constraint if exists reward_rules_rule_type_threshold_value_key/i);
+  assert.match(referralRuleScopeMigration, /create unique index if not exists reward_rules_scope_threshold_unique_idx/i);
+  assert.match(referralRuleScopeMigration, /coalesce\(qualifying_plan_id,\s*'00000000-0000-0000-0000-000000000000'::uuid\)/i);
 });
