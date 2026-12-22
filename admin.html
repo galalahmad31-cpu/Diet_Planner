@@ -299,7 +299,11 @@
    <div class="rewards-admin-panel">
     <h3>إعدادات الولاء</h3><p>مكافأة المستخدم بناءً على أيام الاشتراك المدفوعة، دون التجارب المجانية.</p>
     <form id="loyaltySettingsForm">
-     <label class="rewards-check"><input id="rewardLoyaltyEnabled" type="checkbox"><span>تشغيل برنامج الولاء</span></label>
+     <div class="rewards-form-grid">
+      <label class="rewards-check wide"><input id="rewardLoyaltyEnabled" type="checkbox"><span>تشغيل برنامج الولاء</span></label>
+      <label>الجمهور المسموح له<select id="loyaltyAudienceMode"><option value="all">كل المستخدمين المؤهلين</option><option value="selected">مستخدمون محددون</option></select></label>
+      <label class="wide" id="loyaltySelectedUsersField" hidden>المستخدمون المسموح لهم بالولاء<select id="loyaltyAllowedUsers" multiple size="5"></select></label>
+     </div>
      <div class="rewards-actions"><button class="btn btn-primary" id="loyaltySettingsSave" type="submit">حفظ إعدادات الولاء</button></div>
     </form>
    </div>
