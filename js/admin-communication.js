@@ -74,13 +74,13 @@
   async function loadCoupons(){
     const select=$("communicationCoupon");
     const [books,subscriptions]=await Promise.all([
-      db.from("book_coupons").select("id,code,title,discount_type,discount_value,starts_at,expires_at,max_uses").eq("is_active",true).order("created_at",{ascending:false}),
+      db.from("book_coupons").select("id,code,title,discount_type,discount_value,starts_at,expires_at,max_uses,owner_user_id").eq("is_active",true).order("created_at",{ascending:false}),
       db.from("subscription_coupons").select("id,code,title,discount_type,discount_value,starts_at,expires_at,max_uses").eq("is_active",true).order("created_at",{ascending:false})
     ]);
     if(books.error)throw new Error("تعذر تحميل كوبونات الكتب: "+books.error.message);
     if(subscriptions.error)throw new Error("تعذر تحميل كوبونات الاشتراكات: "+subscriptions.error.message);
     const now=Date.now(),isValid=c=>(!c.starts_at||new Date(c.starts_at).getTime()<=now)&&(!c.expires_at||new Date(c.expires_at).getTime()>now);
-    const bookCoupons=(books.data||[]).filter(isValid),subscriptionCoupons=(subscriptions.data||[]).filter(isValid);
+    const bookCoupons=(books.data||[]).filter(c=>!c.owner_user_id&&isValid(c)),subscriptionCoupons=(subscriptions.data||[]).filter(c=>!c.owner_user_id&&isValid(c));
     const option=c=>'<option value="'+c.kind+':'+esc(c.id)+'">'+esc(c.code)+' — '+esc(c.title||"كوبون")+' ('+(c.discount_type==="percent"?Number(c.discount_value).toLocaleString("ar-EG")+"%":c.discount_type==="final_price"?"سعر نهائي "+Number(c.discount_value).toLocaleString("ar-EG")+" ج":"خصم "+Number(c.discount_value).toLocaleString("ar-EG")+" ج")+')</option>';
     select.innerHTML='<option value="">بدون كوبون</option>'+
       (bookCoupons.length?'<optgroup label="كوبونات الكتب">'+bookCoupons.map(c=>option({...c,kind:"book"})).join("")+'</optgroup>':'')+
