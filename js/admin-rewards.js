@@ -217,7 +217,7 @@
     function setPrimary(view){
       root.querySelectorAll('[data-promotion-view]').forEach(button=>{const active=button.dataset.promotionView===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       couponPanel.hidden=view!=='coupons';rewardsPanel.hidden=!['referrals','loyalty'].includes(view);refSection.hidden=view!=='referrals';loyaltySection.hidden=view!=='loyalty';historySection.hidden=view!=='records';
-      if(view==='referrals')setReferral('settings');if(view==='loyalty')setLoyalty('settings');filterCurrent();
+      if(view==='referrals'){setReferral('settings');load();}if(view==='loyalty')setLoyalty('settings');filterCurrent();
     }
     function setCoupon(view){
       couponPanel.querySelectorAll('[data-coupon-subview]').forEach(button=>{const active=button.dataset.couponSubview===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
@@ -279,6 +279,7 @@
     catch(error){console.error('Promotions workspace initialization failed:',error);const root=$('tab-coupons');if(root){const notice=document.createElement('p');notice.className='promotion-init-error';notice.setAttribute('role','alert');notice.textContent='تعذر تحميل تنظيم العروض والمكافآت. أعد تحميل الصفحة أو تواصل مع الدعم.';root.prepend(notice);}}
     bind();
   }
+  window.addEventListener('dp:subscription-plans-updated',load);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAdminRewards,{once:true});else startAdminRewards();
   window.DPAdminRewards=Object.freeze({load,setView});
 })();
