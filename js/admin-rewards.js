@@ -48,7 +48,7 @@
   function renderRules(type){
     const host=$(type==='referral'?'rewardRulesList':'loyaltyRulesList');
     const rows=state.rules.filter(r=>r.rule_type===type);
-    host.innerHTML=rows.length?rows.map(r=>'<article class="rewards-admin-item rewards-rule-item"><div class="rewards-rule-details"><strong>كل '+Number(r.threshold_value).toLocaleString('ar-EG')+(type==='referral'?' إحالات ناجحة':' يوم اشتراك مدفوع')+'</strong><small>خصم '+Number(r.discount_percent)+'% على '+(r.target_type==='book'?'الكتب':'الاشتراكات')+' · '+(r.target_ids?.length?'عناصر محددة ('+r.target_ids.length+')':'كل العناصر المدفوعة')+'</small><small>صلاحية '+Number(r.validity_days)+' يوم · '+(r.max_rewards_per_user?'أقصى مكافآت '+r.max_rewards_per_user:'بلا حد')+' · '+(r.is_active?'نشطة':'موقوفة')+'</small></div><div class="rewards-rule-actions"><button type="button" data-edit-rule="'+esc(r.id)+'" data-rule-type="'+type+'">تعديل</button><button type="button" class="'+(r.is_active?'is-stop':'is-start')+'" data-toggle-rule="'+esc(r.id)+'" data-rule-type="'+type+'">'+(r.is_active?'إيقاف':'تفعيل')+'</button></div></article>').join(''):'<p class="rewards-empty">لا توجد قواعد لهذا البرنامج حتى الآن.</p>';
+    host.innerHTML=rows.length?rows.map(r=>'<article class="rewards-admin-item rewards-rule-item"><div class="rewards-rule-details"><strong>كل '+Number(r.threshold_value).toLocaleString('ar-EG')+(type==='referral'?' إحالات ناجحة من '+(state.plans.find(p=>p.id===r.qualifying_plan_id)?.name||'كل الباقات (قاعدة عامة)'):' يوم اشتراك مدفوع')+'</strong><small>خصم '+Number(r.discount_percent)+'% على '+(r.target_type==='book'?'الكتب':'الاشتراكات')+' · '+(r.target_ids?.length?'عناصر محددة ('+r.target_ids.length+')':'كل العناصر المدفوعة')+'</small><small>صلاحية '+Number(r.validity_days)+' يوم · '+(r.max_rewards_per_user?'أقصى مكافآت '+r.max_rewards_per_user:'بلا حد')+' · '+(r.is_active?'نشطة':'موقوفة')+'</small></div><div class="rewards-rule-actions"><button type="button" data-edit-rule="'+esc(r.id)+'" data-rule-type="'+type+'">تعديل</button><button type="button" class="'+(r.is_active?'is-stop':'is-start')+'" data-toggle-rule="'+esc(r.id)+'" data-rule-type="'+type+'">'+(r.is_active?'إيقاف':'تفعيل')+'</button></div></article>').join(''):'<p class="rewards-empty">لا توجد قواعد لهذا البرنامج حتى الآن.</p>';
   }
   async function toggleRule(id,type){
     const rule=state.rules.find(item=>item.id===id&&item.rule_type===type);if(!rule||state.busy)return;
@@ -73,6 +73,7 @@
     const prefix=type==='referral'?'reward':'loyalty';
     const form=$(type==='referral'?'rewardRuleForm':'loyaltyRuleForm');form.reset();
     $(prefix+'Validity').value=30;
+    if(type==='referral')$('rewardQualifyingPlan').value='';
     $(prefix+'TargetType').value='subscription';renderTargetOptions(type);
     $(prefix+'RuleSave').textContent=type==='referral'?'إضافة قاعدة الإحالات':'إضافة قاعدة الولاء';
     $(prefix+'RuleCancel').hidden=true;
@@ -84,6 +85,7 @@
     $(p+'Threshold').value=r.threshold_value;$(p+'Discount').value=r.discount_percent;
     $(p+'Validity').value=r.validity_days;$(p+'Max').value=r.max_rewards_per_user??'';
     $(p+'RuleActive').checked=!!r.is_active;
+    if(type==='referral')$('rewardQualifyingPlan').value=r.qualifying_plan_id||'';
     $(p+'TargetType').value=r.target_type||'subscription';renderTargetOptions(type);
     [...$(p+'TargetIds').options].forEach(o=>o.selected=(r.target_ids||[]).includes(o.value));
     $(p+'RuleSave').textContent='حفظ تعديل القاعدة';$(p+'RuleCancel').hidden=false;
@@ -107,6 +109,7 @@
       const [bookCoupons,books,plans]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price')]);
       for(const result of [bookCoupons,books,plans])if(result.error)throw result.error;
       state.books=books.data||[];state.plans=plans.data||[];
+      const qualifyingPlanSelect=$('rewardQualifyingPlan');if(qualifyingPlanSelect){const current=qualifyingPlanSelect.value;qualifyingPlanSelect.innerHTML='<option value="">كل الباقات (قاعدة عامة)</option>'+state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+'</option>').join('');qualifyingPlanSelect.value=current;}
       const inviteePlanSelect=$('referralInviteePlans');
       inviteePlanSelect.innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+'</option>').join('');
       state.rules=rules;state.users=users;state.referrals=referrals;state.rewards=rewards;state.coupons=[...coupons,...(bookCoupons.data||[])];
@@ -155,7 +158,7 @@
     event.preventDefault();const p=type==='referral'?'reward':'loyalty';
     const threshold=Number($(p+'Threshold').value),discount=Number($(p+'Discount').value),validity=Number($(p+'Validity').value),raw=$(p+'Max').value.trim(),max=raw?Number(raw):null;
     if(!Number.isInteger(threshold)||threshold<1||!Number.isFinite(discount)||discount<=0||discount>100||!Number.isInteger(validity)||validity<1||(max!==null&&(!Number.isInteger(max)||max<1)))return toast('راجع قيم القاعدة.');
-    const payload={id:state.editing[type],rule_type:type,threshold_value:threshold,discount_percent:discount,validity_days:validity,max_rewards_per_user:max,is_active:$(p+'RuleActive').checked,target_type:$(p+'TargetType').value,target_ids:[...$(p+'TargetIds').selectedOptions].map(o=>o.value)};
+    const payload={id:state.editing[type],rule_type:type,threshold_value:threshold,discount_percent:discount,validity_days:validity,max_rewards_per_user:max,is_active:$(p+'RuleActive').checked,target_type:$(p+'TargetType').value,target_ids:[...$(p+'TargetIds').selectedOptions].map(o=>o.value),qualifying_plan_id:type==='referral'?($('rewardQualifyingPlan').value||null):null};
     const button=$(p+'RuleSave');button.disabled=true;
     try{const {error}=await sb.rpc('admin_save_reward_rule',{p_rule:payload});if(error)throw error;toast('تم حفظ قاعدة '+(type==='referral'?'الإحالات':'الولاء')+'.');resetRule(type);await load();}
     catch(e){toast(e.message||'تعذر حفظ القاعدة.');}finally{button.disabled=false;}
