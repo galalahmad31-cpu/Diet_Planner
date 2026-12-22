@@ -200,92 +200,71 @@ html[data-theme="dark"] .rewards-plan-field select{
 }
 @media(max-width:380px){.rewards-invitee-row{grid-template-columns:minmax(0,1fr)}.rewards-invitee-row label:first-child,.rewards-invitee-remove{grid-column:auto}}
 
-/* Admin rewards workspace: consistent page width, hierarchy and responsive form rhythm. */
-#promotionRewardsPanel{
-  width:min(100%,1180px);
-  margin-inline:auto;
-  padding:clamp(10px,2vw,22px);
-  color:var(--dp-text,#263238);
-}
-#promotionRewardsPanel .rewards-workspace-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
-  margin:0 0 16px;padding:18px 20px;
-  border:1px solid var(--dp-border,#dfe8e6);border-radius:16px;
-  background:var(--dp-surface,#fff);
-}
-#promotionRewardsPanel .rewards-workspace-head h2{margin:0;font-size:clamp(18px,2vw,22px);font-weight:900;line-height:1.5}
-#promotionRewardsPanel .rewards-workspace-head p{margin:5px 0 0;font-size:12px;line-height:1.8;color:var(--dp-text-2,#718096)}
-#promotionRewardsPanel .rewards-workspace-nav{
-  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
-  margin:0 0 16px;padding:6px;
-  border:1px solid var(--dp-border,#dfe8e6);border-radius:13px;
-  background:var(--dp-surface-2,#f7faf9);
-}
-#promotionRewardsPanel .rewards-workspace-nav button{
-  min-height:40px;padding:9px 16px;border:1px solid transparent;border-radius:9px;
-  font:800 12px Cairo,sans-serif;white-space:nowrap;
-}
+/* Promotions and rewards: single responsive layout layer. */
+#promotionRewardsPanel{width:100%;max-width:1180px;margin-inline:auto;padding:clamp(10px,2vw,20px);color:var(--dp-text,#263238)}
 #promotionRewardsPanel .rewards-view-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-#promotionRewardsPanel .rewards-admin-panel{
-  min-width:0;margin:0;padding:clamp(14px,2vw,22px);
-  border:1px solid var(--dp-border,#dfe8e6);border-radius:15px;
-  background:var(--dp-surface,#fff);
+#promotionRewardsPanel .rewards-admin-panel,
+#promotionRewardsPanel .promotion-referral-settings,
+#promotionRewardsPanel .promotion-invitee-settings,
+#promotionRewardsPanel .promotion-referrer-settings,
+#promotionRewardsPanel [data-loyalty-panel="settings"],
+#promotionRewardsPanel [data-loyalty-panel="benefit"]{
+ min-width:0;margin:0;padding:clamp(14px,2vw,22px);border:1px solid var(--dp-border,#dfe8e6);
+ border-radius:15px;background:var(--dp-surface,#fff)
 }
+#promotionRewardsPanel .promotion-referral-settings,
+#promotionRewardsPanel .promotion-invitee-settings,
+#promotionRewardsPanel [data-loyalty-panel="settings"],
+#promotionRewardsPanel [data-loyalty-panel="benefit"]{display:grid;align-content:start;gap:16px}
 #promotionRewardsPanel .rewards-admin-panel>h3{margin:0 0 5px;font-size:16px;font-weight:900;line-height:1.6}
-#promotionRewardsPanel .rewards-admin-panel>p{margin:0 0 17px;font-size:11px;line-height:1.9}
-#promotionRewardsPanel .rewards-form-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px 16px;
-}
-#promotionRewardsPanel .rewards-form-grid>label:not(.rewards-check){
-  display:grid;align-content:start;gap:7px;min-width:0;font-size:11px;font-weight:800;line-height:1.7;
-}
-#promotionRewardsPanel .rewards-form-grid>label:not(.rewards-check) input,
-#promotionRewardsPanel .rewards-form-grid>label:not(.rewards-check) select{
-  box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:9px 12px;
-  border:1px solid var(--dp-input-border,var(--dp-border,#dfe8e6));border-radius:10px;
-  background:var(--dp-input,var(--dp-surface,#fff));color:var(--dp-text,#263238);
-  font:600 12px Cairo,sans-serif;
-}
-#promotionRewardsPanel .rewards-form-grid>label:not(.rewards-check) input:focus-visible,
-#promotionRewardsPanel .rewards-form-grid>label:not(.rewards-check) select:focus-visible{
-  outline:0;border-color:var(--dp-primary,#087f6b);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-primary,#087f6b) 13%,transparent);
-}
-#promotionRewardsPanel .rewards-form-grid>.rewards-check{
-  grid-column:1/-1;min-height:48px;padding:11px 13px;
-  border:1px solid var(--dp-border,#dfe8e6);border-radius:10px;
-  background:var(--dp-surface-2,#f7faf9);font-size:12px;font-weight:800;
-}
-#promotionRewardsPanel .rewards-form-grid>.rewards-check input{width:18px;height:18px;accent-color:var(--dp-primary,#087f6b)}
+#promotionRewardsPanel .rewards-admin-panel>p{margin:0 0 16px;font-size:11px;line-height:1.9;color:var(--dp-text-2,#718096)}
+#promotionRewardsPanel .rewards-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px 16px}
+#promotionRewardsPanel .rewards-form-grid>label:not(.rewards-check){display:grid;align-content:start;gap:7px;min-width:0;font-size:11px;font-weight:800;line-height:1.7}
+#promotionRewardsPanel .rewards-form-grid input,
+#promotionRewardsPanel .rewards-form-grid select{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid var(--dp-input-border,var(--dp-border,#dfe8e6));border-radius:10px;background:var(--dp-input,var(--dp-surface,#fff));color:var(--dp-text,#263238);font:600 12px Cairo,sans-serif}
+#promotionRewardsPanel .rewards-form-grid input:focus-visible,
+#promotionRewardsPanel .rewards-form-grid select:focus-visible{outline:0;border-color:var(--dp-primary,#087f6b);box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-primary,#087f6b) 13%,transparent)}
 #promotionRewardsPanel .rewards-form-grid>.wide{grid-column:1/-1;min-width:0}
-#promotionRewardsPanel .rewards-actions{
-  display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:wrap;margin-top:18px;
-}
+#promotionRewardsPanel .rewards-form-grid>.rewards-check{display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 13px;border:1px solid var(--dp-border,#dfe8e6);border-radius:10px;background:var(--dp-surface-2,#f7faf9);font-size:12px;font-weight:800}
+#promotionRewardsPanel .rewards-form-grid>.rewards-check input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--dp-primary,#087f6b)}
+#promotionRewardsPanel .rewards-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
 #promotionRewardsPanel .rewards-actions .btn{min-height:42px;padding:9px 18px;font:800 12px Cairo,sans-serif}
-#promotionRewardsPanel .rewards-save-bar{padding-top:15px;border-top:1px solid var(--dp-border,#dfe8e6)}
-#promotionRewardsPanel .rewards-invitee-config{gap:14px;padding:16px}
-#promotionRewardsPanel .rewards-invitee-row{grid-template-columns:minmax(0,1.35fr) minmax(120px,.8fr) minmax(150px,.95fr) 74px}
-#promotionRewardsPanel .rewards-admin-list{gap:9px;margin-top:15px}
+#promotionRewardsPanel .rewards-save-bar{padding-top:14px;border-top:1px solid var(--dp-border,#dfe8e6)}
+#promotionRewardsPanel .rewards-invitee-config{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+#promotionRewardsPanel .rewards-invitee-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:0 0 13px;border-bottom:1px solid var(--dp-border,#dfe8e6)}
+#promotionRewardsPanel .rewards-invitee-heading>div{min-width:0}
+#promotionRewardsPanel .rewards-invitee-heading strong,#promotionRewardsPanel .rewards-invitee-heading small{display:block}
+#promotionRewardsPanel .rewards-invitee-heading strong{font-size:16px;font-weight:900;line-height:1.6}
+#promotionRewardsPanel .rewards-invitee-heading small{margin-top:4px;color:var(--dp-text-2,#718096);font-size:11px;line-height:1.8}
+#promotionRewardsPanel .rewards-invitee-rows{display:grid;gap:12px;min-width:0}
+#promotionRewardsPanel .rewards-invitee-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(130px,.8fr) minmax(160px,.9fr) 76px;align-items:end;gap:12px;min-width:0;padding:14px;border:1px solid var(--dp-border,#dfe8e6);border-radius:12px;background:var(--dp-surface-2,#f7faf9)}
+#promotionRewardsPanel .rewards-invitee-row label{display:grid;gap:7px;min-width:0;font-size:11px;font-weight:800;line-height:1.6}
+#promotionRewardsPanel .rewards-invitee-row input,#promotionRewardsPanel .rewards-invitee-row select{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid var(--dp-input-border,var(--dp-border,#dfe8e6));border-radius:9px;background:var(--dp-input,var(--dp-surface,#fff));color:var(--dp-text,#263238);font:600 12px Cairo,sans-serif}
+#promotionRewardsPanel .rewards-invitee-remove{min-height:42px;padding:8px 10px;border:1px solid #e4b8b8;border-radius:9px;background:var(--dp-surface,#fff);color:#a33;font:800 11px Cairo,sans-serif;cursor:pointer}
+#promotionRewardsPanel .rewards-invitee-config>.rewards-inline-help{margin:0;padding:10px 12px;border-radius:9px;background:var(--dp-surface-2,#f7faf9);font-size:11px;line-height:1.8}
+#promotionRewardsPanel .rewards-invitee-config>.rewards-save-bar{display:flex;position:static;justify-content:flex-start;margin:0;padding:14px 0 0;border:0;border-top:1px solid var(--dp-border,#dfe8e6);border-radius:0;background:transparent;box-shadow:none}
+#promotionRewardsPanel .rewards-invitee-config>.rewards-save-bar .btn{min-width:220px;min-height:43px;font-weight:900}
+#promotionRewardsPanel .rewards-plan-field{display:grid;gap:7px;max-width:100%;margin-bottom:14px;font-size:11px;font-weight:800}
+#promotionRewardsPanel .rewards-plan-field select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--dp-border,#dfe8e6);border-radius:10px;background:var(--dp-input,var(--dp-surface,#fff));color:var(--dp-text,#263238)}
+#promotionRewardsPanel .rewards-admin-list{display:grid;gap:10px;margin-top:15px}
 #promotionRewardsPanel .rewards-admin-item{align-items:center;padding:13px 15px}
 #promotionRewardsPanel .rewards-rule-details{min-width:0;line-height:1.8}
+#promotionRewardsPanel .rewards-workspace-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--dp-border,#dfe8e6)}
 @media(max-width:760px){
-  #promotionRewardsPanel{padding:9px}
-  #promotionRewardsPanel .rewards-workspace-head{padding:14px}
-  #promotionRewardsPanel .rewards-workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #promotionRewardsPanel .rewards-workspace-nav button{width:100%;padding:9px 7px;font-size:11px}
-  #promotionRewardsPanel .rewards-admin-panel{padding:13px}
-  #promotionRewardsPanel .rewards-form-grid{grid-template-columns:minmax(0,1fr);gap:11px}
-  #promotionRewardsPanel .rewards-form-grid>.wide,
-  #promotionRewardsPanel .rewards-form-grid>.rewards-check{grid-column:1}
-  #promotionRewardsPanel .rewards-actions{align-items:stretch;flex-direction:column}
-  #promotionRewardsPanel .rewards-actions .btn{width:100%}
-  #promotionRewardsPanel .rewards-invitee-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #promotionRewardsPanel .rewards-invitee-row label:first-child,
-  #promotionRewardsPanel .rewards-invitee-row .rewards-invitee-remove{grid-column:1/-1}
+ #promotionRewardsPanel{padding:8px}
+ #promotionRewardsPanel .rewards-admin-panel,#promotionRewardsPanel .promotion-referral-settings,#promotionRewardsPanel .promotion-invitee-settings,#promotionRewardsPanel [data-loyalty-panel="settings"],#promotionRewardsPanel [data-loyalty-panel="benefit"]{padding:13px}
+ #promotionRewardsPanel .rewards-form-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ #promotionRewardsPanel .rewards-form-grid>.wide,#promotionRewardsPanel .rewards-form-grid>.rewards-check{grid-column:1}
+ #promotionRewardsPanel .rewards-invitee-heading{align-items:stretch;flex-direction:column}
+ #promotionRewardsPanel .rewards-invitee-heading .btn{width:100%}
+ #promotionRewardsPanel .rewards-invitee-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:11px}
+ #promotionRewardsPanel .rewards-invitee-row label:first-child,#promotionRewardsPanel .rewards-invitee-remove{grid-column:1/-1}
+ #promotionRewardsPanel .rewards-actions{align-items:stretch;flex-direction:column}
+ #promotionRewardsPanel .rewards-actions .btn,#promotionRewardsPanel .rewards-invitee-config>.rewards-save-bar .btn{width:100%;min-width:0}
 }
 @media(max-width:420px){
-  #promotionRewardsPanel .rewards-invitee-row{grid-template-columns:minmax(0,1fr)}
-  #promotionRewardsPanel .rewards-invitee-row label:first-child,
-  #promotionRewardsPanel .rewards-invitee-row .rewards-invitee-remove{grid-column:auto}
-  #promotionRewardsPanel .rewards-admin-item{align-items:stretch;flex-direction:column}
+ #promotionRewardsPanel .rewards-invitee-row{grid-template-columns:minmax(0,1fr)}
+ #promotionRewardsPanel .rewards-invitee-row label:first-child,#promotionRewardsPanel .rewards-invitee-remove{grid-column:auto}
+ #promotionRewardsPanel .rewards-admin-item{align-items:stretch;flex-direction:column}
 }
+
