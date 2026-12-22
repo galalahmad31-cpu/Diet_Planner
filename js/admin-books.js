@@ -254,6 +254,7 @@
     savedCouponId=lookup.data.id;
     await saveAudience(savedCouponId);
    }
+   state.editingCouponId=savedCouponId;state.editingCouponKind=kind;
    const editing=wasEditing;resetCouponForm();
    toast(editing?"تم تحديث الكوبون مع الحفاظ على سجل الاستخدام.":"تم إنشاء الكوبون.");
    state.loaded=false;await loadAll(true);
