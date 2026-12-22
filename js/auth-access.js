@@ -451,7 +451,11 @@
     pendingSignupEmail = "";
   }
 
-  function signupReferralCode() {\n    try {\n      const params = new URLSearchParams(window.location.search);\n      const code = (params.get("ref") || sessionStorage.getItem("dp_referral_code") || "").trim().toUpperCase();\n      if (params.get("ref")) sessionStorage.setItem("dp_referral_code", code);\n      return /^[A-Z0-9_-]{4,32}$/.test(code) ? code : "";\n    } catch (_) { return ""; }\n  }\n\n  async function registerUser() {
+  function signupReferralCode() {
+    try {
+      const params = new URLSearchParams(window.location.search);\n      const code = (params.get("ref") || sessionStorage.getItem("dp_referral_code") || "").trim().toUpperCase();\n      if (params.get("ref")) sessionStorage.setItem("dp_referral_code", code);
+      return /^[A-Z0-9_-]{4,32}$/.test(code) ? code : "";
+    } catch (_) { return ""; }\n  }\n\n  async function registerUser() {
     if (signupBusy) return;
 
     const name = document.getElementById("registerName")?.value.trim();
