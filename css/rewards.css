@@ -78,3 +78,15 @@
 @media(max-width:600px){.my-rewards-program{padding:13px}.my-rewards-wrap>h2{font-size:18px}.my-rewards-benefit-value strong{font-size:28px}.my-rewards-facts>div{grid-template-columns:1fr;gap:3px}.my-rewards-benefit-code{align-items:flex-start;flex-direction:column}.my-rewards-progress-head,.my-rewards-progress-meta{align-items:flex-start;flex-direction:column;gap:4px}}
 
 /* Compact specialist-home entry point; rendered by the existing rewards controller. */
+
+/* Compact referral reward rules with explicit per-rule actions. */
+.rewards-rule-item{align-items:center;padding:14px 16px;gap:16px}
+.rewards-rule-details{display:grid;gap:5px;min-width:0;flex:1}
+.rewards-rule-details strong{font-size:14px;color:var(--dp-text,#263238)}
+.rewards-rule-details small{font-size:11px;line-height:1.7;color:var(--dp-text-2,#718096)}
+.rewards-rule-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.rewards-rule-actions button{min-width:76px;border:1px solid var(--dp-border,#dfe8e6);border-radius:9px;padding:8px 12px;background:var(--dp-surface,#fff);color:var(--dp-text,#263238);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.rewards-rule-actions button.is-stop{border-color:#e7c7c2;color:#a34235;background:#fff8f6}
+.rewards-rule-actions button.is-start{border-color:#b8ddd3;color:var(--dp-primary,#087f6b);background:#f2faf7}
+.rewards-rule-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){.rewards-rule-item{align-items:stretch;flex-direction:column}.rewards-rule-actions{display:grid;grid-template-columns:1fr 1fr}.rewards-rule-actions button{width:100%}}
