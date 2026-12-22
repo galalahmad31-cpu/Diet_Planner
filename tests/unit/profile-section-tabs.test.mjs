@@ -48,7 +48,9 @@ test('new professional registrations open subscription plans while existing prof
   assert.match(auth, /async function checkUserAccess\(session, \{ isNewRegistration = false \} = \{\}\)/);
   assert.match(auth, /checkUserAccess\(data\.session, \{ isNewRegistration: true \}\)/);
   assert.match(auth, /window\.location\.replace\(isNewRegistration \? "profile\.html#plans" : "profile\.html"\)/);
-  assert.match(auth, /isNewGoogleProfessional[\s\S]*oauth_account_type[\s\S]*created_at[\s\S]*15 \* 60 \* 1000/);
+  assert.match(auth, /const callbackAge = Date\\.now\\(\\) - Date\\.parse\\(session\\.user\\.created_at/);
+  assert.match(auth, /oauth_account_type.*professional/);
+  assert.match(auth, /callbackAge < 15 \\* 60 \\* 1000/);
   assert.match(js, /const requestedTab = window\.location\.hash\.slice\(1\)/);
   assert.match(js, /\['doctor', 'subscription', 'plans'\]\.includes\(requestedTab\) \? requestedTab : 'doctor'/);
 });
