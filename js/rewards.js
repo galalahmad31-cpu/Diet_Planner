@@ -118,26 +118,32 @@
  function renderReferralBenefits(rules, inviteeRewards) {
   const referralRules = Array.isArray(rules) ? rules.filter(rule => rule.rule_type === 'referral') : [];
   if (!referralRules.length) return '';
+
   const ownerBenefits = referralRules.map(rule => {
    const threshold = Number(rule.threshold_value || 0).toLocaleString('ar-EG');
    const plan = rule.qualifying_plan_id && rule.qualifying_plan_name
     ? 'باقة ' + escapeHTML(rule.qualifying_plan_name) : 'أي باقة مدفوعة';
    const scope = rewardRuleTargetLabel(rule);
-   return '<article class="my-rewards-referral-benefit"><h4>مكافأة صاحب الدعوة</h4>' +
-    '<p>عندما يشترك ' + threshold + ' أشخاص من خلال رابط دعوتك في ' + plan +
-    '، تحصل على خصم <strong>' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') +
-    '%</strong>.</p><small>يُستخدم كوبونك على ' + escapeHTML(scope) + '.</small></article>';
+   return '<li><strong>' + escapeHTML(plan) + '</strong>: عند اشتراك ' + threshold +
+    ' أشخاص من خلال رابط دعوتك، تحصل على خصم <strong>' +
+    Number(rule.discount_percent || 0).toLocaleString('ar-EG') +
+    '%</strong>.<small>يُستخدم كوبونك على ' + escapeHTML(scope) + '.</small></li>';
   }).join('');
+
   const configured = Array.isArray(inviteeRewards) ? inviteeRewards : [];
   const newMember = configured.length
-   ? configured.map(item => '<li>خصم <strong>' + Number(item.discount_percent || 0).toLocaleString('ar-EG') +
+   ? configured.map(item => '<li>خصم <strong>' +
+      Number(item.discount_percent || 0).toLocaleString('ar-EG') +
       '%</strong> على باقة <strong>' + escapeHTML(item.plan_name || '—') +
       '</strong> عند التسجيل من خلال رابط الدعوة.</li>').join('')
    : '<li>لا توجد مكافأة انضمام مفعّلة حاليًا.</li>';
+
   return '<section class="my-rewards-referral-explainer" aria-label="تفاصيل مكافآت الإحالات">' +
-   '<h4>ماذا يحصل كل طرف؟</h4>' + ownerBenefits +
-   '<article class="my-rewards-referral-benefit"><h4>مكافأة المشترك الجديد</h4><ul>' + newMember +
-   '</ul></article></section>';
+   '<h4>ماذا يحصل كل طرف؟</h4>' +
+   '<article class="my-rewards-referral-benefit"><h4>مكافأة صاحب الدعوة</h4><ul>' +
+   ownerBenefits + '</ul></article>' +
+   '<article class="my-rewards-referral-benefit"><h4>مكافأة المشترك الجديد</h4><ul>' +
+   newMember + '</ul></article></section>';
  }
 
  function renderRewards(data, inviteeBenefit, offers) {
