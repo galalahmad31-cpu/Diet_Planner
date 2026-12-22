@@ -31,6 +31,10 @@ function sitemapUrl(loc, lastmod) {
 }
 
 module.exports = async function handler(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    return res.status(405).send('Method Not Allowed');
+  }
   try {
     const now = new Date();
     const today = now.toISOString().slice(0, 10);
