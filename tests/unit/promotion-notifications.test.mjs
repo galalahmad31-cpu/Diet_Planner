@@ -87,14 +87,21 @@ test('coupon edits create a new ordinary offer notification revision only once',
   assert.ok(revision.includes("'عرض جديد متاح لك'"));
   assert.ok(revision.includes('after update on public.book_coupons'));
   assert.ok(revision.includes('after update on public.subscription_coupons'));
-  assert.ok(revision.includes('after insert on public.coupon_audience_rules'));
-  assert.ok(!revision.includes('after insert or update of audience_mode'));
+  assert.ok(revision.includes('after insert or update on public.coupon_audience_rules'));
+  assert.ok(revision.includes('dispatch_coupon_offer_to_users'));
+  assert.ok(revision.includes('v_added_ids'));
+  assert.ok(revision.includes('v_removed_ids'));
+  assert.ok(revision.includes("to_jsonb(new)-'updated_at'"));
+  assert.ok(revision.includes('gen_random_uuid()::text'));
   assert.ok(revision.includes("v_expires<=now()"));
   assert.ok(revision.includes('v_max_uses is not null and v_used>=v_max_uses'));
 });
 
-test('coupon edit saves the final audience before the revision-triggering coupon update', () => {
-  const audienceIndex = adminBooks.indexOf('await saveAudience(savedCouponId);');
-  const couponIndex = adminBooks.indexOf('await saveCouponRecord();', audienceIndex);
-  assert.ok(audienceIndex >= 0 && couponIndex > audienceIndex);
+test('coupon edits notify the current audience first, then only newly added audience members', () => {
+  const couponIndex = adminBooks.indexOf('await saveCouponRecord();');
+  const audienceIndex = adminBooks.indexOf('await saveAudience(savedCouponId);', couponIndex);
+  assert.ok(couponIndex >= 0 && audienceIndex > couponIndex);
+  const revision = read('../../supabase/migrations/20261222160000_coupon_audience_delta_notifications.sql').toLowerCase();
+  assert.ok(revision.includes('from unnest(v_new_ids) x where not (x=any(v_old_ids))'));
+  assert.ok(revision.includes('from unnest(v_old_ids) x where not (x=any(v_new_ids))'));
 });
