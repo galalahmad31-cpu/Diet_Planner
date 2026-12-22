@@ -9,7 +9,12 @@
   function setState(message){const n=$('rewardsAdminState');if(n)n.textContent=message;}
   function renderUsers(){
     const selected=new Set([...$('rewardAllowedUsers').selectedOptions].map(o=>o.value));
-    $('rewardAllowedUsers').innerHTML=state.users.map(u=>'<option value="'+esc(u.id)+'"'+(selected.has(u.id)?' selected':'')+'>'+esc(u.full_name||u.email||u.id)+(u.email?' — '+esc(u.email):'')+'</option>').join('');
+    const loyaltySelected=new Set([...$('loyaltyAllowedUsers').selectedOptions].map(o=>o.value));
+    const options=state.users.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.full_name||u.email||u.id)+(u.email?' — '+esc(u.email):'')+'</option>').join('');
+    $('rewardAllowedUsers').innerHTML=options;
+    $('loyaltyAllowedUsers').innerHTML=options;
+    [...$('rewardAllowedUsers').options].forEach(o=>o.selected=selected.has(o.value));
+    [...$('loyaltyAllowedUsers').options].forEach(o=>o.selected=loyaltySelected.has(o.value));
     $('campaignOwner').innerHTML='<option value="">حملة عامة بدون صاحب إحالة</option>'+state.users.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.full_name||u.email||u.id)+'</option>').join('');
   }
   function renderRules(type){
@@ -67,10 +72,14 @@
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
       $('rewardLoyaltyEnabled').checked=!!settings?.loyalty_enabled;
       $('rewardAudienceMode').value=settings?.audience_mode||'all';
+      $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode||'all';
       $('rewardMaxReferrals').value=settings?.max_referrals_per_user??'';
-      renderUsers();const allowed=new Set(settings?.allowed_referrer_ids||[]);
+      renderUsers();
+      const allowed=new Set(settings?.allowed_referrer_ids||[]),loyaltyAllowed=new Set(settings?.loyalty_allowed_user_ids||[]);
       [...$('rewardAllowedUsers').options].forEach(o=>o.selected=allowed.has(o.value));
+      [...$('loyaltyAllowedUsers').options].forEach(o=>o.selected=loyaltyAllowed.has(o.value));
       $('rewardSelectedUsersField').hidden=$('rewardAudienceMode').value!=='selected';
+      $('loyaltySelectedUsersField').hidden=$('loyaltyAudienceMode').value!=='selected';
       renderRules('referral');renderRules('loyalty');renderCodes();renderHistory();
       setState('تم تحميل البيانات. إعدادات كل برنامج مستقلة، وسجل المكافآت موحد.');
     }catch(e){console.error('Rewards admin load failed:',e);setState('تعذر تحميل البيانات: '+(e.message||'خطأ غير معروف'));}
@@ -83,9 +92,11 @@
     const allowed=[...$('rewardAllowedUsers').selectedOptions].map(o=>o.value);
     const raw=$('rewardMaxReferrals').value.trim(),max=raw?Number(raw):null;
     if(type==='referral'&&max!==null&&(!Number.isInteger(max)||max<1))return toast('الحد الأقصى للإحالات يجب أن يكون عددًا صحيحًا موجبًا.');
+    const loyaltyAllowed=[...$('loyaltyAllowedUsers').selectedOptions].map(o=>o.value);
     const payload={enabled:referrals||loyalty,referrals_enabled:referrals,loyalty_enabled:loyalty,
       audience_mode:$('rewardAudienceMode').value,allowed_referrer_ids:allowed,
-      max_referrals_per_user:type==='referral'?max:(raw?Number(raw):null)};
+      max_referrals_per_user:type==='referral'?max:(raw?Number(raw):null),
+      loyalty_audience_mode:$('loyaltyAudienceMode').value,loyalty_allowed_user_ids:loyaltyAllowed};
     const button=$(type==='referral'?'rewardSettingsSave':'loyaltySettingsSave');button.disabled=true;
     try{const {error}=await sb.rpc('admin_update_reward_program',{p_settings:payload});if(error)throw error;toast('تم حفظ إعدادات '+(type==='referral'?'الإحالات':'الولاء')+'.');await load();}
     catch(e){toast(e.message||'تعذر حفظ الإعدادات.');}finally{button.disabled=false;}
@@ -114,6 +125,7 @@
   function bind(){
     document.querySelectorAll('[data-reward-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.rewardView)));
     $('rewardAudienceMode').addEventListener('change',()=>$('rewardSelectedUsersField').hidden=$('rewardAudienceMode').value!=='selected');
+    $('loyaltyAudienceMode').addEventListener('change',()=>$('loyaltySelectedUsersField').hidden=$('loyaltyAudienceMode').value!=='selected');
     $('rewardSettingsForm').addEventListener('submit',e=>saveSettings(e,'referral'));
     $('loyaltySettingsForm').addEventListener('submit',e=>saveSettings(e,'loyalty'));
     $('rewardRuleForm').addEventListener('submit',e=>saveRule(e,'referral'));
