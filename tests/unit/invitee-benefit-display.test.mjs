@@ -22,6 +22,6 @@ test('subscription flow automatically previews an eligible invitee coupon', () =
 });
 
 test('profile page requests the refreshed reward and subscription scripts', () => {
-  assert.match(profile, /js\/rewards\.js\?v=20261222-multiple-invitee-benefits-v2/);
+  assert.match(profile, /js\/rewards\.js\?v=20261222-grouped-referral-benefits-v1/);
   assert.match(profile, /js\/subscription-plans\.js\?v=20261222-plan-invitee-coupon-v1/);
 });
