@@ -1,0 +1,25 @@
+/* Promotions workspace: compact, consistent navigation and readable density. */
+#tab-coupons{min-width:0}
+#tab-coupons [hidden]{display:none!important}
+.promotion-workspace-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--dp-border);border-radius:13px;background:var(--dp-surface)}
+.promotion-workspace-header h2{margin:0;color:var(--dp-text);font-size:17px;font-weight:800}
+.promotion-workspace-header p{margin:3px 0 0;color:var(--dp-text-2);font-size:10px}
+.promotion-search{display:flex;align-items:center;gap:8px;width:min(340px,42%);min-height:38px;padding:0 11px;border:1px solid var(--dp-border);border-radius:9px;background:var(--dp-surface-2);color:var(--dp-text-2)}
+.promotion-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--dp-text);font:600 11px var(--dp-font,Cairo,sans-serif)}
+.promotion-main-nav,.promotion-section-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:5px;margin:0 0 12px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-surface-2);scrollbar-width:thin}
+.promotion-main-nav button,.promotion-section-nav button{flex:0 0 auto;min-height:36px;padding:7px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dp-text-2);font:700 11px var(--dp-font,Cairo,sans-serif);white-space:nowrap;cursor:pointer}
+.promotion-main-nav button.is-active,.promotion-section-nav button.is-active{border-color:var(--dp-primary);background:var(--dp-primary);color:#fff}
+.promotion-referral-settings,.promotion-invitee-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.promotion-invitee-settings{padding:12px;border:1px solid var(--dp-border);border-radius:10px;background:var(--dp-surface-2)}
+.promotion-invitee-settings label{min-width:0}
+#tab-coupons .books-admin-panel,#tab-coupons .rewards-admin-panel{padding:14px;border-radius:12px}
+#tab-coupons .books-admin-panel h2,#tab-coupons .books-admin-panel h3,#tab-coupons .rewards-admin-panel h3{font-size:14px;font-weight:800}
+#tab-coupons .books-admin-panel p,#tab-coupons .rewards-admin-panel p{font-size:10px}
+#tab-coupons .book-coupon-admin-form label,#tab-coupons .rewards-form-grid label{font-size:10px}
+#tab-coupons .book-coupon-admin-form input,#tab-coupons .book-coupon-admin-form select,#tab-coupons .rewards-form-grid input,#tab-coupons .rewards-form-grid select{min-height:36px;font-size:11px}
+#tab-coupons .rewards-admin-item{padding:10px}
+#tab-coupons .rewards-admin-item strong{font-size:11px}
+#tab-coupons .rewards-admin-item small{font-size:9px}
+#tab-coupons .rewards-stat{padding:10px}
+#tab-coupons .rewards-stat strong{font-size:17px}
+@media(max-width:700px){.promotion-workspace-header{align-items:stretch;flex-direction:column}.promotion-search{width:100%}.promotion-referral-settings,.promotion-invitee-settings{grid-template-columns:1fr}.promotion-main-nav button,.promotion-section-nav button{min-height:35px;padding:7px 11px;font-size:10px}}

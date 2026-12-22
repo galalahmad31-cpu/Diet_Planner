@@ -154,6 +154,86 @@
     try{const {error}=await sb.rpc('admin_save_reward_rule',{p_rule:payload});if(error)throw error;toast('تم حفظ قاعدة '+(type==='referral'?'الإحالات':'الولاء')+'.');resetRule(type);await load();}
     catch(e){toast(e.message||'تعذر حفظ القاعدة.');}finally{button.disabled=false;}
   }
+  function initPromotionWorkspace(){
+    const root=$('#tab-coupons'),couponPanel=root?.querySelector('[data-promotion-panel="coupons"]'),rewardsPanel=$('#promotionRewardsPanel');
+    if(!root||!couponPanel||!rewardsPanel||root.dataset.workspaceReady==='true')return;
+    root.dataset.workspaceReady='true';
+    rewardsPanel.querySelector('.rewards-workspace-nav')?.remove();
+    const header=document.createElement('header');header.className='promotion-workspace-header';
+    header.innerHTML='<div><h2>العروض والمكافآت</h2><p>إدارة الكوبونات والإحالات والولاء وسجلات الاستخدام من مساحة واحدة.</p></div><label class="promotion-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="promotionAdminSearch" type="search" placeholder="ابحث في القسم الحالي..." autocomplete="off" aria-label="البحث في العروض والمكافآت"></label>';
+    const mainNav=document.createElement('nav');mainNav.className='promotion-main-nav';mainNav.setAttribute('aria-label','أقسام العروض والمكافآت');
+    mainNav.innerHTML='<button type="button" class="is-active" data-promotion-view="coupons" aria-pressed="true">الكوبونات</button><button type="button" data-promotion-view="referrals" aria-pressed="false">الإحالات</button><button type="button" data-promotion-view="loyalty" aria-pressed="false">الولاء</button><button type="button" data-promotion-view="records" aria-pressed="false">السجلات</button>';
+    root.insertBefore(mainNav,couponPanel);root.insertBefore(header,mainNav);
+    const couponNav=document.createElement('nav');couponNav.className='promotion-section-nav';couponNav.setAttribute('aria-label','أقسام الكوبونات');
+    couponNav.innerHTML='<button type="button" class="is-active" data-coupon-subview="manage" aria-pressed="true">إدارة الكوبون</button><button type="button" data-coupon-subview="list" aria-pressed="false">الكوبونات</button><button type="button" data-coupon-subview="uses" aria-pressed="false">سجل استخدام الكوبونات</button>';
+    couponPanel.insertBefore(couponNav,couponPanel.firstElementChild);
+    const formCard=couponPanel.querySelector('.books-admin-panel'),form=formCard?.querySelector('#couponAdminForm');
+    const couponState=couponPanel.querySelector('#couponsAdminState'),couponList=couponPanel.querySelector('#couponsAdminList');
+    const usesCard=couponPanel.querySelector('#couponsAdminUsesList')?.closest('.books-admin-panel');
+    if(!form||!couponState||!couponList||!usesCard)throw new Error('Coupon workspace structure is incomplete');
+    const manage=document.createElement('section');manage.className='promotion-subpanel';manage.dataset.couponPanel='manage';
+    const list=document.createElement('section');list.className='promotion-subpanel';list.dataset.couponPanel='list';list.hidden=true;
+    const uses=document.createElement('section');uses.className='promotion-subpanel';uses.dataset.couponPanel='uses';uses.hidden=true;
+    const formHead=formCard.querySelector('.books-admin-panel-head');
+    manage.append(formHead,form,formCard.querySelector('#couponAdminNotice'));
+    const listCard=document.createElement('div');listCard.className='books-admin-panel';listCard.innerHTML='<div class="books-admin-panel-head"><div><h3>الكوبونات</h3><p>كل كوبونات الكتب والاشتراكات.</p></div></div>';
+    listCard.append(couponState,couponList);list.append(listCard);uses.append(usesCard);
+    formCard.replaceWith(manage);couponPanel.append(list,uses);
+    const refSection=rewardsPanel.querySelector('[data-reward-panel="referrals"]'),loyaltySection=rewardsPanel.querySelector('[data-reward-panel="loyalty"]'),historySection=rewardsPanel.querySelector('[data-reward-panel="history"]');
+    const rewardNav=document.createElement('nav');rewardNav.className='promotion-section-nav';rewardNav.setAttribute('aria-label','أقسام الإحالات');
+    rewardNav.innerHTML='<button type="button" class="is-active" data-referral-subview="settings" aria-pressed="true">إعداد الإحالات</button><button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المدعو</button><button type="button" data-referral-subview="referrer" aria-pressed="false">مكافأة الداعي</button>';
+    refSection.insertBefore(rewardNav,refSection.firstElementChild);
+    const referralForm=refSection.querySelector('#rewardSettingsForm'),referrerCard=refSection.querySelector('#rewardRuleForm')?.closest('.rewards-admin-panel');
+    const inviteeA=referralForm?.querySelector('#referralInviteeDiscount')?.closest('label'),inviteeB=referralForm?.querySelector('#referralInviteePlans')?.closest('label');
+    if(!referralForm||!referrerCard||!inviteeA||!inviteeB||!loyaltySection||!historySection)throw new Error('Rewards workspace structure is incomplete');
+    const grid=referralForm.querySelector('.rewards-form-grid');
+    const referralSettings=document.createElement('div');referralSettings.className='promotion-referral-settings';referralSettings.dataset.referralPanel='settings';
+    const invitee=document.createElement('div');invitee.className='promotion-invitee-settings';invitee.dataset.referralPanel='invitee';invitee.hidden=true;
+    const referrer=document.createElement('div');referrer.className='promotion-referrer-settings';referrer.dataset.referralPanel='referrer';referrer.hidden=true;
+    const gridChildren=[...grid.children];grid.append(referralSettings,invitee);
+    gridChildren.filter(node=>node!==inviteeA&&node!==inviteeB).forEach(node=>referralSettings.append(node));
+    invitee.append(inviteeA,inviteeB);referrer.append(referrerCard);refSection.append(referrer);
+    const loyaltyNav=document.createElement('nav');loyaltyNav.className='promotion-section-nav';loyaltyNav.setAttribute('aria-label','أقسام الولاء');
+    loyaltyNav.innerHTML='<button type="button" class="is-active" data-loyalty-subview="settings" aria-pressed="true">إعدادات الولاء</button><button type="button" data-loyalty-subview="benefit" aria-pressed="false">مكافأة الولاء</button>';
+    loyaltySection.insertBefore(loyaltyNav,loyaltySection.firstElementChild);
+    const loyaltyForm=loyaltySection.querySelector('#loyaltySettingsForm'),loyaltyRule=loyaltySection.querySelector('#loyaltyRuleForm')?.closest('.rewards-admin-panel');
+    if(!loyaltyForm||!loyaltyRule)throw new Error('Loyalty workspace structure is incomplete');
+    const loyaltySettings=document.createElement('div');loyaltySettings.dataset.loyaltyPanel='settings';
+    const loyaltyBenefit=document.createElement('div');loyaltyBenefit.dataset.loyaltyPanel='benefit';loyaltyBenefit.hidden=true;
+    loyaltySettings.append(loyaltyForm);loyaltyBenefit.append(loyaltyRule);loyaltySection.append(loyaltySettings,loyaltyBenefit);
+    const recordsNav=document.createElement('nav');recordsNav.className='promotion-section-nav';recordsNav.setAttribute('aria-label','السجلات');recordsNav.innerHTML='<span>سجلات الإحالات والمكافآت</span>';
+    historySection.insertBefore(recordsNav,historySection.firstElementChild);rewardsPanel.after(historySection);
+    function setPrimary(view){
+      root.querySelectorAll('[data-promotion-view]').forEach(button=>{const active=button.dataset.promotionView===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
+      couponPanel.hidden=view!=='coupons';rewardsPanel.hidden=!['referrals','loyalty'].includes(view);refSection.hidden=view!=='referrals';loyaltySection.hidden=view!=='loyalty';historySection.hidden=view!=='records';
+      if(view==='referrals')setReferral('settings');if(view==='loyalty')setLoyalty('settings');filterCurrent();
+    }
+    function setCoupon(view){
+      couponPanel.querySelectorAll('[data-coupon-subview]').forEach(button=>{const active=button.dataset.couponSubview===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
+      couponPanel.querySelectorAll('[data-coupon-panel]').forEach(panel=>panel.hidden=panel.dataset.couponPanel!==view);filterCurrent();
+    }
+    function setReferral(view){
+      refSection.querySelectorAll('[data-referral-subview]').forEach(button=>{const active=button.dataset.referralSubview===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
+      refSection.querySelectorAll('[data-referral-panel]').forEach(panel=>panel.hidden=panel.dataset.referralPanel!==view);filterCurrent();
+    }
+    function setLoyalty(view){
+      loyaltySection.querySelectorAll('[data-loyalty-subview]').forEach(button=>{const active=button.dataset.loyaltySubview===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
+      loyaltySection.querySelectorAll('[data-loyalty-panel]').forEach(panel=>panel.hidden=panel.dataset.loyaltyPanel!==view);filterCurrent();
+    }
+    function filterCurrent(){
+      const query=$('promotionAdminSearch').value.trim().toLocaleLowerCase();
+      const scope=historySection.hidden?(couponPanel.hidden?(refSection.hidden?loyaltySection:refSection):couponPanel):historySection;
+      scope.querySelectorAll('.book-coupon-admin-item,.book-coupon-use-item,.rewards-admin-item').forEach(item=>item.hidden=!!query&&!item.textContent.toLocaleLowerCase().includes(query));
+    }
+    root.addEventListener('click',event=>{
+      const primary=event.target.closest('[data-promotion-view]');if(primary){setPrimary(primary.dataset.promotionView);return;}
+      const coupon=event.target.closest('[data-coupon-subview]');if(coupon){setCoupon(coupon.dataset.couponSubview);return;}
+      const referral=event.target.closest('[data-referral-subview]');if(referral){setReferral(referral.dataset.referralSubview);return;}
+      const loyalty=event.target.closest('[data-loyalty-subview]');if(loyalty){setLoyalty(loyalty.dataset.loyaltySubview);return;}
+    });
+    $('promotionAdminSearch').addEventListener('input',filterCurrent);
+    setPrimary('coupons');setCoupon('manage');
+  }
   function bind(){
     document.querySelectorAll('[data-reward-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.rewardView)));
     ['referral','loyalty'].forEach(type=>{
@@ -182,6 +262,6 @@
     $('rewardRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'referral');});
     $('loyaltyRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'loyalty');});
   }
-  document.addEventListener('DOMContentLoaded',bind);
+  document.addEventListener('DOMContentLoaded',()=>{try{initPromotionWorkspace();}catch(error){console.error('Promotions workspace initialization failed:',error);}bind();});
   window.DPAdminRewards=Object.freeze({load,setView});
 })();
