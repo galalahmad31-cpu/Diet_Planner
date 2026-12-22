@@ -19,11 +19,12 @@
   if (!visible && tab?.getAttribute('aria-selected') === 'true') $('profileTabDoctor')?.click();
  }
 
- function renderProgress(rules, type, data) {
+ function renderProgress(rules, type, data, inviteeRewards = []) {
   return rules.map(rule => {
    const threshold = Number(rule.threshold_value || 0);
    const cap = Number(rule.max_rewards_per_user || 0);
    const planId = rule.qualifying_plan_id || null;
+   const planName = String(rule.qualifying_plan_name || '').trim();
    const current = type === 'referral' && planId
     ? Number(data?.referral_counts?.[planId] || 0)
     : Number(type === 'referral' ? data?.qualified_referrals || 0 : data?.paid_days || 0);
@@ -31,17 +32,38 @@
    const complete = cap > 0 && achieved >= cap;
    const target = threshold > 0 ? threshold * (complete ? cap : achieved + 1) : 0;
    const progress = target > 0 ? Math.min(100, current / target * 100) : 0;
-   const planName = String(rule.qualifying_plan_name || '').trim();
    const label = type === 'referral'
     ? 'إحالات مؤهلة من ' + (planId && planName ? 'باقة ' + escapeHTML(planName) : 'أي باقة')
     : 'أيام اشتراك مدفوعة';
    const value = complete ? 'اكتملت جميع مراحل هذه القاعدة'
     : Math.min(current,target).toLocaleString('ar-EG') + ' من ' + target.toLocaleString('ar-EG');
-   const scope = rule.target_type === 'book' ? 'خصم على الكتب المدفوعة' : 'خصم على باقات الاشتراك المدفوعة';
-   return '<article class="my-rewards-progress">' +
-    '<div class="my-rewards-progress-head"><strong>خصم ' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>' + escapeHTML(scope) + '</span></div>' +
-    
-    '<div class="my-rewards-progress-meta"><span>' + label + '</span><strong>' + value + '</strong></div>' +
+   let explanation = '';
+   if (type === 'referral') {
+    const qualifyingPlan = planId && planName ? 'باقة ' + escapeHTML(planName) : 'أي باقة مدفوعة';
+    const ownerScope = rewardRuleTargetLabel(rule);
+    const ownerLine = 'عندما يشترك ' + threshold.toLocaleString('ar-EG') +
+     ' أشخاص من خلال دعوتك في ' + qualifyingPlan + '، تحصل على خصم ' +
+     Number(rule.discount_percent || 0).toLocaleString('ar-EG') +
+     '% على ' + escapeHTML(ownerScope) + '.';
+    const matchingInviteeRewards = (Array.isArray(inviteeRewards) ? inviteeRewards : [])
+     .filter(item => !planId || String(item.plan_id) === String(planId));
+    let inviteeLine;
+    if (matchingInviteeRewards.length) {
+     const offers = matchingInviteeRewards.map(item =>
+      'خصم ' + Number(item.discount_percent || 0).toLocaleString('ar-EG') +
+      '% على باقة ' + escapeHTML(item.plan_name || '—')
+     ).join('، ');
+     inviteeLine = 'يحصل المشترك الجديد على ' + offers +
+      ' إذا اشترك من خلال رابط دعوتك' +
+      (planId && planName ? ' في باقة ' + escapeHTML(planName) : '') + '.';
+    } else {
+     inviteeLine = 'لا يوجد خصم انضمام مفعّل لهذه الباقة حاليًا.';
+    }
+    explanation = '<div class="my-rewards-referral-copy"><p>' + ownerLine +
+     '</p><p>' + inviteeLine + '</p></div>';
+   }
+   return '<article class="my-rewards-progress">' + explanation +
+    '<div class="my-rewards-progress-meta"><span>' + escapeHTML(label) + '</span><strong>' + value + '</strong></div>' +
     '<div class="my-rewards-progress-track" role="progressbar" aria-label="' + escapeHTML(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '"><i style="width:' + progress + '%"></i></div>' +
    '</article>';
   }).join('');
@@ -106,45 +128,6 @@
      '<dl class="my-rewards-facts"><div><dt>يسري على</dt><dd>'+scope+'</dd></div><div><dt>بداية العرض</dt><dd>'+formatDate(benefit.issued_at||benefit.starts_at)+'</dd></div><div><dt>آخر موعد للاستخدام</dt><dd>'+formatDate(benefit.expires_at)+'</dd></div></dl></article>';
    }).join('')+'<p class="my-rewards-muted">سيُتحقق من الكوبون ويُطبق الخصم تلقائيًا عند اختيار الباقة المطابقة.</p></section>';
  }
- function rewardRuleTargetLabel(rule) {
-  const kind = rule.target_type === 'book' ? 'الكتب المدفوعة' : 'باقات الاشتراك المدفوعة';
-  if (rule.target_applies_to_all === true) return 'جميع ' + kind;
-  const names = Array.isArray(rule.target_items)
-   ? rule.target_items.map(item => String(item?.name || '').trim()).filter(Boolean)
-   : [];
-  return names.length ? names.map(escapeHTML).join('، ') : 'العناصر المحددة في إعدادات المكافأة';
- }
-
- function renderReferralBenefits(rules, inviteeRewards) {
-  const referralRules = Array.isArray(rules) ? rules.filter(rule => rule.rule_type === 'referral') : [];
-  if (!referralRules.length) return '';
-
-  const ownerBenefits = referralRules.map(rule => {
-   const threshold = Number(rule.threshold_value || 0).toLocaleString('ar-EG');
-   const plan = rule.qualifying_plan_id && rule.qualifying_plan_name
-    ? 'باقة ' + escapeHTML(rule.qualifying_plan_name) : 'أي باقة مدفوعة';
-   const scope = rewardRuleTargetLabel(rule);
-   return '<li><strong>' + escapeHTML(plan) + '</strong>: عند اشتراك ' + threshold +
-    ' أشخاص من خلال رابط دعوتك، تحصل على خصم <strong>' +
-    Number(rule.discount_percent || 0).toLocaleString('ar-EG') +
-    '%</strong>.<small>يُستخدم كوبونك على ' + escapeHTML(scope) + '.</small></li>';
-  }).join('');
-
-  const configured = Array.isArray(inviteeRewards) ? inviteeRewards : [];
-  const newMember = configured.length
-   ? configured.map(item => '<li>خصم <strong>' +
-      Number(item.discount_percent || 0).toLocaleString('ar-EG') +
-      '%</strong> على باقة <strong>' + escapeHTML(item.plan_name || '—') +
-      '</strong> عند التسجيل من خلال رابط الدعوة.</li>').join('')
-   : '<li>لا توجد مكافأة انضمام مفعّلة حاليًا.</li>';
-
-  return '<section class="my-rewards-referral-explainer" aria-label="تفاصيل مكافآت الإحالات">' +
-   '<h4>ماذا يحصل كل طرف؟</h4>' +
-   '<article class="my-rewards-referral-benefit"><h4>مكافأة صاحب الدعوة</h4><ul>' +
-   ownerBenefits + '</ul></article>' +
-   '<article class="my-rewards-referral-benefit"><h4>مكافأة المشترك الجديد</h4><ul>' +
-   newMember + '</ul></article></section>';
- }
 
  function renderRewards(data, inviteeBenefit, offers) {
   const host = $('myRewardsContent');
@@ -189,9 +172,8 @@
     '<div><span>قيد الانتظار</span><strong>' + Number(data?.pending_referrals || 0).toLocaleString('ar-EG') + '</strong></div>' +
     '</div>';
    if (referralRules.length) {
-    output += renderReferralBenefits(referralRules,data?.invitee_rewards);
     output += '<section class="my-rewards-section"><h4>التقدم نحو مكافآت الإحالات</h4>' +
-     renderProgress(referralRules,'referral',data) + '</section>';
+     renderProgress(referralRules,'referral',data,data?.invitee_rewards) + '</section>';
    }
    output += '</section>';
   }
