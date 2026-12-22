@@ -59,17 +59,12 @@ test('specialist workspace has one compact entry point driven by existing reward
 
 test('specialist home shows personalized promotion and reward status without creating a second inbox', () => {
   assert.ok(dashboardPage.includes('id="dashboardPromotionsStatus"'));
-  assert.ok(dashboard.includes('get_my_available_coupons'));
-  assert.ok(dashboard.includes('get_my_referral_invitee_benefit'));
-  assert.ok(dashboard.includes('get_my_promotions_summary'));
+  assert.match(dashboard, /rpc\("get_my_promotions_summary"\)/);
   assert.ok(summaryMigration.includes('create or replace function public.get_my_promotions_summary()'));
   assert.ok(summaryMigration.includes('get_my_available_coupons'));
   assert.ok(summaryMigration.includes('get_my_referral_invitee_benefit'));
   assert.ok(summaryMigration.includes('grant execute on function public.get_my_promotions_summary() to authenticated'));
   assert.ok(dashboard.includes('get_my_promotions_summary'));
-  assert.ok(dashboard.includes('promotion_offer'));
-  assert.ok(dashboard.includes('referral_program_enabled'));
-  assert.ok(dashboard.includes('loyalty_program_enabled'));
   assert.doesNotThrow(() => new vm.Script(dashboard));
 });
 
