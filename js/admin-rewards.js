@@ -262,6 +262,6 @@
     $('rewardRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'referral');});
     $('loyaltyRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'loyalty');});
   }
-  document.addEventListener('DOMContentLoaded',()=>{initPromotionWorkspace();bind();});
+  document.addEventListener('DOMContentLoaded',()=>{try{initPromotionWorkspace();}catch(error){console.error('Promotions workspace initialization failed:',error);}bind();});
   window.DPAdminRewards=Object.freeze({load,setView});
 })();
