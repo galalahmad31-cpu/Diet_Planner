@@ -11,8 +11,8 @@ test('coupon admin supports all professionals, selected professionals, and exclu
   assert.match(adminHtml, /id="couponAudienceMode"/);
   assert.match(adminHtml, /value="all_professionals"/);
   assert.match(adminHtml, /value="selected"/);
-  assert.match(adminHtml, /id="couponIncludedUsers"/);
-  assert.match(adminHtml, /id="couponExcludedUsers"/);
+  assert.match(adminHtml, /id="couponIncludedSearch"/);
+  assert.match(adminHtml, /id="couponExcludedSearch"/);
   assert.match(admin, /admin_save_coupon_audience/);
   assert.match(admin, /state.editingCouponId=savedCouponId;state.editingCouponKind=kind/);
   assert.match(admin, /p_excluded_user_ids:excludedIds/);
