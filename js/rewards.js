@@ -43,7 +43,7 @@
     '<div class="my-rewards-progress-head"><strong>خصم ' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>' + escapeHTML(scope) + '</span></div>' +
     
     '<div class="my-rewards-progress-meta"><span>' + label + '</span><strong>' + value + '</strong></div>' +
-    '<div class="my-rewards-progress-track" role="progressbar" aria-label="' + escapeHTML(planLabel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '"><i style="width:' + progress + '%"></i></div>' +
+    '<div class="my-rewards-progress-track" role="progressbar" aria-label="' + escapeHTML(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '"><i style="width:' + progress + '%"></i></div>' +
    '</article>';
   }).join('');
  }
