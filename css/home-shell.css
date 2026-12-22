@@ -19,3 +19,17 @@
 @media(prefers-reduced-motion:reduce){
   .dp-home-hero{scroll-behavior:auto}
 }
+
+
+/* Professional dashboard entry for offers and rewards. */
+.dp-promotions-entry{min-width:0}
+.dp-promotions-entry[hidden]{display:none!important}
+.dp-promotions-entry-link{display:flex;align-items:center;gap:14px;min-width:0;padding:17px 19px;border:1px solid #cfe4dc;border-radius:17px;background:linear-gradient(110deg,#f3faf6 0%,#fff 72%);box-shadow:0 5px 18px rgba(8,76,64,.055);color:#174d43;text-decoration:none;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.dp-promotions-entry-link:hover{border-color:#087f6b;box-shadow:0 9px 24px rgba(8,76,64,.1);transform:translateY(-1px)}
+.dp-promotions-entry-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:#e1f2eb;color:#087f6b;font-size:19px}
+.dp-promotions-entry-copy{display:grid;gap:3px;min-width:0;flex:1}
+.dp-promotions-entry-copy strong{font-size:15px;font-weight:900;color:#174d43}
+.dp-promotions-entry-copy small{font-size:11px;line-height:1.7;color:#71857d}
+.dp-promotions-entry-action{display:inline-flex;align-items:center;gap:8px;flex:none;color:#087f6b;font-size:11px;font-weight:900}
+@media(max-width:520px){.dp-promotions-entry-link{gap:10px;padding:13px 12px;border-radius:14px}.dp-promotions-entry-icon{width:40px;height:40px;flex-basis:40px;font-size:16px}.dp-promotions-entry-copy strong{font-size:13px}.dp-promotions-entry-copy small{font-size:10px}.dp-promotions-entry-action{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.dp-promotions-entry-link{transition:none}.dp-promotions-entry-link:hover{transform:none}}
