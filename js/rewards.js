@@ -19,22 +19,30 @@
   if (!visible && tab?.getAttribute('aria-selected') === 'true') $('profileTabDoctor')?.click();
  }
 
- function renderProgress(rules, type, current) {
+ function renderProgress(rules, type, data) {
   return rules.map(rule => {
    const threshold = Number(rule.threshold_value || 0);
    const cap = Number(rule.max_rewards_per_user || 0);
+   const planId = rule.qualifying_plan_id || null;
+   const current = type === 'referral' && planId
+    ? Number(data?.referral_counts?.[planId] || 0)
+    : Number(type === 'referral' ? data?.qualified_referrals || 0 : data?.paid_days || 0);
    const achieved = threshold > 0 ? Math.floor(current / threshold) : 0;
    const complete = cap > 0 && achieved >= cap;
-   const target = threshold * (complete ? cap : achieved + 1);
+   const target = threshold > 0 ? threshold * (complete ? cap : achieved + 1) : 0;
    const progress = target > 0 ? Math.min(100, current / target * 100) : 0;
-   const label = type === 'referral' ? 'إحالات ناجحة' : 'أيام اشتراك مدفوعة';
-   const scope = rule.target_type === 'book' ? 'خصم على الكتب المدفوعة' : 'خصم على باقات الاشتراك المدفوعة';
-   const value = complete ? 'وصلت للحد الأقصى من هذه المكافأة'
+   const label = type === 'referral' ? 'إحالات ناجحة من هذه الباقة' : 'أيام اشتراك مدفوعة';
+   const planLabel = type === 'referral'
+    ? (rule.qualifying_plan_name ? 'الباقة: ' + escapeHTML(rule.qualifying_plan_name) : 'كل الباقات — قاعدة عامة')
+    : 'برنامج الولاء';
+   const value = complete ? 'اكتملت جميع مراحل هذه القاعدة'
     : Math.min(current,target).toLocaleString('ar-EG') + ' من ' + target.toLocaleString('ar-EG');
+   const scope = rule.target_type === 'book' ? 'الكتب المدفوعة' : 'باقات الاشتراك المدفوعة';
    return '<article class="my-rewards-progress">' +
     '<div class="my-rewards-progress-head"><strong>خصم ' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>' + escapeHTML(scope) + '</span></div>' +
+    '<div class="my-rewards-plan-label">' + planLabel + '</div>' +
     '<div class="my-rewards-progress-meta"><span>' + label + '</span><strong>' + value + '</strong></div>' +
-    '<div class="my-rewards-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '"><i style="width:' + progress + '%"></i></div>' +
+    '<div class="my-rewards-progress-track" role="progressbar" aria-label="' + escapeHTML(planLabel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '"><i style="width:' + progress + '%"></i></div>' +
    '</article>';
   }).join('');
  }
@@ -142,7 +150,7 @@
     '</div>';
    if (referralRules.length) {
     output += '<section class="my-rewards-section"><h4>التقدم نحو مكافآت الإحالات</h4>' +
-     renderProgress(referralRules,'referral',Number(data?.qualified_referrals || 0)) + '</section>';
+     renderProgress(referralRules,'referral',data) + '</section>';
    }
    output += '</section>';
   }
@@ -153,7 +161,7 @@
     Number(data?.paid_days || 0).toLocaleString('ar-EG') + '</strong></div></div>';
    if (loyaltyRules.length) {
     output += '<section class="my-rewards-section"><h4>التقدم نحو مكافآت الولاء</h4>' +
-     renderProgress(loyaltyRules,'loyalty',Number(data?.paid_days || 0)) + '</section>';
+     renderProgress(loyaltyRules,'loyalty',data) + '</section>';
    }
    output += '<p class="my-rewards-muted">تُحتسب أيام الاشتراك المدفوعة فقط، ولا تشمل التجارب المجانية.</p></section>';
   }
