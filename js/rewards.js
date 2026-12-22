@@ -12,7 +12,7 @@
       const {data,error} = await sb.rpc('get_my_rewards_dashboard');
       if (error) throw error;
       const rewards = Array.isArray(data?.rewards) ? data.rewards : [];
-      const rules = Array.isArray(data?.rules) ? data.rules : [];
+      const rules = data?.enabled && Array.isArray(data?.rules) ? data.rules : [];
       const progress = rules.map(rule => {
         const current = rule.rule_type === 'referral' ? Number(data?.qualified_referrals || 0) : Number(data?.paid_days || 0);
         const threshold = Number(rule.threshold_value || 0);
