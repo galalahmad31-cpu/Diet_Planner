@@ -35,6 +35,9 @@ jobs:
       - name: Run unit and integration tests
         run: npm run test:ci
 
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+
       - name: Prepare static site
         run: |
           mkdir _site
