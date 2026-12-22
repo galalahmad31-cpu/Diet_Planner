@@ -80,21 +80,77 @@
 
   async function loadProfessionalPromotionsEntry(user) {
     const section = document.getElementById("dashboardPromotionsSection");
+    const summary = document.getElementById("dashboardPromotionsStatus");
     if (!section || !user?.id) return;
     const supabase = window.DietPlannerAccess?.supabaseClient;
     if (!supabase) return;
 
     try {
-      const { data, error } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("account_type")
         .eq("id", user.id)
         .maybeSingle();
-      if (error) throw error;
-      section.hidden = data?.account_type !== "professional";
+      if (profileError) throw profileError;
+
+      const isProfessional = profile?.account_type === "professional";
+      section.hidden = !isProfessional;
+      if (!isProfessional || !summary) return;
+
+      summary.replaceChildren();
+      const [programResult, inviteeResult, offersResult, unreadResult] = await Promise.all([
+        supabase.rpc("get_my_rewards_dashboard"),
+        supabase.rpc("get_my_referral_invitee_benefit"),
+        supabase.rpc("get_my_available_coupons"),
+        supabase.from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("recipient_id", user.id)
+          .in("event_type", ["promotion_offer", "referral_program_enabled", "loyalty_program_enabled"])
+          .is("read_at", null)
+      ]);
+
+      const addStatus = (label, modifier = "") => {
+        const chip = document.createElement("span");
+        chip.className = "dp-promotions-entry-chip" + (modifier ? " " + modifier : "");
+        chip.textContent = label;
+        summary.appendChild(chip);
+      };
+
+      if (unreadResult.error) {
+        console.warn("Unread promotions count could not be loaded:", unreadResult.error);
+      } else if (unreadResult.count > 0) {
+        addStatus(unreadResult.count.toLocaleString("ar-EG") + " جديد", "is-new");
+      }
+
+      if (offersResult.error) {
+        console.warn("Available promotions could not be loaded:", offersResult.error);
+      } else {
+        const offerCount = (Array.isArray(offersResult.data) ? offersResult.data.length : 0)
+          + (inviteeResult.error ? 0 : inviteeResult.data?.code ? 1 : 0);
+        if (offerCount > 0) addStatus(offerCount.toLocaleString("ar-EG") + " عرض متاح");
+      }
+
+      if (programResult.error) {
+        console.warn("Reward program status could not be loaded:", programResult.error);
+      } else {
+        if (programResult.data?.referrals_enabled === true) addStatus("برنامج الدعوات مفعّل");
+        if (programResult.data?.loyalty_enabled === true) addStatus("برنامج الولاء مفعّل");
+      }
+
+      if (inviteeResult.error) {
+        console.warn("Invitee benefit could not be loaded:", inviteeResult.error);
+      }
+
+      if (!summary.childElementCount) {
+        const empty = document.createElement("span");
+        empty.className = "dp-promotions-entry-hint";
+        empty.textContent = "اكتشف العروض والبرامج المتاحة لحسابك.";
+        summary.appendChild(empty);
+      }
     } catch (error) {
-      section.hidden = true;
-      console.warn("Professional promotions entry could not be verified:", error);
+      section.hidden = false;
+      if (summary) summary.textContent = "تعذر تحميل ملخص العروض حاليًا.";
+      console.warn("Professional promotions summary could not be loaded:", error);
     }
   }
 
