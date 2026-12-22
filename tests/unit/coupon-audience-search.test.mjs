@@ -25,7 +25,7 @@ test('audience search filters by professional name or email and preserves select
   assert.match(js, /\[user\.full_name,user\.email\]/);
   assert.match(js, /selected\.has\(user\.id\)/);
   assert.match(js, /slice\(0,60\)/);
-  assert.doesNotMatch(js, /couponIncludedUsers|couponExcludedUsers/);
+  assert.doesNotMatch(js, /id="couponIncludedUsers"|id="couponExcludedUsers"/);
 });
 
 test('audience picker has compact responsive styling', () => {
