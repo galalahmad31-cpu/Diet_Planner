@@ -15,8 +15,12 @@
       const rules = Array.isArray(data?.rules) ? data.rules : [];
       const progress = rules.map(rule => {
         const current = rule.rule_type === 'referral' ? Number(data?.qualified_referrals || 0) : Number(data?.paid_days || 0);
-        const target = Number(rule.threshold_value || 0);
-        return {label: rule.rule_type === 'referral' ? 'الإحالات الناجحة' : 'أيام الاشتراك المدفوعة', current, target, discount: Number(rule.discount_percent || 0), percent: target > 0 ? Math.min(100, current / target * 100) : 0};
+        const threshold = Number(rule.threshold_value || 0);
+        const achieved = threshold > 0 ? Math.floor(current / threshold) : 0;
+        const cap = Number(rule.max_rewards_per_user || 0);
+        const complete = cap > 0 && achieved >= cap;
+        const target = threshold > 0 ? threshold * (complete ? cap : achieved + 1) : 0;
+        return {label: rule.rule_type === 'referral' ? 'الإحالات الناجحة' : 'أيام الاشتراك المدفوعة', current, target, complete, discount: Number(rule.discount_percent || 0), percent: target > 0 ? Math.min(100, current / target * 100) : 0};
       });
       const code = data?.referral_code || '';
       const shareUrl = code ? new URL('index.html',location.href) : null;
