@@ -8,7 +8,7 @@ const profile = readFileSync(new URL('../../profile.html', import.meta.url), 'ut
 
 test('member rewards dashboard loads and displays the invitee benefit independently', () => {
   assert.match(rewards, /get_my_referral_invitee_benefit/);
-  assert.match(rewards, /function renderInviteeBenefit\(benefit\)/);
+  assert.match(rewards, /function renderInviteeBenefit\(benefits\)/);
   assert.match(rewards, /خصم الدعوة/);
   assert.match(rewards, /hasInviteeBenefit/);
 });
@@ -21,6 +21,6 @@ test('subscription flow automatically previews an eligible invitee coupon', () =
 });
 
 test('profile page requests the refreshed reward and subscription scripts', () => {
-  assert.match(profile, /js\/rewards\.js\?v=20261222-remove-profile-rewards-strip-v1/);
-  assert.match(profile, /js\/subscription-plans\.js\?v=20261222-invitee-benefit-v1/);
+  assert.match(profile, /js\/rewards\.js\?v=20261222-multiple-invitee-benefits-v1/);
+  assert.match(profile, /js\/subscription-plans\.js\?v=20261222-plan-invitee-coupon-v1/);
 });
