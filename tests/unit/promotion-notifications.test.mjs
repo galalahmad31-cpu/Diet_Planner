@@ -77,3 +77,23 @@ test('promotion notifications open the existing rewards page and scripts parse',
   assert.doesNotThrow(() => new vm.Script(rewards));
   assert.doesNotThrow(() => new vm.Script(notifications));
 });
+
+
+test('coupon edits create a new ordinary offer notification revision only once', () => {
+  const revision = read('../../supabase/migrations/20261222150000_coupon_revision_notifications.sql').toLowerCase();
+  assert.ok(revision.includes('private.dispatch_coupon_offer'));
+  assert.ok(revision.includes("'promotion:coupon:'||p_coupon_kind||':'||p_coupon_id::text||':'||p_revision"));
+  assert.ok(revision.includes("'عرض جديد متاح لك'"));
+  assert.ok(revision.includes('after update on public.book_coupons'));
+  assert.ok(revision.includes('after update on public.subscription_coupons'));
+  assert.ok(revision.includes('after insert on public.coupon_audience_rules'));
+  assert.ok(!revision.includes('after insert or update of audience_mode'));
+  assert.ok(revision.includes("v_expires<=now()"));
+  assert.ok(revision.includes('v_max_uses is not null and v_used>=v_max_uses'));
+});
+
+test('coupon edit saves the final audience before the revision-triggering coupon update', () => {
+  const audienceIndex = adminBooks.indexOf('await saveAudience(savedCouponId);');
+  const couponIndex = adminBooks.indexOf('await saveCouponRecord();', audienceIndex);
+  assert.ok(audienceIndex >= 0 && couponIndex > audienceIndex);
+});
