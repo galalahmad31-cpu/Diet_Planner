@@ -75,6 +75,13 @@
    '</div><span class="my-reward-status">' + status + '</span></article>';
  }
 
+ function renderAvailableCouponCard(c) {
+  const kind=c.kind==='book'?'الكتب المدفوعة':'باقات الاشتراك المدفوعة';
+  const targets=Array.isArray(c.target_items)?c.target_items.map(x=>String(x?.name||'').trim()).filter(Boolean):[];
+  const scope=c.applies_to_all?kind:targets.length?targets.map(escapeHTML).join('، '):'لا توجد عناصر مؤهلة';
+  const value=c.discount_type==='percent'?Number(c.discount_value).toLocaleString('ar-EG')+'%':c.discount_type==='fixed'?Number(c.discount_value).toLocaleString('ar-EG')+' جنيه':'سعر نهائي '+Number(c.discount_value).toLocaleString('ar-EG')+' جنيه';
+  return '<article class="my-reward-item"><div class="my-reward-details"><strong>'+escapeHTML(c.title||'عرض خاص')+'</strong><div class="my-reward-coupon"><b dir="ltr">'+escapeHTML(c.code)+'</b><button type="button" class="my-reward-copy" data-copy-coupon="'+escapeHTML(c.code)+'">نسخ الكود</button></div><small>قيمة الخصم: '+value+'</small><small>يسري على: '+scope+'</small><small>ينتهي في: '+formatDate(c.expires_at)+'</small></div><span class="my-reward-status">متاح</span></article>';
+ }
  function renderInviteeBenefit(benefit) {
   if (!benefit?.code) return '';
   const expiry = new Date(benefit.expires_at);
@@ -103,13 +110,14 @@
     : 'العرض لا يحتوي حاليًا على باقات اشتراك مؤهلة. يرجى مراجعة الإدارة.') + '</p></section>';
  }
 
- function renderRewards(data, inviteeBenefit) {
+ function renderRewards(data, inviteeBenefit, offers) {
   const host = $('myRewardsContent');
   const referralsOn = data?.referrals_enabled === true;
   const loyaltyOn = data?.loyalty_enabled === true;
   const hasInviteeBenefit = Boolean(inviteeBenefit?.code);
+  const hasTargetedOffers = Array.isArray(offers) && offers.length > 0;
 
-  if (!referralsOn && !loyaltyOn && !hasInviteeBenefit) {
+  if (!referralsOn && !loyaltyOn && !hasInviteeBenefit && !hasTargetedOffers) {
    setRewardsVisibility(false);
    host?.replaceChildren();
    return;
@@ -132,6 +140,7 @@
   );
 
   let output = renderInviteeBenefit(inviteeBenefit);
+  if (Array.isArray(offers) && offers.length) output += '<section class="my-rewards-program"><h3>العروض المتاحة لك</h3><p class="my-rewards-muted">العروض المخصصة لحسابك وفق الفئة المستهدفة.</p>' + offers.map(renderAvailableCouponCard).join('') + '</section>';
   if (referralsOn) {
    output += '<section class="my-rewards-program"><h3>دعواتك</h3>';
    if (referralCode) {
@@ -213,13 +222,15 @@
   const host = $('myRewardsContent');
   if (!host || !supabase) return;
   try {
-   const [dashboardResult,benefitResult] = await Promise.all([
+   const [dashboardResult,benefitResult,offersResult] = await Promise.all([
     supabase.rpc('get_my_rewards_dashboard'),
-    supabase.rpc('get_my_referral_invitee_benefit')
+    supabase.rpc('get_my_referral_invitee_benefit'),
+    supabase.rpc('get_my_available_coupons')
    ]);
    if (dashboardResult.error) throw dashboardResult.error;
    if (benefitResult.error) console.error('Invitee benefit loading failed:',benefitResult.error);
-   renderRewards(dashboardResult.data,benefitResult.data);
+   if (offersResult.error) console.error('Targeted offers loading failed:',offersResult.error);
+   renderRewards(dashboardResult.data,benefitResult.data,offersResult.data);
   } catch (error) {
    console.error('Rewards dashboard failed:',error);
    setRewardsVisibility(false);
