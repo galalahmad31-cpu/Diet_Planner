@@ -291,8 +291,12 @@
       <label class="rewards-check wide"><input id="rewardReferralsEnabled" type="checkbox"><span>تشغيل برنامج الإحالات</span></label>
       <label>الجمهور المسموح له<select id="rewardAudienceMode"><option value="all_users">كل المستخدمين</option><option value="all_professionals">كل المختصين</option><option value="all_patients">كل المرضى</option><option value="active_professionals">مختصون نشطون</option><option value="active_patients">مرضى نشطون</option><option value="selected">مستخدمون محددون</option></select></label>
       <label>الحد الأقصى للإحالات لكل داعٍ<input id="rewardMaxReferrals" type="number" min="1" step="1" placeholder="بلا حد"></label>
-      <label>خصم المدعو الجديد (%)<input id="referralInviteeDiscount" type="number" min="0" max="100" step="0.01" value="0"><small>0 = غير مفعّل. يسري تلقائيًا لمدة 7 أيام من التسجيل، ويُستخدم مرة واحدة.</small></label>
-      <label class="wide">الباقات التي يشملها خصم المدعو<select id="referralInviteePlans" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق الخصم على كل الباقات المدفوعة.</small></label>
+      <section class="wide rewards-invitee-config" aria-labelledby="inviteeRewardsTitle">
+       <div class="rewards-invitee-heading"><div><strong id="inviteeRewardsTitle">مكافآت المدعو حسب الباقة</strong><small>أضف مكافأة مستقلة لكل باقة، وحدد نسبة الخصم ومدة صلاحية الكوبون يدويًا.</small></div><button id="addInviteeReward" type="button" class="btn btn-outline btn-sm">إضافة مكافأة لباقة</button></div>
+       <div id="inviteeRewardRows" class="rewards-invitee-rows"></div>
+       <p class="rewards-inline-help">كل باقة لها مكافأة واحدة مستقلة، ويمكن تحديد نسبة ومدة مختلفة لكل باقة.</p>
+       <div class="rewards-actions rewards-save-bar"><button class="btn btn-primary" id="rewardInviteeSettingsSave" type="submit">حفظ مكافآت المدعوين</button></div>
+      </section>
       <div class="wide rewards-audience-picker" id="rewardSelectedUsersField" hidden>
        <label for="rewardAudienceSearch">ابحث عن المستخدمين بالاسم أو البريد الإلكتروني</label>
        <input id="rewardAudienceSearch" type="search" autocomplete="off" placeholder="اكتب الاسم أو البريد الإلكتروني...">
@@ -300,7 +304,7 @@
        <p id="rewardAudienceResultsInfo" class="rewards-inline-help"></p><div id="rewardAudienceResults" class="rewards-audience-results" aria-label="المستخدمون المسموح لهم بالدعوة"></div>
       </div>
      </div>
-     <div class="rewards-actions"><button class="btn btn-primary" id="rewardSettingsSave" type="submit">حفظ إعدادات الإحالات</button></div>
+     <div class="rewards-actions rewards-save-bar"><button class="btn btn-primary" id="rewardSettingsSave" type="submit">حفظ إعدادات الإحالات</button></div>
     </form>
    </div>
    <div class="rewards-admin-panel">
@@ -313,7 +317,7 @@
       <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label><label>الخصم على<select id="rewardTargetType"><option value="subscription">الاشتراكات</option><option value="book">الكتب</option></select></label><label class="wide">العناصر المستهدفة<select id="rewardTargetIds" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق المكافأة على جميع العناصر المدفوعة من النوع المحدد.</small></label>
       <label>صلاحية الكوبون بالأيام<input id="rewardValidity" type="number" min="1" step="1" value="30" required></label>
       <label>أقصى عدد مكافآت لكل مستخدم<input id="rewardMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
-      <label class="rewards-check"><input id="rewardRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
+      
      </div>
      <div class="rewards-actions"><button class="btn btn-primary" id="rewardRuleSave" type="submit">إضافة قاعدة الإحالات</button><button class="btn btn-outline" id="rewardRuleCancel" type="button" hidden>إلغاء التعديل</button></div>
     </form>
@@ -346,7 +350,7 @@
       <label>نسبة الخصم %<input id="loyaltyDiscount" type="number" min="0.01" max="100" step="0.01" required></label><label>الخصم على<select id="loyaltyTargetType"><option value="subscription">الاشتراكات</option><option value="book">الكتب</option></select></label><label class="wide">العناصر المستهدفة<select id="loyaltyTargetIds" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق المكافأة على جميع العناصر المدفوعة من النوع المحدد.</small></label>
       <label>صلاحية الكوبون بالأيام<input id="loyaltyValidity" type="number" min="1" step="1" value="30" required></label>
       <label>أقصى عدد مكافآت لكل مستخدم<input id="loyaltyMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
-      <label class="rewards-check"><input id="loyaltyRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
+      
      </div>
      <div class="rewards-actions"><button class="btn btn-primary" id="loyaltyRuleSave" type="submit">إضافة قاعدة الولاء</button><button class="btn btn-outline" id="loyaltyRuleCancel" type="button" hidden>إلغاء التعديل</button></div>
     </form>
@@ -408,6 +412,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-rewards-refresh-v1"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261222-coupon-audience-delta-v1"></script><script src="js/admin-rewards.js?v=20261222-audience-six-modes-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-rewards-refresh-v1"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261222-coupon-audience-delta-v1"></script><script src="js/admin-rewards.js?v=20261222-plan-invitee-rewards-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
   
 </body></html>
