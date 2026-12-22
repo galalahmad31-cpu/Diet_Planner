@@ -21,7 +21,7 @@ test('reward coupon lookup is assembled once from both product-specific coupon t
 });
 
 test('reward settings validate the shared referral cap regardless of which settings form submits', () => {
-  assert.match(source, /if\(max!==null&&\(!Number\.isInteger\(max\)\|\|max<1\)\)/);
+  assert.match(source, /if\(referrals&&max!==null&&\(!Number\.isInteger\(max\)\|\|max<1\)\)/);
 });
 
 test('referral reward rules expose edit and activate/pause actions without duplicate settings navigation', () => {
