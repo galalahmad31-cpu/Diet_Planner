@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../../js/admin-rewards.js', import.meta.url), 'utf8');
+
+test('reward administration uses exact database totals instead of presenting capped rows as totals', () => {
+  assert.match(source, /select\('id',\s*\{count:\s*'exact',\s*head:\s*true\}\)/);
+  assert.match(source, /state\.referralTotal=results\[6\]\.count\|\|0/);
+  assert.match(source, /state\.rewardTotal=results\[7\]\.count\|\|0/);
+  assert.match(source, /إجمالي الإحالات',state\.referralTotal/);
+});
+
+test('reward coupon lookup is assembled once from both product-specific coupon tables', () => {
+  assert.equal((source.match(/state\.coupons=\[\.\.\.coupons/g) || []).length, 1);
+  assert.match(source, /bookCoupons\.data\|\|\[\]/);
+});
+
+test('reward settings validate the shared referral cap regardless of which settings form submits', () => {
+  assert.match(source, /if\(max!==null&&\(!Number\.isInteger\(max\)\|\|max<1\)\)/);
+});
