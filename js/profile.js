@@ -434,7 +434,8 @@
         activateProfileTab(availableTabs[next].dataset.profileTab, true);
       });
     });
-    activateProfileTab('doctor');
+    const requestedTab = window.location.hash.slice(1);
+    activateProfileTab(['doctor', 'subscription', 'plans'].includes(requestedTab) ? requestedTab : 'doctor');
   }
 
   function bindEvents() {
