@@ -2,7 +2,7 @@
   'use strict';
   const access=window.DietPlannerAccess, sb=access?.supabaseClient;
   const $=id=>document.getElementById(id);
-  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],referralTotal:0,rewardTotal:0,coupons:[],books:[],plans:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
+  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],referralTotal:0,rewardTotal:0,coupons:[],books:[],plans:[],audience:{referral:new Set(),loyalty:new Set()},activeUsers:new Set(),editing:{referral:null,loyalty:null},view:'referrals'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date=v=>v?new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
   function toast(message){const n=$('rewardsAdminToast');if(!n)return;n.textContent=message;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,3200);}
@@ -12,8 +12,12 @@
   }
   function renderAudiencePicker(type){
     const prefix=type==='referral'?'reward':'loyalty';
-    const selected=selectedUsers(type),query=$(prefix+'AudienceSearch').value.trim().toLocaleLowerCase();
+    const selected=selectedUsers(type),query=$(prefix+'AudienceSearch').value.trim().toLocaleLowerCase(),mode=$(prefix+'AudienceMode').value;
     const matches=state.users.filter(u=>{
+      if(u.role==='admin')return false;
+      if(mode==='all_professionals'||mode==='active_professionals')if(u.account_type!=='professional')return false;
+      if(mode==='all_patients'||mode==='active_patients')if(u.account_type!=='patient')return false;
+      if(mode==='active_professionals'||mode==='active_patients')if(!state.activeUsers.has(u.id))return false;
       const haystack=[u.full_name,u.email].filter(Boolean).join(' ').toLocaleLowerCase();
       return !query||haystack.includes(query);
     });
@@ -32,6 +36,7 @@
     const prefix=type==='referral'?'reward':'loyalty';
     const mode=$(prefix+'AudienceMode').value;
     $(prefix+'SelectedUsersField').hidden=mode!=='selected';
+    renderAudiencePicker(type);
   }
   function toggleAudienceUser(type,userId,checked){
     const selected=selectedUsers(type);
@@ -96,7 +101,7 @@
       const results=await Promise.all([
         sb.from('reward_program_settings').select('*').eq('id',true).maybeSingle(),
         sb.from('reward_rules').select('*').order('rule_type').order('threshold_value'),
-        sb.from('profiles').select('id,full_name,email').order('created_at',{ascending:false}).limit(1000),
+        sb.from('profiles').select('id,full_name,email,account_type,role').order('created_at',{ascending:false}).limit(1000),
         sb.from('referral_attributions').select('*').order('created_at',{ascending:false}).limit(500),
         sb.from('reward_ledger').select('*').order('earned_at',{ascending:false}).limit(500),
         sb.from('referral_attributions').select('id',{count:'exact',head:true}),
@@ -106,9 +111,9 @@
       const err=results.find(x=>x.error)?.error;if(err)throw err;
       const [settings,rules,users,referrals,rewards,coupons]=results.slice(0,6).map(x=>x.data||[]);
       state.referralTotal=results[6].count||0;state.rewardTotal=results[7].count||0;
-      const [bookCoupons,books,plans]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price')]);
-      for(const result of [bookCoupons,books,plans])if(result.error)throw result.error;
-      state.books=books.data||[];state.plans=plans.data||[];
+      const [bookCoupons,books,plans,activeSubs]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price'),sb.from('subscriptions').select('user_id').eq('status','paid').lte('start_date',new Date().toISOString().slice(0,10)).gte('expiry_date',new Date().toISOString().slice(0,10)).eq('is_free_trial',false)]);
+      for(const result of [bookCoupons,books,plans,activeSubs])if(result.error)throw result.error;
+      state.books=books.data||[];state.plans=plans.data||[];state.activeUsers=new Set((activeSubs.data||[]).map(row=>row.user_id));
       const qualifyingPlanSelect=$('rewardQualifyingPlan');if(qualifyingPlanSelect){const current=qualifyingPlanSelect.value;qualifyingPlanSelect.innerHTML='<option value="">كل الباقات (قاعدة عامة)</option>'+state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+'</option>').join('');qualifyingPlanSelect.value=current;}
       const inviteePlanSelect=$('referralInviteePlans');
       inviteePlanSelect.innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+'</option>').join('');
@@ -116,8 +121,8 @@
       renderTargetOptions('referral');renderTargetOptions('loyalty');
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
       $('rewardLoyaltyEnabled').checked=!!settings?.loyalty_enabled;
-      $('rewardAudienceMode').value=settings?.audience_mode||'all';
-      $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode||'all';
+      $('rewardAudienceMode').value=settings?.audience_mode||'all_users';
+      $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode||'all_users';
       $('rewardMaxReferrals').value=settings?.max_referrals_per_user??'';
       $('referralInviteeDiscount').value=settings?.referral_invitee_discount_percent??0;
       const inviteePlans=new Set(settings?.referral_invitee_plan_ids||[]);
