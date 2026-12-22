@@ -315,6 +315,13 @@
       return false;
     }
 
+    const referralCode = (new URLSearchParams(window.location.search).get("ref") || "").trim().toUpperCase();
+    const createdAt = Date.parse(session.user.created_at || "");
+    if (referralCode && Number.isFinite(createdAt) && Date.now() - createdAt < 15 * 60 * 1000) {
+      const { error: referralError } = await supabaseClient.rpc("apply_my_referral_code", { p_code: referralCode });
+      if (referralError) console.error("Referral attribution could not be applied:", referralError);
+    }
+
     if (accountType === "pending") {
       // The OAuth redirect carries the selected type; no browser storage dependency.
       const requestedType = new URLSearchParams(window.location.search).get("oauth_account_type");
@@ -924,7 +931,7 @@
       const currentParams = new URLSearchParams(window.location.search);
       const requestedNext = currentParams.get("next");
       const redirectTo = new URL("/login.html", window.location.origin);
-      redirectTo.searchParams.set("oauth_account_type", accountType);
+      redirectTo.searchParams.set("oauth_account_type", accountType);\n      const referralCode = signupReferralCode();\n      if (referralCode) redirectTo.searchParams.set("ref", referralCode);
       if (requestedNext) redirectTo.searchParams.set("next", requestedNext);
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
