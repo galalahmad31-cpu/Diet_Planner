@@ -250,7 +250,7 @@
     const input=$('subscriptionCouponCode');
     if(!input||input.value.trim())return;
     try{
-      const {data,error}=await sb.rpc('get_my_referral_invitee_benefit');
+      const {data,error}=await sb.rpc('get_my_referral_invitee_coupon',{p_plan_id:planId});
       if(error)throw error;
       if(!data?.code||state.selectedPlanId!==planId)return;
       input.value=data.code;
