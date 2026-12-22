@@ -201,7 +201,7 @@ html[data-theme="dark"] .rewards-plan-field select{
 @media(max-width:380px){.rewards-invitee-row{grid-template-columns:minmax(0,1fr)}.rewards-invitee-row label:first-child,.rewards-invitee-remove{grid-column:auto}}
 
 /* Promotions and rewards: single responsive layout layer. */
-#promotionRewardsPanel{width:100%;max-width:1180px;margin-inline:auto;padding:clamp(10px,2vw,20px);color:var(--dp-text,#263238)}
+#promotionRewardsPanel{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:clamp(10px,2vw,20px);color:var(--dp-text,#263238)}
 #promotionRewardsPanel .rewards-view-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 #promotionRewardsPanel .rewards-admin-panel,
 #promotionRewardsPanel .promotion-referral-settings,
@@ -277,4 +277,3 @@ html[data-theme="dark"] .rewards-plan-field select{
  min-width:0;
  box-sizing:border-box;
 }
-#promotionRewardsPanel{display:block;width:100%;max-width:1180px;margin-inline:auto;box-sizing:border-box}
