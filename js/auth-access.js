@@ -462,19 +462,46 @@
     pendingSignupEmail = "";
   }
 
-  try {
-    const referralFromUrl = new URLSearchParams(window.location.search).get("ref");
-    if (referralFromUrl && /^[A-Z0-9_-]{4,32}$/i.test(referralFromUrl.trim())) {
-      sessionStorage.setItem("dp_referral_code", referralFromUrl.trim().toUpperCase());
-    }
-  } catch (_) {}
+  function normalizeReferralCode(value) {
+    return String(value || "").trim().toUpperCase();
+  }
+
+  function referralCodeFromRegistration() {
+    const input = document.getElementById("registerReferralCode");
+    return normalizeReferralCode(input?.value);
+  }
+
+  function initializeReferralInput() {
+    const input = document.getElementById("registerReferralCode");
+    if (!input) return;
+
+    let storedCode = "";
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = normalizeReferralCode(params.get("ref") || params.get("referral") || "");
+      storedCode = fromUrl || normalizeReferralCode(sessionStorage.getItem("dp_referral_code"));
+      if (storedCode && /^[A-Z0-9_-]{4,32}$/.test(storedCode)) {
+        sessionStorage.setItem("dp_referral_code", storedCode);
+        input.value = storedCode;
+      }
+    } catch (_) {}
+
+    input.addEventListener("input", () => {
+      input.value = normalizeReferralCode(input.value).replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
+      try {
+        if (input.value) sessionStorage.setItem("dp_referral_code", input.value);
+        else sessionStorage.removeItem("dp_referral_code");
+      } catch (_) {}
+    });
+  }
 
   function signupReferralCode() {
     try {
+      const typedCode = referralCodeFromRegistration();
       const params = new URLSearchParams(window.location.search);
-      const fromUrl = params.get("ref") || params.get("referral") || "";
-      const code = (fromUrl || sessionStorage.getItem("dp_referral_code") || "").trim().toUpperCase();
-      if (fromUrl) sessionStorage.setItem("dp_referral_code", code);
+      const fromUrl = normalizeReferralCode(params.get("ref") || params.get("referral") || "");
+      const storedCode = normalizeReferralCode(sessionStorage.getItem("dp_referral_code"));
+      const code = typedCode || fromUrl || storedCode;
       return /^[A-Z0-9_-]{4,32}$/.test(code) ? code : "";
     } catch (_) {
       return "";
@@ -492,6 +519,12 @@
 
     if (!name || !email || !password || !["professional", "patient"].includes(accountType)) {
       showAuthMessage("من فضلك أكمل جميع البيانات.");
+      return;
+    }
+    const enteredReferralCode = referralCodeFromRegistration();
+    if (enteredReferralCode && !/^[A-Z0-9_-]{4,32}$/.test(enteredReferralCode)) {
+      showAuthMessage("كود الدعوة يجب أن يتكون من 4 إلى 32 حرفًا أو رقمًا.");
+      document.getElementById("registerReferralCode")?.focus();
       return;
     }
     if (!isStrongPassword(password)) {
@@ -1012,6 +1045,7 @@
     document
       .getElementById("registerButton")
       ?.addEventListener("click", registerUser);
+    initializeReferralInput();
     document
       .getElementById("verifySignupOtpButton")
       ?.addEventListener("click", verifySignupOtp);
