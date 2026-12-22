@@ -20,7 +20,7 @@ test('invitee offer explicitly identifies eligible subscription plans and validi
 });
 
 test('issued rewards show target scope and status without inventing eligible products', () => {
-  assert.match(rewards, /rewardTargetLabel/);
+  assert.match(rewards, /rewardRuleTargetLabel/);
   assert.match(rewards, /يسري على:/);
   assert.match(rewards, /function rewardStatus/);
   assert.match(rewards, /function renderProgress/);
