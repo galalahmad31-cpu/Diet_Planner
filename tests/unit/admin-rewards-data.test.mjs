@@ -75,32 +75,27 @@ test('hidden invitee reward editor does not block settings-form submission', () 
   assert.match(source, /validity_days:30/);
 });
 
-test('invitee reward workspace uses the full content width instead of a half-width nested grid', () => {
-  assert.match(styles, /\.promotion-invitee-settings\{display:block;width:100%;min-width:0\}/);
-  assert.match(styles, /\.rewards-invitee-config\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(styles, /grid-template-columns:minmax\(0,1\.25fr\) minmax\(130px,\.8fr\) minmax\(160px,\.9fr\) 76px/);
-  assert.match(styles, /\.rewards-invitee-config>\.rewards-save-bar\{display:flex;justify-content:flex-start;position:static/);
-});
-
-test('rewards admin workspace has a unified responsive front-end layout', () => {
+test('rewards admin workspace uses one full-width responsive layout layer', () => {
   assert.ok(adminHtml.includes('css/rewards.css?v=20261222-rewards-workspace-v9'));
-  assert.match(styles, /#promotionRewardsPanel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:clamp\(10px,2vw,20px\);color:var\(--dp-text,#263238\)\}/);
+  assert.match(styles, /#tab-coupons \{width:100%;min-width:0;max-width:none;box-sizing:border-box\}/);
+  assert.match(styles, /#tab-coupons \[data-promotion-panel="rewards"\]\{display:block;width:100%;min-width:0;max-width:none;box-sizing:border-box\}/);
+  assert.match(styles, /#promotionRewardsPanel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box/);
+  assert.match(styles, /#promotionRewardsPanel \.rewards-form-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(styles, /@media\(max-width:760px\)/);
-  assert.match(styles, /#promotionRewardsPanel \.rewards-invitee-row/);
 });
 
-test('referral and invitee settings are separate responsive cards with a working independent save action', () => {
-  assert.match(styles, /\.promotion-referral-settings,[\s\S]*?border:1px solid var\(--dp-border/);
-  assert.match(styles, /\.promotion-invitee-settings,[\s\S]*?border:1px solid var\(--dp-border/);
-  assert.match(styles, /\.rewards-invitee-row\{display:grid;grid-template-columns:minmax\(0,1\.25fr\)/);
-  assert.match(styles, /@media\(max-width:760px\)/);
-  assert.ok(adminHtml.includes('css/rewards.css?v=20261222-rewards-workspace-v8'));
+test('invitee reward editor is a single full-width section with responsive rows and independent save', () => {
+  assert.match(adminHtml, /<section class="wide rewards-invitee-config"/);
+  assert.match(adminHtml, /id="inviteeRewardRows" class="rewards-invitee-rows"/);
   assert.match(adminHtml, /id="rewardInviteeSettingsSave" type="button"/);
+  assert.match(styles, /#promotionRewardsPanel \.rewards-form-grid>\.wide\{grid-column:1\/-1/);
+  assert.match(styles, /#promotionRewardsPanel \.rewards-invitee-row\{display:grid;grid-template-columns:minmax\(0,1\.25fr\)/);
+  assert.match(styles, /#promotionRewardsPanel \.rewards-invitee-config>\.rewards-save-bar\{display:flex;position:static/);
   assert.match(source, /rewardInviteeSettingsSave'\)\.addEventListener\('click',\(\)=>saveSettings/);
 });
 
-test('referral settings and invitee rewards span the full settings grid width', () => {
-  assert.match(styles, /\.rewards-form-grid>\.promotion-referral-settings,[\s\S]*?grid-column:1\/-1/);
-  assert.match(styles, /\.rewards-form-grid>\.promotion-invitee-settings\{[\s\S]*?width:100%/);
-  assert.match(adminHtml, /css\/rewards\.css\?v=20261222-rewards-workspace-v8/);
+test('obsolete half-width promotion wrappers are not retained in the rewards stylesheet', () => {
+  assert.doesNotMatch(styles, /\.promotion-referral-settings|\.promotion-invitee-settings/);
+  assert.doesNotMatch(styles, /These two workspaces are children of the two-column settings grid/);
+});
 });
