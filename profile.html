@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="css/tailwind.css?v=20260923-2">
 <link rel="stylesheet" href="css/profile.css?v=20261221-profile-tabs-v2">
-<link rel="stylesheet" href="css/rewards.css?v=20261222-rewards-layout-v3">
+<link rel="stylesheet" href="css/rewards.css?v=20261222-central-promotion-inbox-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
@@ -26,6 +26,8 @@
 <main class="profile-page-main min-h-screen w-full">
 <div class="profile-page-shell w-full max-w-none mx-0">
 <div data-dp-app-header data-page-title="الصفحة الشخصية"></div>
+
+<section id="profileRewardsOverview" class="profile-rewards-overview-host" hidden aria-live="polite"></section>
 
 <nav class="profile-section-tabs" role="tablist" aria-label="أقسام الصفحة الشخصية">
   <button id="profileTabDoctor" class="profile-section-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="profilePanelDoctor" data-profile-tab="doctor"><i class="fa-solid fa-id-card" aria-hidden="true"></i><span>بيانات الطبيب</span></button>
@@ -176,7 +178,7 @@
 <script src="js/subscription-plans.js?v=20261222-invitee-benefit-v1" defer></script>
 <script src="js/dp-date.js?v=20261122-central-date-v1"></script>
   <script src="js/profile.js?v=20261222-promotions-label-v1" defer></script>
-<script src="js/rewards.js?v=20261222-targeted-coupons-v1" defer></script>
+<script src="js/rewards.js?v=20261222-central-promotion-inbox-v1" defer></script>
   
 </body>
 </html>
