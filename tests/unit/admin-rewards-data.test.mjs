@@ -29,3 +29,10 @@ test('referral reward rules expose edit and activate/pause actions without dupli
   assert.match(source, /إيقاف/);
   assert.match(source, /تفعيل/);
 });
+
+test('referral reward rules are qualified by a subscription plan independently of reward coupon targets', () => {
+  assert.match(source, /rewardQualifyingPlan/);
+  assert.match(source, /qualifying_plan_id:type==='referral'/);
+  assert.match(source, /state\.plans\.find\(p=>p\.id===r\.qualifying_plan_id\)/);
+  assert.match(source, /الباقة التي تُحتسب منها الإحالات/);
+});
