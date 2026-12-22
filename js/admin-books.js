@@ -257,9 +257,6 @@
    const editing=wasEditing;resetCouponForm();
    toast(editing?"تم تحديث الكوبون مع الحفاظ على سجل الاستخدام.":"تم إنشاء الكوبون.");
    state.loaded=false;await loadAll(true);
-resetCouponForm();
-   toast(editing?"تم تحديث الكوبون مع الحفاظ على سجل الاستخدام.":"تم إنشاء الكوبون.");
-   state.loaded=false;await loadAll(true);
   }catch(error){console.error(error);toast(error.message||"تعذر حفظ الكوبون.")}
   finally{state.couponBusy=false;btn.disabled=false}
  }
