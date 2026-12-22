@@ -122,7 +122,7 @@
   }).join("");
  }
  function renderCoupons(){
- const list=$("couponsAdminList"),items=[...state.coupons.map(c=>({...c,coupon_kind:"book"})),...state.subscriptionCoupons.filter(c=>!c.owner_user_id).map(c=>({...c,coupon_kind:"subscription"}))].sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
+ const list=$("couponsAdminList"),items=[...state.coupons.filter(c=>!c.owner_user_id).map(c=>({...c,coupon_kind:"book"})),...state.subscriptionCoupons.filter(c=>!c.owner_user_id).map(c=>({...c,coupon_kind:"subscription"}))].sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
  if(!items.length){list.hidden=true;setState("couponsAdminState","لا توجد كوبونات حتى الآن.");return}setState("couponsAdminState","",true);list.hidden=false;
  list.innerHTML=items.map(c=>'<article class="book-coupon-admin-item"><div><strong>'+esc(c.code)+' <span class="coupon-kind-tag">'+(c.coupon_kind==="book"?"كتب":"اشتراكات")+'</span></strong><small>'+esc(c.title||"كوبون خصم")+' · '+esc(c.discount_type==="percent"?c.discount_value+"%":c.discount_type==="fixed"?c.discount_value+" ج.م خصم":"سعر نهائي "+c.discount_value+" ج.م")+' · '+(c.max_uses==null?"بلا حد استخدام":"الحد: "+c.max_uses)+'</small><small>'+(c.coupon_kind==="book"?(c.applies_to_all?"كل الكتب":"كتب محددة"):(c.applies_to_all===false?"باقات محددة":"كل الباقات"))+" · "+(c.is_active?"نشط":"موقوف")+'</small></div><div class="book-coupon-admin-item-actions"><button type="button" data-coupon-edit="'+esc(c.id)+'" data-coupon-kind="'+c.coupon_kind+'">تعديل</button><button type="button" data-coupon-toggle="'+esc(c.id)+'" data-coupon-kind="'+c.coupon_kind+'" data-active="'+String(c.is_active)+'">'+(c.is_active?"إيقاف":"تفعيل")+'</button></div></article>').join("");
  }
