@@ -28,7 +28,7 @@ begin
      or p_validity_days is null or p_validity_days<1
      or v_target not in ('subscription','book')
      or array_position(v_target_ids,null) is not null
-     or cardinality(v_target_ids) <> (select count(distinct x) from unnest(v_target_ids) x) then
+     or cardinality(v_target_ids) <> (select count(distinct target_id) from unnest(v_target_ids) as targets(target_id)) then
     raise exception 'Invalid reward parameters' using errcode='22023';
   end if;
 
