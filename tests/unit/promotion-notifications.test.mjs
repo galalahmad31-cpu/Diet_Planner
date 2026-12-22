@@ -13,6 +13,7 @@ const notifications = read('../../js/notifications.js');
 const profile = read('../../profile.html');
 const dashboardPage = read('../../app.html');
 const dashboard = read('../../js/app-dashboard.js');
+const adminBooks = read('../../js/admin-books.js');
 
 test('coupon and reward-program events share one idempotent notification dispatcher', () => {
   assert.ok(migration.includes('private.dispatch_promotion_notifications'));
