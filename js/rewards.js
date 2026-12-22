@@ -19,6 +19,15 @@
   if (!visible && tab?.getAttribute('aria-selected') === 'true') $('profileTabDoctor')?.click();
  }
 
+ function rewardRuleTargetLabel(rule) {
+  const kind = rule.target_type === 'book' ? 'الكتب المدفوعة' : 'باقات الاشتراك المدفوعة';
+  if (rule.target_applies_to_all === true) return 'جميع ' + kind;
+  const names = Array.isArray(rule.target_items)
+   ? rule.target_items.map(item => String(item?.name || '').trim()).filter(Boolean)
+   : [];
+  return names.length ? names.join('، ') : 'العناصر المحددة في إعدادات المكافأة';
+ }
+
  function renderProgress(rules, type, data, inviteeRewards = []) {
   return rules.map(rule => {
    const threshold = Number(rule.threshold_value || 0);
