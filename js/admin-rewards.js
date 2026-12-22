@@ -296,6 +296,7 @@
       state.inviteeRewards.splice(Number(button.dataset.removeInvitee),1);renderInviteeRewardRows();
     });
     $('rewardSettingsForm').addEventListener('submit',e=>saveSettings(e,'referral'));
+    $('rewardInviteeSettingsSave').addEventListener('click',()=>saveSettings({preventDefault(){}},'referral'));
     $('loyaltySettingsForm').addEventListener('submit',e=>saveSettings(e,'loyalty'));
     $('rewardRuleForm').addEventListener('submit',e=>saveRule(e,'referral'));
     $('loyaltyRuleForm').addEventListener('submit',e=>saveRule(e,'loyalty'));
