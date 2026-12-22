@@ -36,3 +36,9 @@ test('workspace styling stays compact and responsive', () => {
   assert.match(css, /@media\(max-width:700px\)/);
   assert.match(html, /css\/promotions-workspace\.css/);
 });
+
+test('workspace startup handles scripts loaded before or after DOMContentLoaded', () => {
+  assert.match(admin, /if\(document\.readyState==='loading'\)document\.addEventListener\('DOMContentLoaded',startAdminRewards/);
+  assert.match(admin, /else startAdminRewards\(\)/);
+  assert.match(admin, /root\.querySelector\('\.promotion-subnav'\)\?\.remove\(\)/);
+});
