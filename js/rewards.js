@@ -156,6 +156,7 @@
   }
 
   host.innerHTML = output;
+  if (location.hash === '#rewards') $('profileTabRewards')?.click();
   host.onclick = async event => {
    const button = event.target.closest('[data-copy-coupon],[data-copy-referral]');
    if (!button || !host.contains(button)) return;
