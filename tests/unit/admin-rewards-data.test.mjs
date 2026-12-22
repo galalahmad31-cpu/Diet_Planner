@@ -88,3 +88,13 @@ test('rewards admin workspace has a unified responsive front-end layout', () => 
   assert.match(styles, /@media\(max-width:760px\)/);
   assert.match(styles, /#promotionRewardsPanel \.rewards-invitee-row/);
 });
+
+test('referral and invitee settings are separate responsive cards with a working independent save action', () => {
+  assert.match(styles, /\.promotion-referral-settings,[\s\S]*?border:1px solid var\(--dp-border/);
+  assert.match(styles, /\.promotion-invitee-settings,[\s\S]*?border:1px solid var\(--dp-border/);
+  assert.match(styles, /\.rewards-invitee-row\{display:grid;grid-template-columns:minmax\(0,1\.25fr\)/);
+  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(adminHtml, /css\/rewards\.css\?v=20261222-rewards-workspace-v5/);
+  assert.match(adminHtml, /id="rewardInviteeSettingsSave" type="button"/);
+  assert.match(source, /rewardInviteeSettingsSave'\)\.addEventListener\('click',\(\)=>saveSettings/);
+});
