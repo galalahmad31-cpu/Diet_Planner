@@ -40,10 +40,11 @@ test('referral reward rules are qualified by a subscription plan independently o
 
 test('reward audiences support all six account and activity scopes', () => {
   for (const mode of ['all_users','all_professionals','all_patients','active_professionals','active_patients','selected']) {
-    assert.match(source, new RegExp(mode));
+    assert.ok(source.includes(mode), 'missing audience mode: '+mode);
   }
-  assert.match(source, /account_type/);
-  assert.match(source, /state\\.activeUsers\\.has\\(u\\.id\\)/);
-  assert.match(source, /\\.eq\\('status','paid'\\).*\\.lte\\('start_date'/);
-  assert.match(source, /\\.gte\\('expiry_date'/);
+  assert.ok(source.includes('account_type'));
+  assert.ok(source.includes('state.activeUsers.has(u.id)'));
+  assert.ok(source.includes(".eq('status','paid')"));
+  assert.ok(source.includes(".lte('start_date'"));
+  assert.ok(source.includes(".gte('expiry_date'"));
 });
