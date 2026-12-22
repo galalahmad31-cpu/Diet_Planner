@@ -152,10 +152,10 @@
     const loyalty=$('rewardLoyaltyEnabled').checked;
     const allowed=[...state.audience.referral];
     const raw=$('rewardMaxReferrals').value.trim(),max=raw?Number(raw):null;
-    if(max!==null&&(!Number.isInteger(max)||max<1))return toast('الحد الأقصى للإحالات يجب أن يكون عددًا صحيحًا موجبًا.');
+    if(referrals&&max!==null&&(!Number.isInteger(max)||max<1))return toast('الحد الأقصى للإحالات يجب أن يكون عددًا صحيحًا موجبًا.');
     const loyaltyAllowed=[...state.audience.loyalty];
-    if($('rewardAudienceMode').value==='selected'&&!allowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للإحالات، أو اختر كل المستخدمين.');
-    if($('loyaltyAudienceMode').value==='selected'&&!loyaltyAllowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للولاء، أو اختر كل المستخدمين.');
+    if(referrals&&$('rewardAudienceMode').value==='selected'&&!allowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للإحالات، أو اختر كل المستخدمين.');
+    if(loyalty&&$('loyaltyAudienceMode').value==='selected'&&!loyaltyAllowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للولاء، أو اختر كل المستخدمين.');
     const inviteeRewards=state.inviteeRewards.map(row=>({plan_id:row.plan_id,discount_percent:Number(row.discount_percent),validity_days:Number(row.validity_days)}));
     if(inviteeRewards.some(row=>!row.plan_id||!Number.isFinite(row.discount_percent)||row.discount_percent<=0||row.discount_percent>100||!Number.isInteger(row.validity_days)||row.validity_days<1||row.validity_days>3650))return toast('راجع الباقة ونسبة الخصم ومدة صلاحية كل مكافأة.');
     if(new Set(inviteeRewards.map(row=>row.plan_id)).size!==inviteeRewards.length)return toast('لا يمكن إضافة أكثر من مكافأة واحدة للباقة نفسها.');
