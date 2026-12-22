@@ -94,7 +94,7 @@ test('referral and invitee settings are separate responsive cards with a working
   assert.match(styles, /\.promotion-invitee-settings,[\s\S]*?border:1px solid var\(--dp-border/);
   assert.match(styles, /\.rewards-invitee-row\{display:grid;grid-template-columns:minmax\(0,1\.25fr\)/);
   assert.match(styles, /@media\(max-width:760px\)/);
-  assert.match(adminHtml, /css\\/rewards\\.css\\?v=20261222-rewards-workspace-v6/);
+  assert.ok(adminHtml.includes('css/rewards.css?v=20261222-rewards-workspace-v6'));
   assert.match(adminHtml, /id="rewardInviteeSettingsSave" type="button"/);
   assert.match(source, /rewardInviteeSettingsSave'\)\.addEventListener\('click',\(\)=>saveSettings/);
 });
