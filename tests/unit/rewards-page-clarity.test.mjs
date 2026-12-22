@@ -51,7 +51,7 @@ test('offers page styling stays within the existing rewards stylesheet', () => {
 test('referral progress is counted independently for the qualifying subscription plan', () => {
   assert.match(rewards, /data\?\.referral_counts\?\.\[planId\]/);
   assert.match(rewards, /qualifying_plan_name/);
-  assert.match(rewards, /كل الباقات — قاعدة عامة/);
+  assert.match(rewards, /أي باقة/);
   assert.match(rewards, /عندما يشترك/);
   assert.match(rewards, /أشخاص من خلال دعوتك في/);
   assert.match(rewards, /باقة ' \+ escapeHTML\(planName\)/);
