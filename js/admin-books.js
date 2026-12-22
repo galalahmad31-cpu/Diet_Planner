@@ -227,6 +227,7 @@
    }
    const lookup=await sb.from(kind==="subscription"?"subscription_coupons":"book_coupons").select("id").eq("code",code).single();if(lookup.error)throw lookup.error;
    const savedCouponId=state.editingCouponId||lookup.data.id;
+   state.editingCouponId=savedCouponId;state.editingCouponKind=kind;
    const audience=await sb.rpc("admin_save_coupon_audience",{p_coupon_kind:kind,p_coupon_id:savedCouponId,p_audience_mode:audienceMode,p_included_user_ids:includedIds,p_excluded_user_ids:excludedIds});if(audience.error)throw audience.error;
    const editing=!!state.editingCouponId;resetCouponForm();
    toast(editing?"تم تحديث الكوبون مع الحفاظ على سجل الاستخدام.":"تم إنشاء الكوبون.");
