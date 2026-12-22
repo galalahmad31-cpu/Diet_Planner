@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const migration = read('../../supabase/migrations/20261222130000_centralize_promotion_notifications.sql').toLowerCase();
+const rewards = read('../../js/rewards.js');
+const notifications = read('../../js/notifications.js');
+const profile = read('../../profile.html');
+
+test('coupon and reward-program events share one idempotent notification dispatcher', () => {
+  assert.ok(migration.includes('private.dispatch_promotion_notifications'));
+  assert.ok(migration.includes('on conflict(recipient_id,source_key) do nothing'));
+  assert.ok(migration.includes('notify_coupon_audience_change'));
+  assert.ok(migration.includes('notify_enabled_reward_programs'));
+});
+
+test('coupon notifications honor professional targeting and exclusions', () => {
+  assert.ok(migration.includes("new.audience_mode='all_professionals'"));
+  assert.ok(migration.includes("p.account_type='professional'"));
+  assert.ok(migration.includes('new.excluded_user_ids'));
+  assert.ok(migration.includes('new.included_user_ids'));
+  assert.ok(migration.includes("new.audience_mode='legacy_all' then return new"));
+});
+
+test('program notifications use the configured eligible professional audiences', () => {
+  assert.ok(migration.includes('new.allowed_referrer_ids'));
+  assert.ok(migration.includes('new.loyalty_allowed_user_ids'));
+  assert.ok(migration.includes("where event_type='referral_program_enabled' and read_at is null"));
+  assert.ok(migration.includes("where event_type='loyalty_program_enabled' and read_at is null"));
+});
+
+test('specialist workspace has one compact entry point driven by existing rewards data', () => {
+  assert.ok(profile.includes('id="profileRewardsOverview"'));
+  assert.ok(rewards.includes('renderRewardsOverview(data, offers, inviteeBenefit)'));
+  assert.ok(rewards.includes('get_my_available_coupons'));
+  assert.ok(rewards.includes('get_my_rewards_dashboard'));
+});
+
+test('promotion notifications open the existing rewards page and scripts parse', () => {
+  assert.ok(notifications.includes('profile.html#rewards'));
+  assert.ok(notifications.includes("'promotion_offer'"));
+  assert.doesNotThrow(() => new vm.Script(rewards));
+  assert.doesNotThrow(() => new vm.Script(notifications));
+});
