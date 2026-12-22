@@ -504,6 +504,8 @@
         return;
       }
 
+      try { sessionStorage.removeItem("dp_referral_code"); } catch (_) {}
+
       if (data?.session) {
         await checkUserAccess(data.session);
         return;
