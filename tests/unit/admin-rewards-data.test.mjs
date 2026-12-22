@@ -36,3 +36,14 @@ test('referral reward rules are qualified by a subscription plan independently o
   assert.match(source, /state\.plans\.find\(p=>p\.id===r\.qualifying_plan_id\)/);
   assert.match(source, /rewardQualifyingPlan/);
 });
+
+
+test('reward audiences support all six account and activity scopes', () => {
+  for (const mode of ['all_users','all_professionals','all_patients','active_professionals','active_patients','selected']) {
+    assert.match(source, new RegExp(mode));
+  }
+  assert.match(source, /account_type/);
+  assert.match(source, /state\\.activeUsers\\.has\\(u\\.id\\)/);
+  assert.match(source, /\\.eq\\('status','paid'\\).*\\.lte\\('start_date'/);
+  assert.match(source, /\\.gte\\('expiry_date'/);
+});
