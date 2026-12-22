@@ -107,3 +107,15 @@ test('coupon edits notify the current audience first, then only newly added audi
   assert.ok(revision.includes('from unnest(v_new_ids) x where not (x=any(v_old_ids))'));
   assert.ok(revision.includes('from unnest(v_old_ids) x where not (x=any(v_new_ids))'));
 });
+
+
+test('administrator copies are included for coupon, referral, and loyalty notifications without changing targeting', () => {
+  const adminMigration = read('../../supabase/migrations/20261222150000_admin_promotion_notifications.sql').toLowerCase();
+  assert.ok(adminMigration.includes("p.account_type='professional' and p.role='admin'"));
+  assert.ok(adminMigration.includes("p.account_type='professional'\n on conflict(recipient_id,source_key) do nothing"));
+  assert.ok(adminMigration.includes("v_ids:=array(select distinct x from unnest(coalesce(v_ids,'{}'::uuid[])||coalesce(v_admin_ids,'{}'::uuid[])) x)"));
+  assert.equal((adminMigration.match(/v_ids:=array\(select distinct x from unnest/g) || []).length, 3);
+  assert.ok(adminMigration.includes("p.account_type='professional' and coalesce(p.role,'')<>'admin'"));
+  assert.ok(adminMigration.includes("p.id=any(coalesce(v_rule.included_user_ids,'{}'::uuid[]))"));
+  assert.ok(adminMigration.includes("p.id=any(coalesce(v_rule.excluded_user_ids,'{}'::uuid[]))"));
+});
