@@ -133,7 +133,7 @@ begin
  select * into v_ref from public.referral_codes
  where code=v_code and code_type='user' and is_active=true and (expires_at is null or expires_at>now()) for update;
  if not found then return false; end if;
- if not private.reward_audience_allows(v_ref.owner_user_id,v_settings.audience_mode,v_settings.allowed_referrer_ids) then return false; end if;
+ if v_ref.owner_user_id is not null and not private.reward_audience_allows(v_ref.owner_user_id,v_settings.audience_mode,v_settings.allowed_referrer_ids) then return false; end if;
  if v_ref.max_referrals is not null then
   select count(*)::integer into v_count from public.referral_attributions where referral_code=v_code;
   if v_count>=v_ref.max_referrals then return false; end if;
