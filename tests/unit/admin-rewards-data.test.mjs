@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../../js/admin-rewards.js', import.meta.url), 'utf8');
+const styles = readFileSync(new URL('../../css/rewards.css', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const rewardsClient = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
 const subscriptionPlans = readFileSync(new URL('../../js/subscription-plans.js', import.meta.url), 'utf8');
@@ -72,4 +73,11 @@ test('invitee coupons are selected by the checkout subscription plan', () => {
 test('hidden invitee reward editor does not block settings-form submission', () => {
   assert.doesNotMatch(source, /data-invitee-field="(?:plan_id|discount_percent|validity_days)"[^>]*required/);
   assert.match(source, /validity_days:30/);
+});
+
+test('invitee reward workspace uses the full content width instead of a half-width nested grid', () => {
+  assert.match(styles, /\.promotion-invitee-settings\{display:block;width:100%;min-width:0\}/);
+  assert.match(styles, /\.rewards-invitee-config\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(styles, /grid-template-columns:minmax\(0,1\.25fr\) minmax\(130px,\.8fr\) minmax\(160px,\.9fr\) 76px/);
+  assert.match(styles, /\.rewards-invitee-config>\.rewards-save-bar\{display:flex;justify-content:flex-start;position:static/);
 });
