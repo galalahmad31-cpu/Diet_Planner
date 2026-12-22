@@ -310,7 +310,9 @@ document.addEventListener('click', async (event) => {
     const actorId = openButton.dataset.actorId;
     const eventType = openButton.dataset.eventType;
     if (currentAccountType === "professional") {
-      if (["promotion_offer","referral_program_enabled","loyalty_program_enabled"].includes(eventType)) {\n        location.href = "profile.html#rewards";\n      } else if (eventType === "admin_subscription_offer") {
+      if (["promotion_offer","referral_program_enabled","loyalty_program_enabled"].includes(eventType)) {
+        location.href = "profile.html#rewards";
+      } else if (eventType === "admin_subscription_offer") {
         location.href = "profile.html#profilePlansTitle";
       } else if (eventType === "admin_book_offer") {
         location.href = "books.html";
