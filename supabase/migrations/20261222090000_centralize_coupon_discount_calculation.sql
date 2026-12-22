@@ -15,8 +15,8 @@ declare
   v_discount numeric(12,2);
   v_final numeric(12,2);
 begin
-  if p_original_amount is null or p_original_amount <= 0
-     or p_discount_value is null or p_discount_value < 0
+  if p_original_amount is null or p_original_amount::text in ('NaN','Infinity','-Infinity') or p_original_amount <= 0
+     or p_discount_value is null or p_discount_value::text in ('NaN','Infinity','-Infinity') or p_discount_value < 0
      or p_discount_type is null or p_discount_type not in ('percent','fixed','final_price')
      or (p_discount_type = 'percent' and p_discount_value > 100) then
     raise exception 'Invalid coupon pricing input' using errcode='22023';
