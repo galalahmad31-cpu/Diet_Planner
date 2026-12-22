@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const communication = readFileSync(new URL('../../js/admin-communication.js', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../../supabase/migrations/20261219210429_unify_book_and_subscription_coupon_campaigns.sql', import.meta.url), 'utf8');
-const hardening = readFileSync(new URL('../../supabase/migrations/20261219210500_harden_multi_coupon_campaign_validation.sql', import.meta.url), 'utf8');
+const hardening = readFileSync(new URL('../../supabase/migrations/20261219210541_harden_multi_coupon_campaign_validation.sql', import.meta.url), 'utf8');
 const notifications = readFileSync(new URL('../../js/notifications.js', import.meta.url), 'utf8');
 const patientNotifications = readFileSync(new URL('../../js/patient-notifications.js', import.meta.url), 'utf8');
 

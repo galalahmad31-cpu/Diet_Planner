@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const migration = readFileSync(new URL('../../supabase/migrations/20261221100000_unify_coupon_admin_and_secure_saves.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261219204653_unify_coupon_admin_and_secure_saves.sql', import.meta.url), 'utf8');
 
 test('book coupon creation is atomic and restricted to administrators', () => {
   assert.match(migration, /function public\.admin_create_book_coupon\(\s*p_coupon jsonb,\s*p_book_ids uuid\[\]/i);

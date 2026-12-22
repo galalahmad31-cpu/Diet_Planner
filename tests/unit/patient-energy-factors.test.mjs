@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../../patient-profile.html", import.meta.url), "utf8");
 const calculator = readFileSync(new URL("../../js/patient-energy-calculator.js", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../../css/patient-profile.css", import.meta.url), "utf8");
-const migration = readFileSync(new URL("../../supabase/migrations/20261221150000_add_patient_energy_stress_factor_and_validate_total_energy.sql", import.meta.url), "utf8");
-const demographicsMigration = readFileSync(new URL("../../supabase/migrations/20261221160000_use_patient_profile_demographics_for_energy.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../../supabase/migrations/20261221122230_add_patient_energy_stress_factor_and_validate_total_energy.sql", import.meta.url), "utf8");
+const demographicsMigration = readFileSync(new URL("../../supabase/migrations/20261221122924_use_patient_profile_demographics_for_energy.sql", import.meta.url), "utf8");
 
 test("activity and stress factors are manually editable numeric inputs", () => {
   assert.match(html, /id="calcActivity" type="number"/);

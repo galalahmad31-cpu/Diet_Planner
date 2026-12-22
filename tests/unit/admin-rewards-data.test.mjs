@@ -8,8 +8,8 @@ const promotionsStyles = readFileSync(new URL('../../css/promotions-workspace.cs
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const rewardsClient = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
 const subscriptionPlans = readFileSync(new URL('../../js/subscription-plans.js', import.meta.url), 'utf8');
-const referralRuleScopeMigration = readFileSync(new URL('../../supabase/migrations/20261222173000_reward_rules_unique_per_qualifying_plan.sql', import.meta.url), 'utf8');
-const rewardAudienceDashboardMigration = readFileSync(new URL('../../supabase/migrations/20261222223000_apply_reward_audience_modes_to_user_dashboards.sql', import.meta.url), 'utf8');
+const referralRuleScopeMigration = readFileSync(new URL('../../supabase/migrations/20261222165647_reward_rules_unique_per_qualifying_plan.sql', import.meta.url), 'utf8');
+const rewardAudienceDashboardMigration = readFileSync(new URL('../../supabase/migrations/20261222170226_apply_reward_audience_modes_to_user_dashboards.sql', import.meta.url), 'utf8');
 
 
 test('reward administration uses exact database totals instead of presenting capped rows as totals', () => {

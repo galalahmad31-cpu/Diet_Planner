@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const communication = readFileSync(new URL('../../js/admin-communication.js', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../../supabase/migrations/20261220040500_add_audited_communication_campaign_edit_delete.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261220020812_add_audited_communication_campaign_edit_delete.sql', import.meta.url), 'utf8');
 
 test('sent communication history exposes edit and delete actions without creating a second history view', () => {
   assert.match(communication, /data-communication-edit/);
