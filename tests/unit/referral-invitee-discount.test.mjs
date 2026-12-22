@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql=readFileSync(new URL('../../supabase/migrations/20261222120000_referral_invitee_discount.sql',import.meta.url),'utf8').toLowerCase();
+const sql=readFileSync(new URL('../../supabase/migrations/20261222095545_referral_invitee_discount.sql',import.meta.url),'utf8').toLowerCase();
 
 test('invitee discount is independently configured and disabled by default',()=>{
  assert.match(sql,/referral_invitee_discount_percent numeric\(5,2\) not null default 0/);
