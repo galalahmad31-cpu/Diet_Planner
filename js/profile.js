@@ -27,6 +27,28 @@
     state.toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
   }
 
+  function withRequestTimeout(request, label, timeoutMs = 10000) {
+    const controller = new AbortController();
+    const abortableRequest = typeof request?.abortSignal === 'function'
+      ? request.abortSignal(controller.signal)
+      : request;
+    let timeoutId;
+
+    const timeout = new Promise((_, reject) => {
+      timeoutId = window.setTimeout(() => {
+        controller.abort();
+        reject(new Error(label + ' — انتهت مهلة الاتصال.'));
+      }, timeoutMs);
+    });
+
+    return Promise.race([Promise.resolve(abortableRequest), timeout])
+      .finally(() => window.clearTimeout(timeoutId));
+  }
+
+  function hidePageLoader() {
+    $('loading')?.remove();
+  }
+
   function formatDate(value) {
     if (!value) return '—';
     const date = new Date(`${value}T00:00:00`);
@@ -132,31 +154,57 @@
     const user = state.user;
     $('doctorEmail').textContent = user?.email || '—';
 
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('full_name,profession,phone')
-      .eq('id', user.id)
-      .maybeSingle();
+    try {
+      const { data, error } = await withRequestTimeout(
+        supabase.from('profiles')
+          .select('full_name,profession,phone')
+          .eq('id', user.id)
+          .maybeSingle(),
+        'تحميل بيانات الملف الشخصي'
+      );
 
-    if (error) throw new Error(`تعذر قراءة بيانات الطبيب: ${error.message}`);
-
-    state.profile = {
-      full_name: data?.full_name || user.user_metadata?.name || user.user_metadata?.full_name || '',
-      profession: data?.profession || user.user_metadata?.specialty || '',
-      phone: data?.phone || user.user_metadata?.phone || ''
-    };
+      if (error) throw error;
+      state.profile = {
+        full_name: data?.full_name || user.user_metadata?.name || user.user_metadata?.full_name || '',
+        profession: data?.profession || user.user_metadata?.specialty || '',
+        phone: data?.phone || user.user_metadata?.phone || ''
+      };
+    } catch (error) {
+      state.profile = {
+        full_name: user.user_metadata?.name || user.user_metadata?.full_name || '',
+        profession: user.user_metadata?.specialty || '',
+        phone: user.user_metadata?.phone || ''
+      };
+      console.error('Profile details loading failed:', error);
+      showToast('تعذر تحميل بعض بيانات الملف الشخصي. يمكنك إعادة المحاولة بتحديث الصفحة.');
+    }
 
     renderProfile();
   }
 
   async function loadSubscription() {
-    const { data, error } = await supabase
-      .from('subscriptions')
-      .select('id,user_id,start_date,expiry_date,status,notes,plan_id,is_free_trial,created_at,subscription_plans(name)')
-      .eq('user_id', state.user.id)
-      .order('created_at', { ascending: false });
-
-    if (error) throw new Error(`تعذر قراءة بيانات الاشتراك: ${error.message}`);
+    let data;
+    try {
+      const result = await withRequestTimeout(
+        supabase.from('subscriptions')
+          .select('id,user_id,start_date,expiry_date,status,notes,plan_id,is_free_trial,created_at,subscription_plans(name)')
+          .eq('user_id', state.user.id)
+          .order('created_at', { ascending: false }),
+        'تحميل حالة الاشتراك'
+      );
+      if (result.error) throw result.error;
+      data = result.data;
+    } catch (error) {
+      state.subscriptionsLoaded = true;
+      setSubscriptionStatus(
+        'تعذر التحميل',
+        'rounded-full bg-amber-100 px-3 py-1 text-[11px] font-black text-amber-700',
+        'تعذر الاتصال ببيانات الاشتراك. حدّث الصفحة للمحاولة مرة أخرى.'
+      );
+      console.error('Subscription loading failed:', error);
+      renderPlansWhenReady();
+      return;
+    }
 
     const subscriptions = Array.isArray(data) ? data : [];
     state.subscriptions = subscriptions;
@@ -188,19 +236,15 @@
         .eq('is_active', true)
         .order('price', { ascending: true });
 
-      let timeoutId;
-      try {
-        const timeout = new Promise((_, reject) => {
-          timeoutId = window.setTimeout(() => reject(new Error('انتهت مهلة تحميل الخطط. تحقق من الاتصال ثم أعد المحاولة.')), 15000);
-        });
-        const { data, error } = await Promise.race([request, timeout]);
-        if (error) throw error;
-        state.plans = Array.isArray(data) ? data : [];
-        state.plansLoaded = true;
-        renderPlansWhenReady();
-      } finally {
-        window.clearTimeout(timeoutId);
-      }
+      const { data, error } = await withRequestTimeout(
+        request,
+        'تحميل خطط الاشتراك',
+        12000
+      );
+      if (error) throw error;
+      state.plans = Array.isArray(data) ? data : [];
+      state.plansLoaded = true;
+      renderPlansWhenReady();
     } catch (error) {
       console.error('Subscription plans loading failed:', error);
       container.innerHTML = '<div class="profile-plans-empty">تعذر تحميل خطط الاشتراك. تحقق من الاتصال ثم <button type="button" data-plans-retry style="color:var(--dp-primary,#159b78);font-weight:800;text-decoration:underline">أعد المحاولة</button>.</div>';
@@ -418,12 +462,15 @@
 
   async function init() {
     try {
-      if (!supabase || typeof access.getAccessStatus !== 'function') {
+      if (!supabase || typeof access?.getCurrentUser !== 'function') {
         throw new Error('تعذر تهيئة نظام الحساب.');
       }
 
-      const accessStatus = await access.getAccessStatus();
-      state.user = accessStatus?.user || null;
+      state.user = await withRequestTimeout(
+        access.getCurrentUser(),
+        'التحقق من جلسة الحساب',
+        8000
+      );
 
       if (!state.user) {
         setSubscriptionStatus(
@@ -433,16 +480,35 @@
         );
         $('editProfileBtn')?.setAttribute('hidden', '');
         state.subscriptionsLoaded = true;
-        await loadPlans();
+        hidePageLoader();
+        void loadPlans();
         return;
       }
 
-      await Promise.all([loadProfile(), loadSubscription(), loadPlans()]);
+      renderProfile();
+      hidePageLoader();
+
+      // Independent requests: a slow section must not block the rest of the page.
+      const results = await Promise.allSettled([
+        loadProfile(),
+        loadSubscription(),
+        loadPlans()
+      ]);
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          console.error('Profile section loading failed:', index, result.reason);
+        }
+      });
     } catch (error) {
       console.error('Profile initialization failed:', error);
-      showToast(error.message || 'تعذر تحميل الصفحة الشخصية.');
+      setSubscriptionStatus(
+        'تعذر التحقق',
+        'rounded-full bg-amber-100 px-3 py-1 text-[11px] font-black text-amber-700',
+        'تعذر التحقق من جلسة الحساب. تحقق من الاتصال ثم حدّث الصفحة.'
+      );
+      showToast(error.message || 'تعذر تحميل بيانات الحساب.');
     } finally {
-      $('loading')?.remove();
+      hidePageLoader();
     }
   }
 
