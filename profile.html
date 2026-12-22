@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="css/tailwind.css?v=20260923-2">
-<link rel="stylesheet" href="css/profile.css?v=20261221-profile-tabs-v2">\n<link rel="stylesheet" href="css/rewards.css?v=20261222-rewards-v1">
+<link rel="stylesheet" href="css/profile.css?v=20261221-profile-tabs-v2">
+<link rel="stylesheet" href="css/rewards.css?v=20261222-rewards-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
 <link rel="stylesheet" href="css/light-theme.css?v=20261120-central-v2">
 <link rel="stylesheet" href="css/dark-theme.css?v=20261120-central-v5">
@@ -29,7 +30,8 @@
 <nav class="profile-section-tabs" role="tablist" aria-label="أقسام الصفحة الشخصية">
   <button id="profileTabDoctor" class="profile-section-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="profilePanelDoctor" data-profile-tab="doctor"><i class="fa-solid fa-id-card" aria-hidden="true"></i><span>بيانات الطبيب</span></button>
   <button id="profileTabSubscription" class="profile-section-tab" type="button" role="tab" aria-selected="false" aria-controls="profilePanelSubscription" data-profile-tab="subscription" tabindex="-1"><i class="fa-solid fa-crown" aria-hidden="true"></i><span>حالة الاشتراك</span></button>
-  <button id="profileTabPlans" class="profile-section-tab" type="button" role="tab" aria-selected="false" aria-controls="profilePanelPlans" data-profile-tab="plans" tabindex="-1"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>خطط الاشتراك</span></button>\n  <button id="profileTabRewards" class="profile-section-tab" type="button" role="tab" aria-selected="false" aria-controls="profilePanelRewards" data-profile-tab="rewards" tabindex="-1"><i class="fa-solid fa-gift" aria-hidden="true"></i><span>الولاء والإحالات</span></button>
+  <button id="profileTabPlans" class="profile-section-tab" type="button" role="tab" aria-selected="false" aria-controls="profilePanelPlans" data-profile-tab="plans" tabindex="-1"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>خطط الاشتراك</span></button>
+  <button id="profileTabRewards" class="profile-section-tab" type="button" role="tab" aria-selected="false" aria-controls="profilePanelRewards" data-profile-tab="rewards" tabindex="-1"><i class="fa-solid fa-gift" aria-hidden="true"></i><span>الولاء والإحالات</span></button>
 </nav>
 
 <div class="profile-tab-panels">
@@ -100,7 +102,10 @@
   </div>
 </section>
 
-<section id="profilePanelRewards" class="profile-tab-panel" role="tabpanel" aria-labelledby="profileTabRewards" hidden>\n <div class="glass rounded-3xl p-5 sm:p-6 my-rewards-wrap"><h2 class="font-black text-slate-800 mb-4">برنامج الولاء والإحالات</h2><div id="myRewardsContent" aria-live="polite"><p class="my-rewards-muted">جاري تحميل بيانات المكافآت...</p></div></div>\n</section>\n<section id="profilePanelPlans" class="profile-tab-panel" role="tabpanel" aria-labelledby="profileTabPlans" hidden>
+<section id="profilePanelRewards" class="profile-tab-panel" role="tabpanel" aria-labelledby="profileTabRewards" hidden>
+ <div class="glass rounded-3xl p-5 sm:p-6 my-rewards-wrap"><h2 class="font-black text-slate-800 mb-4">برنامج الولاء والإحالات</h2><div id="myRewardsContent" aria-live="polite"><p class="my-rewards-muted">جاري تحميل بيانات المكافآت...</p></div></div>
+</section>
+<section id="profilePanelPlans" class="profile-tab-panel" role="tabpanel" aria-labelledby="profileTabPlans" hidden>
 <section class="profile-plans-section" aria-labelledby="profilePlansTitle">
   <div class="profile-plans-heading">
     <div>
@@ -170,7 +175,8 @@
 <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
 <script src="js/subscription-plans.js?v=20261220-subscription-coupons-v1" defer></script>
 <script src="js/dp-date.js?v=20261122-central-date-v1"></script>
-  <script src="js/profile.js?v=20261221-profile-tabs-v1" defer></script>\n<script src="js/rewards.js?v=20261222-rewards-v1" defer></script>
+  <script src="js/profile.js?v=20261221-profile-tabs-v1" defer></script>
+<script src="js/rewards.js?v=20261222-rewards-v1" defer></script>
   
 </body>
 </html>
