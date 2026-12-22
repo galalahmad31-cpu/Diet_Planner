@@ -33,6 +33,14 @@ test('invitee benefit RPC returns exact coupon scope from coupon-plan relations'
   assert.match(migration, /auth\.uid\(\)/);
 });
 
+test('profile does not duplicate the offers summary strip above the rewards page', () => {
+  assert.doesNotMatch(profile, /profileRewardsOverview|dp-rewards-overview/);
+  assert.doesNotMatch(rewards, /renderRewardsOverview|openProfileRewards/);
+  assert.doesNotMatch(styles, /dp-rewards-overview|profile-rewards-overview-host/);
+  assert.match(profile, /id="profileTabRewards"[^>]*data-profile-tab="rewards"/);
+  assert.match(profile, /id="profilePanelRewards"/);
+});
+
 test('offers page styling stays within the existing rewards stylesheet', () => {
   assert.match(styles, /\.my-rewards-benefit-value/);
   assert.match(styles, /\.my-rewards-facts/);
