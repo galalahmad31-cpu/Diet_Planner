@@ -61,25 +61,16 @@ test('referral progress is counted independently for the qualifying subscription
   assert.match(profile, /css\/member-rewards\.css\?v=20261222-grouped-referral-benefits-v1/);
 });
 
-test('referral terms distinguish the inviter reward from the new-member discount', () => {
-  assert.match(rewards, /مكافأة صاحب الدعوة/);
-  assert.match(rewards, /مكافأة المشترك الجديد/);
-  assert.match(rewards, /خصم الانضمام/);
-  assert.match(rewards, /data\?\.invitee_rewards/);
-  assert.match(rewards, /target_applies_to_all/);
-  assert.match(rewards, /target_items/);
-  assert.match(dashboardMigration, /'invitee_rewards',v_invitee_rewards/);
-  assert.match(dashboardMigration, /'discount_percent',r\.discount_percent/);
-  assert.match(memberStyles, /my-rewards-referral-explainer/);
-  assert.match(adminRewards, /صاحب الدعوة/);
-});
 
-test('referral benefits are grouped into one owner card and one new-member card', () => {
-  const renderer = rewards.slice(rewards.indexOf('function renderReferralBenefits'), rewards.indexOf('function renderRewards'));
-  assert.equal((renderer.match(/<h4>مكافأة صاحب الدعوة<\/h4>/g) || []).length, 1);
-  assert.equal((renderer.match(/<h4>مكافأة المشترك الجديد<\/h4>/g) || []).length, 1);
-  assert.match(renderer, /ownerBenefits \+ '<\/ul><\/article>'/);
-  assert.match(renderer, /newMember \+ '<\/ul><\/article>/);
-  assert.match(renderer, /<li><strong>' \+ escapeHTML\(plan\)/);
-  assert.match(memberStyles, /my-rewards-referral-benefit li:last-child/);
+test('each referral progress item contains exactly two benefit lines before its unchanged progress counter', () => {
+  assert.match(rewards, /function renderProgress\(rules, type, data, inviteeRewards = \[\]\)/);
+  assert.match(rewards, /عندما يشترك/);
+  assert.match(rewards, /يحصل المشترك الجديد على/);
+  assert.match(rewards, /خصم ' \+ Number\(item\.discount_percent/);
+  assert.match(rewards, /renderProgress\(referralRules,'referral',data,data\?\.invitee_rewards\)/);
+  assert.match(rewards, /my-rewards-progress-meta/);
+  assert.match(rewards, /my-rewards-progress-track/);
+  assert.doesNotMatch(rewards, /ماذا يحصل كل طرف؟|renderReferralBenefits|مكافأة صاحب الدعوة|مكافأة المشترك الجديد/);
+  assert.match(memberStyles, /my-rewards-referral-copy/);
+  assert.doesNotMatch(memberStyles, /my-rewards-referral-explainer|my-rewards-referral-benefit/);
 });
