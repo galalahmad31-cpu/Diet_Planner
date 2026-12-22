@@ -96,7 +96,7 @@
     return '<article class="my-invitee-benefit-item"><div class="my-rewards-card-heading"><strong>خصم '+Number(benefit.discount_percent||0).toLocaleString('ar-EG')+'%</strong><span class="my-reward-status '+(canUse?'is-available':'is-unavailable')+'">'+(expired?'منتهي':canUse?'متاح':'غير قابل للاستخدام')+'</span></div>'+
      '<div class="my-rewards-benefit-code"><div><small>كود الخصم</small><b dir="ltr">'+code+'</b></div>'+(canUse?'<button type="button" class="my-reward-copy" data-copy-coupon="'+code+'">نسخ الكود</button>':'')+'</div>'+
      '<dl class="my-rewards-facts"><div><dt>يسري على</dt><dd>'+scope+'</dd></div><div><dt>بداية العرض</dt><dd>'+formatDate(benefit.issued_at||benefit.starts_at)+'</dd></div><div><dt>آخر موعد للاستخدام</dt><dd>'+formatDate(benefit.expires_at)+'</dd></div></dl></article>';
-   }).join('')+'</section>';
+   }).join('')+'<p class="my-rewards-muted">سيُتحقق من الكوبون ويُطبق الخصم تلقائيًا عند اختيار الباقة المطابقة.</p></section>';
  }
  function renderRewards(data, inviteeBenefit, offers) {
   const host = $('myRewardsContent');
