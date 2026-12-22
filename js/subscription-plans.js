@@ -246,6 +246,22 @@
     }
   }
 
+  async function loadReferralInviteeCoupon(planId) {
+    const input=$('subscriptionCouponCode');
+    if(!input||input.value.trim())return;
+    try{
+      const {data,error}=await sb.rpc('get_my_referral_invitee_benefit');
+      if(error)throw error;
+      if(!data?.code||state.selectedPlanId!==planId)return;
+      input.value=data.code;
+      await applySubscriptionCoupon();
+      const result=$('subscriptionCouponResult');
+      if(result&&state.couponPreview?.code===data.code){
+        result.textContent='خصم الدعوة متاح حتى '+new Date(data.expires_at).toLocaleDateString('ar-EG')+' — '+result.textContent;
+      }
+    }catch(error){console.error('Invitee referral benefit could not be loaded:',error);}
+  }
+
   function openSubscribe(planId) {
     const plan = state.plans.find(p => p.id === planId);
     if (!state.user) return toast('من فضلك سجل الدخول أولًا.');
@@ -266,6 +282,7 @@
     configurePaymentMethods(plan);
     setTrialMode(plan.is_free_trial === true);
     showSubscriptionPanel();
+    if(plan.is_free_trial!==true)void loadReferralInviteeCoupon(plan.id);
   }
 
   function openPending(id) {
