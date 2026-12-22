@@ -8,11 +8,10 @@ as $$
 declare
  v_code text; v_active boolean; v_starts timestamptz; v_expires timestamptz;
  v_owner uuid; v_max_uses integer; v_used integer:=0;
- v_rule public.coupon_audience_rules%rowtype; v_ids uuid[]; v_base_key text;
+ v_rule public.coupon_audience_rules%rowtype; v_ids uuid[];
 begin
  if p_coupon_kind not in ('book','subscription') or p_coupon_id is null
    or nullif(p_revision,'') is null then return 0; end if;
- v_base_key:='promotion:coupon:'||p_coupon_kind||':'||p_coupon_id::text;
 
  if p_coupon_kind='book' then
   select c.code,c.is_active,c.starts_at,c.expires_at,c.owner_user_id,c.max_uses
@@ -34,11 +33,7 @@ begin
  if not coalesce(v_active,false) or v_owner is not null
    or (v_starts is not null and v_starts>now())
    or (v_expires is not null and v_expires<=now())
-   or (v_max_uses is not null and v_used>=v_max_uses) then
-  delete from public.notifications n where n.event_type='promotion_offer' and n.read_at is null
-   and (n.source_key=v_base_key or n.source_key like v_base_key||':%');
-  return 0;
- end if;
+   or (v_max_uses is not null and v_used>=v_max_uses) then return 0; end if;
 
  select * into v_rule from public.coupon_audience_rules
  where coupon_kind=p_coupon_kind and coupon_id=p_coupon_id;
@@ -56,11 +51,6 @@ begin
    and p.account_type='professional' and coalesce(p.role,'')<>'admin'
    and not (p.id=any(coalesce(v_rule.excluded_user_ids,'{}'::uuid[])));
  end if;
-
- delete from public.notifications n
- where n.event_type='promotion_offer' and n.read_at is null
-  and (n.source_key=v_base_key or n.source_key like v_base_key||':%')
-  and not (n.recipient_id=any(v_ids));
 
  return private.dispatch_promotion_notifications(
   'promotion_offer',
