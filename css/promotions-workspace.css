@@ -9,9 +9,6 @@
 .promotion-main-nav,.promotion-section-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:5px;margin:0 0 12px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-surface-2);scrollbar-width:thin}
 .promotion-main-nav button,.promotion-section-nav button{flex:0 0 auto;min-height:36px;padding:7px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dp-text-2);font:700 11px var(--dp-font,Cairo,sans-serif);white-space:nowrap;cursor:pointer}
 .promotion-main-nav button.is-active,.promotion-section-nav button.is-active{border-color:var(--dp-primary);background:var(--dp-primary);color:#fff}
-.promotion-referral-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
-.promotion-invitee-settings{display:block;width:100%;min-width:0}
-.promotion-referral-settings>*{min-width:0}
 #tab-coupons .books-admin-panel,#tab-coupons .rewards-admin-panel{padding:14px;border-radius:12px}
 #tab-coupons .books-admin-panel h2,#tab-coupons .books-admin-panel h3,#tab-coupons .rewards-admin-panel h3{font-size:14px;font-weight:800}
 #tab-coupons .books-admin-panel p,#tab-coupons .rewards-admin-panel p{font-size:10px}
