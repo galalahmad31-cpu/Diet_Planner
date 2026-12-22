@@ -6,6 +6,7 @@ import vm from 'node:vm';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const migration = read('../../supabase/migrations/20261222123913_centralize_promotion_notifications.sql').toLowerCase();
 const eventTypes = read('../../supabase/migrations/20261222124156_extend_notification_event_types_for_promotions.sql').toLowerCase();
+const activation = read('../../supabase/migrations/20261222130000_notify_reward_programs_on_activation_only.sql').toLowerCase();
 const rewards = read('../../js/rewards.js');
 const notifications = read('../../js/notifications.js');
 const profile = read('../../profile.html');
@@ -33,6 +34,17 @@ test('program notifications use the configured eligible professional audiences',
   assert.ok(migration.includes('new.loyalty_allowed_user_ids'));
   assert.ok(migration.includes("where event_type='referral_program_enabled' and read_at is null"));
   assert.ok(migration.includes("where event_type='loyalty_program_enabled' and read_at is null"));
+});
+
+test('reward-program notifications fire only on inactive-to-active transitions', () => {
+  assert.ok(activation.includes("tg_op = 'update'"));
+  assert.ok(activation.includes('v_referrals_was_active'));
+  assert.ok(activation.includes('v_loyalty_was_active'));
+  assert.ok(activation.includes('and not v_referrals_was_active'));
+  assert.ok(activation.includes('and not v_loyalty_was_active'));
+  assert.ok(activation.includes('pg_catalog.gen_random_uuid()'));
+  assert.ok(activation.includes("source_key like 'promotion:program:referrals:%'"));
+  assert.ok(activation.includes("source_key like 'promotion:program:loyalty:%'"));
 });
 
 test('specialist workspace has one compact entry point driven by existing rewards data', () => {
