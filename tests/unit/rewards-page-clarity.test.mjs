@@ -6,7 +6,7 @@ const rewards = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'u
 const styles = readFileSync(new URL('../../css/rewards.css', import.meta.url), 'utf8');
 const memberStyles = readFileSync(new URL('../../css/member-rewards.css', import.meta.url), 'utf8');
 const adminRewards = readFileSync(new URL('../../js/admin-rewards.js', import.meta.url), 'utf8');
-const dashboardMigration = readFileSync(new URL('../../supabase/migrations/20261222180000_explain_referral_benefits_on_dashboard.sql', import.meta.url), 'utf8');
+const dashboardMigration = readFileSync(new URL('../../supabase/migrations/20261222172645_explain_referral_benefits_on_dashboard.sql', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../../supabase/migrations/20261222105226_expose_invitee_coupon_targets.sql', import.meta.url), 'utf8');
 const profile = readFileSync(new URL('../../profile.html', import.meta.url), 'utf8');
 
