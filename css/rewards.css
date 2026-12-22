@@ -167,6 +167,64 @@ html[data-theme="dark"] .rewards-plan-field select{
   outline:0;border-color:var(--dp-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-primary) 15%,transparent);
 }
 
+/* Runtime-created referral subviews are grid children; span the complete form width. */
+#promotionRewardsPanel .rewards-form-grid>.promotion-referral-settings,
+#promotionRewardsPanel .rewards-form-grid>.promotion-invitee-settings{
+ grid-column:1/-1;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:start;
+ gap:12px;
+ width:100%;
+ min-width:0;
+ box-sizing:border-box;
+}
+#promotionRewardsPanel .promotion-referral-settings>*,
+#promotionRewardsPanel .promotion-invitee-settings>*{min-width:0}
+#promotionRewardsPanel .promotion-referral-settings>label{
+ display:grid;
+ align-content:start;
+ gap:6px;
+ min-width:0;
+ font-size:11px;
+ font-weight:800;
+ line-height:1.65;
+}
+#promotionRewardsPanel .promotion-referral-settings>label select,
+#promotionRewardsPanel .promotion-referral-settings>label input{
+ width:100%;
+ min-width:0;
+ min-height:40px;
+ padding:8px 11px;
+ border:1px solid var(--dp-input-border,var(--dp-border,#dfe8e6));
+ border-radius:9px;
+ background:var(--dp-input,var(--dp-surface,#fff));
+ color:var(--dp-text,#263238);
+ font:600 11px Cairo,sans-serif;
+}
+#promotionRewardsPanel .promotion-referral-settings>.rewards-check{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ min-height:42px;
+ padding:9px 11px;
+ border:1px solid var(--dp-border,#dfe8e6);
+ border-radius:9px;
+ background:var(--dp-surface-2,#f7faf9);
+ font-size:11px;
+ font-weight:800;
+}
+#promotionRewardsPanel .promotion-referral-settings>.rewards-check input{width:17px;height:17px;margin:0}
+#promotionRewardsPanel .promotion-referral-settings>.rewards-audience-picker{grid-column:1/-1;width:100%}
+#promotionRewardsPanel .promotion-referral-settings>.rewards-actions{grid-column:1/-1}
+#promotionRewardsPanel .promotion-invitee-settings{display:block}
+@media(max-width:760px){
+ #promotionRewardsPanel .rewards-form-grid>.promotion-referral-settings,
+ #promotionRewardsPanel .rewards-form-grid>.promotion-invitee-settings{grid-template-columns:minmax(0,1fr);gap:10px}
+ #promotionRewardsPanel .promotion-referral-settings>.rewards-audience-picker,
+ #promotionRewardsPanel .promotion-referral-settings>.rewards-actions{grid-column:1}
+}
+
 /* Promotions and rewards: consolidated admin workspace layout. */
 #tab-coupons{width:100%;min-width:0;max-width:none;box-sizing:border-box}#tab-coupons [data-promotion-panel="rewards"]{display:block;width:100%;min-width:0;max-width:none;box-sizing:border-box}#promotionRewardsPanel{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:clamp(10px,2vw,20px);color:var(--dp-text,#263238)}
 #promotionRewardsPanel .rewards-view-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
