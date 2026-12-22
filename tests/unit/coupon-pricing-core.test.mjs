@@ -33,3 +33,13 @@ test('product-specific eligibility, redemption and concurrency controls remain i
   assert.ok(lower.includes('coupon_not_valid_for_selected_plan'));
   assert.ok(lower.includes('coupon_not_applicable_to_book'));
 });
+
+test('reward coupon issuance serializes identical source keys and validates replay identity', () => {
+  const rewardMigration = readFileSync(new URL('../../supabase/migrations/20261222100000_harden_reward_coupon_idempotency.sql', import.meta.url), 'utf8').toLowerCase();
+  assert.ok(rewardMigration.includes('pg_advisory_xact_lock(hashtextextended(p_source_key, 9876))'));
+  assert.ok(rewardMigration.includes('where source_key=p_source_key'));
+  assert.ok(rewardMigration.includes('already assigned to a different reward'));
+  assert.ok(rewardMigration.includes('invalid subscription target'));
+  assert.ok(rewardMigration.includes('invalid book target'));
+  assert.ok(rewardMigration.includes('revoke execute on function public.issue_reward_coupon'));
+});
