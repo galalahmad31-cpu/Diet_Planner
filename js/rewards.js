@@ -37,7 +37,7 @@
     : 'برنامج الولاء';
    const value = complete ? 'اكتملت جميع مراحل هذه القاعدة'
     : Math.min(current,target).toLocaleString('ar-EG') + ' من ' + target.toLocaleString('ar-EG');
-   const scope = rule.target_type === 'book' ? 'الكتب المدفوعة' : 'باقات الاشتراك المدفوعة';
+   const scope = rule.target_type === 'book' ? 'خصم على الكتب المدفوعة' : 'خصم على باقات الاشتراك المدفوعة';
    return '<article class="my-rewards-progress">' +
     '<div class="my-rewards-progress-head"><strong>خصم ' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>' + escapeHTML(scope) + '</span></div>' +
     '<div class="my-rewards-plan-label">' + planLabel + '</div>' +
