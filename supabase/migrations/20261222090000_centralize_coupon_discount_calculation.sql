@@ -9,7 +9,7 @@ language plpgsql
 immutable
 security invoker
 set search_path = ''
-as $function$;
+as $function$
 declare
   v_original numeric(12,2);
   v_discount numeric(12,2);
