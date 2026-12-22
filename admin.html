@@ -263,7 +263,6 @@
   <nav class="rewards-workspace-nav" aria-label="أقسام برامج المكافآت">
    <button type="button" data-reward-view="referrals" class="is-active" aria-pressed="true">الإحالات</button>
    <button type="button" data-reward-view="loyalty" aria-pressed="false">الولاء</button>
-   <button type="button" data-reward-view="campaigns" aria-pressed="false">الحملات</button>
    <button type="button" data-reward-view="history" aria-pressed="false">السجلات والمكافآت</button>
   </nav>
   <section class="rewards-view-panel" data-reward-panel="referrals">
@@ -331,22 +330,6 @@
      <div class="rewards-actions"><button class="btn btn-primary" id="loyaltyRuleSave" type="submit">إضافة قاعدة الولاء</button><button class="btn btn-outline" id="loyaltyRuleCancel" type="button" hidden>إلغاء التعديل</button></div>
     </form>
     <div id="loyaltyRulesList" class="rewards-admin-list"></div>
-   </div>
-  </section>
-  <section class="rewards-view-panel" data-reward-panel="campaigns" hidden>
-   <div class="rewards-admin-panel">
-    <h3>أكواد الحملات</h3><p>أنشئ كودًا عامًا لحملة تسويقية أو اربطه بصاحب إحالة محدد.</p>
-    <form id="campaignForm">
-     <div class="rewards-form-grid">
-      <label>كود الحملة<input id="campaignCode" maxlength="32" minlength="4" required dir="ltr" placeholder="CAMPAIGN26"></label>
-      <label>اسم الحملة<input id="campaignTitle" maxlength="120" placeholder="حملة نهاية العام"></label>
-      <label>صاحب الإحالة (اختياري)<select id="campaignOwner"></select></label>
-      <label>الحد الأقصى للإحالات<input id="campaignLimit" type="number" min="1" step="1" placeholder="بلا حد"></label>
-      <label>تاريخ الانتهاء<input id="campaignExpiry" type="datetime-local"></label>
-     </div>
-     <div class="rewards-actions"><button class="btn btn-primary" id="campaignSave" type="submit">إنشاء كود الحملة</button></div>
-    </form>
-    <div id="referralCampaignList" class="rewards-admin-list"></div>
    </div>
   </section>
   <section class="rewards-view-panel" data-reward-panel="history" hidden>
