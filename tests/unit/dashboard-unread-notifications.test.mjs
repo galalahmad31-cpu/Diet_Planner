@@ -39,7 +39,7 @@ test("header shares notification synchronization and broadcasts count refreshes"
 
 test("dashboard exposes one unread counter and refreshes its notification assets", () => {
   assert.match(page, /id="dashboardUnreadCount"/);
-  assert.match(page, /app-dashboard\.js\?v=20261222-promotions-entry-v1/);
+  assert.match(page, /app-dashboard\.js\?v=20261222-promotions-summary-v3/);
   assert.match(page, /app\.css\?v=20261221-unread-notification-summary-v1/);
   assert.match(page, /app-header\.js\?v=20261221-brand-v3/);
   assert.match(page, /dark-theme\.css\?v=20261221-unread-notification-summary-v1/);
