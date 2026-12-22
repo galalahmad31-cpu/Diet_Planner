@@ -6,3 +6,22 @@
 .promotion-subnav-button{border:0;border-radius:9px;padding:9px 16px;background:transparent;color:var(--dp-text-2,#718096);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .promotion-subnav-button.is-active{background:var(--dp-primary,#087f6b);color:#fff}
 [data-promotion-panel][hidden]{display:none!important}
+
+/* Independent loyalty/referral workspace */
+.rewards-workspace-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:4px 0 18px}
+.rewards-workspace-head h2{margin:0 0 5px;font-size:21px;font-weight:900;color:var(--dp-text,#263238)}
+.rewards-workspace-head p{margin:0;color:var(--dp-text-2,#718096);font-size:12px;line-height:1.8}
+.rewards-workspace-nav{display:flex;gap:7px;flex-wrap:wrap;padding:6px;margin-bottom:16px;border:1px solid var(--dp-border,#dfe8e6);border-radius:13px;background:var(--dp-surface,#fff)}
+.rewards-workspace-nav button{border:0;border-radius:9px;padding:10px 17px;background:transparent;color:var(--dp-text-2,#718096);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.rewards-workspace-nav button.is-active{background:var(--dp-primary,#087f6b);color:#fff}
+[data-reward-panel][hidden]{display:none!important}
+.rewards-view-panel{display:grid;gap:14px}
+.rewards-view-panel>.rewards-admin-panel,.rewards-view-panel .rewards-admin-panel{min-width:0}
+.rewards-view-panel h3{font-size:16px;font-weight:900;margin:0 0 7px;color:var(--dp-text,#263238)}
+.rewards-view-panel .rewards-admin-panel>p{font-size:12px;line-height:1.8;color:var(--dp-text-2,#718096);margin:0 0 14px}
+.rewards-workspace-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--dp-border,#dfe8e6)}
+.rewards-workspace-footer .rewards-inline-help{flex:1}
+.my-rewards-program{margin:16px 0;padding:15px;border:1px solid var(--dp-border,#dfe8e6);border-radius:14px;background:var(--dp-surface,#fff)}
+.my-rewards-program>h3{font-size:16px;font-weight:900;margin:0 0 12px}
+.my-rewards-program .my-rewards-section h4{font-size:13px;font-weight:800;margin:0 0 9px}
+@media(max-width:640px){.rewards-workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.rewards-workspace-nav button{padding:10px 8px}.rewards-workspace-head h2{font-size:18px}.rewards-workspace-footer{align-items:stretch;flex-direction:column}}
