@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../../js/admin-rewards.js', import.meta.url), 'utf8');
+const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
+const rewardsClient = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
+const subscriptionPlans = readFileSync(new URL('../../js/subscription-plans.js', import.meta.url), 'utf8');
 
 test('reward administration uses exact database totals instead of presenting capped rows as totals', () => {
   assert.match(source, /select\('id',\s*\{count:\s*'exact',\s*head:\s*true\}\)/);
@@ -47,4 +50,21 @@ test('reward audiences support all six account and activity scopes', () => {
   assert.ok(source.includes(".eq('status','paid')"));
   assert.ok(source.includes(".lte('start_date'"));
   assert.ok(source.includes(".gte('expiry_date'"));
+});
+
+test('invitee rewards are configured independently per plan with manual expiry', () => {
+  assert.match(adminHtml, /id="inviteeRewardRows"/);
+  assert.match(adminHtml, /id="addInviteeReward"/);
+  assert.match(source, /referral_invitee_rewards/);
+  assert.match(source, /referral_invitee_reward_rules/);
+  assert.match(adminHtml, /id="rewardInviteeSettingsSave"/);
+  assert.doesNotMatch(adminHtml, /id="referralInviteeDiscount"|id="referralInviteePlans"/);
+});
+test('reward rules use list activation controls instead of duplicate checkboxes', () => {
+  assert.doesNotMatch(adminHtml, /id="rewardRuleActive"|id="loyaltyRuleActive"/);
+  assert.match(source, /state\.rules\.find\(rule=>rule\.id===state\.editing\[type\]\)\?\.is_active/);
+});
+test('invitee coupons are selected by the checkout subscription plan', () => {
+  assert.match(subscriptionPlans, /get_my_referral_invitee_coupon/);
+  assert.match(rewardsClient, /get_my_referral_invitee_benefits/);
 });
