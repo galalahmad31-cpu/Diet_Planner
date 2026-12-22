@@ -12,12 +12,19 @@
       const {data,error} = await sb.rpc('get_my_rewards_dashboard');
       if (error) throw error;
       const rewards = Array.isArray(data?.rewards) ? data.rewards : [];
+      const rules = Array.isArray(data?.rules) ? data.rules : [];
+      const progress = rules.map(rule => {
+        const current = rule.rule_type === 'referral' ? Number(data?.qualified_referrals || 0) : Number(data?.paid_days || 0);
+        const target = Number(rule.threshold_value || 0);
+        return {label: rule.rule_type === 'referral' ? 'الإحالات الناجحة' : 'أيام الاشتراك المدفوعة', current, target, discount: Number(rule.discount_percent || 0), percent: target > 0 ? Math.min(100, current / target * 100) : 0};
+      });
       const code = data?.referral_code || '';
       const shareUrl = code ? new URL('index.html',location.href) : null;
       if (shareUrl) shareUrl.searchParams.set('ref',code);
       host.innerHTML = (data?.enabled ? '' : '<div class="my-rewards-notice">برنامج الولاء والإحالات غير متاح حاليًا. يمكنك مراجعة هذه الصفحة لاحقًا.</div>') +
         (code ? '<section class="my-rewards-code"><span>كود الدعوة الشخصي</span><strong dir="ltr">' + esc(code) + '</strong><button type="button" id="copyReferralCode">نسخ رابط الدعوة</button></section>' : '') +
-        '<div class="my-rewards-stats"><div><span>الإحالات الناجحة</span><strong>' + Number(data?.qualified_referrals || 0).toLocaleString('ar-EG') + '</strong></div><div><span>أيام الاشتراك المدفوعة</span><strong>' + Number(data?.paid_days || 0).toLocaleString('ar-EG') + '</strong></div></div>' +
+        '<div class="my-rewards-stats"><div><span>الإحالات الناجحة</span><strong>' + Number(data?.qualified_referrals || 0).toLocaleString('ar-EG') + '</strong></div><div><span>إحالات قيد الانتظار</span><strong>' + Number(data?.pending_referrals || 0).toLocaleString('ar-EG') + '</strong></div><div><span>أيام الاشتراك المدفوعة</span><strong>' + Number(data?.paid_days || 0).toLocaleString('ar-EG') + '</strong></div></div>' +
+        (progress.length ? '<section class="my-rewards-section"><h3>التقدم نحو المكافآت</h3>' + progress.map(p => '<article class="my-rewards-progress"><div><strong>' + p.label + '</strong><span>' + p.current.toLocaleString('ar-EG') + ' / ' + p.target.toLocaleString('ar-EG') + ' · خصم ' + p.discount + '%</span></div><div class="my-rewards-progress-track"><i style="width:' + p.percent + '%"></i></div></article>').join('') + '</section>' : '') +
         '<section class="my-rewards-section"><h3>مكافآتي</h3>' +
         (rewards.length ? rewards.map(r => '<article class="my-reward-item"><div><strong>' + (r.source_type === 'referral' ? 'مكافأة الإحالات' : 'مكافأة الولاء') +
           '</strong><small>كوبون ' + esc(r.coupon_code || '—') + ' · خصم ' + Number(r.discount_value || 0) + '%</small><small>تنتهي: ' + date(r.expires_at) + '</small></div><span>' +
