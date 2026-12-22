@@ -2,20 +2,42 @@
   'use strict';
   const access=window.DietPlannerAccess, sb=access?.supabaseClient;
   const $=id=>document.getElementById(id);
-  const state={busy:false,users:[],rules:[],codes:[],referrals:[],rewards:[],coupons:[],editing:{referral:null,loyalty:null},view:'referrals'};
+  const state={busy:false,users:[],rules:[],codes:[],referrals:[],rewards:[],coupons:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date=v=>v?new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
   function toast(message){const n=$('rewardsAdminToast');if(!n)return;n.textContent=message;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,3200);}
   function setState(message){const n=$('rewardsAdminState');if(n)n.textContent=message;}
+  function selectedUsers(type){
+    return type==='referral'?state.audience.referral:state.audience.loyalty;
+  }
+  function renderAudiencePicker(type){
+    const prefix=type==='referral'?'reward':'loyalty';
+    const selected=selectedUsers(type),query=$(prefix+'AudienceSearch').value.trim().toLocaleLowerCase();
+    const matches=state.users.filter(u=>{
+      const haystack=[u.full_name,u.email].filter(Boolean).join(' ').toLocaleLowerCase();
+      return !query||haystack.includes(query);
+    });
+    const visible=matches.slice(0,40);
+    const host=$(prefix+'AudienceResults');
+    host.innerHTML=visible.map(u=>'<label class="rewards-audience-option"><input type="checkbox" data-audience-user="'+esc(u.id)+'" data-audience-type="'+type+'" '+(selected.has(u.id)?'checked':'')+'><span><strong>'+esc(u.full_name||'مستخدم بدون اسم')+'</strong><small dir="ltr">'+esc(u.email||'—')+'</small></span></label>').join('')||'<p class="rewards-empty">'+(query?'لا توجد نتائج مطابقة.':'لا يوجد مستخدمون متاحون.')+'</p>';
+    $(prefix+'AudienceCount').textContent='تم تحديد '+selected.size+' مستخدم';
+    $(prefix+'AudienceResultsInfo').textContent=matches.length>40?'يتم عرض أول 40 نتيجة. استخدم البحث لتضييق النتائج.':'عدد النتائج: '+matches.length;
+    $(prefix+'AudienceSelectVisible').disabled=!visible.length||visible.every(u=>selected.has(u.id));
+    $(prefix+'AudienceClear').disabled=!selected.size;
+  }
   function renderUsers(){
-    const selected=new Set([...$('rewardAllowedUsers').selectedOptions].map(o=>o.value));
-    const loyaltySelected=new Set([...$('loyaltyAllowedUsers').selectedOptions].map(o=>o.value));
-    const options=state.users.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.full_name||u.email||u.id)+(u.email?' — '+esc(u.email):'')+'</option>').join('');
-    $('rewardAllowedUsers').innerHTML=options;
-    $('loyaltyAllowedUsers').innerHTML=options;
-    [...$('rewardAllowedUsers').options].forEach(o=>o.selected=selected.has(o.value));
-    [...$('loyaltyAllowedUsers').options].forEach(o=>o.selected=loyaltySelected.has(o.value));
     $('campaignOwner').innerHTML='<option value="">حملة عامة بدون صاحب إحالة</option>'+state.users.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.full_name||u.email||u.id)+'</option>').join('');
+    renderAudiencePicker('referral');renderAudiencePicker('loyalty');
+  }
+  function updateAudienceVisibility(type){
+    const prefix=type==='referral'?'reward':'loyalty';
+    const mode=$(prefix+'AudienceMode').value;
+    $(prefix+'SelectedUsersField').hidden=mode!=='selected';
+  }
+  function toggleAudienceUser(type,userId,checked){
+    const selected=selectedUsers(type);
+    if(checked)selected.add(userId);else selected.delete(userId);
+    renderAudiencePicker(type);
   }
   function renderRules(type){
     const host=$(type==='referral'?'rewardRulesList':'loyaltyRulesList');
@@ -75,11 +97,9 @@
       $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode||'all';
       $('rewardMaxReferrals').value=settings?.max_referrals_per_user??'';
       renderUsers();
-      const allowed=new Set(settings?.allowed_referrer_ids||[]),loyaltyAllowed=new Set(settings?.loyalty_allowed_user_ids||[]);
-      [...$('rewardAllowedUsers').options].forEach(o=>o.selected=allowed.has(o.value));
-      [...$('loyaltyAllowedUsers').options].forEach(o=>o.selected=loyaltyAllowed.has(o.value));
-      $('rewardSelectedUsersField').hidden=$('rewardAudienceMode').value!=='selected';
-      $('loyaltySelectedUsersField').hidden=$('loyaltyAudienceMode').value!=='selected';
+      state.audience.referral=new Set(settings?.allowed_referrer_ids||[]);
+      state.audience.loyalty=new Set(settings?.loyalty_allowed_user_ids||[]);
+      updateAudienceVisibility('referral');updateAudienceVisibility('loyalty');renderAudiencePicker('referral');renderAudiencePicker('loyalty');
       renderRules('referral');renderRules('loyalty');renderCodes();renderHistory();
       setState('تم تحميل البيانات. إعدادات كل برنامج مستقلة، وسجل المكافآت موحد.');
     }catch(e){console.error('Rewards admin load failed:',e);setState('تعذر تحميل البيانات: '+(e.message||'خطأ غير معروف'));}
@@ -89,10 +109,10 @@
     event.preventDefault();
     const referrals=$('rewardReferralsEnabled').checked;
     const loyalty=$('rewardLoyaltyEnabled').checked;
-    const allowed=[...$('rewardAllowedUsers').selectedOptions].map(o=>o.value);
+    const allowed=[...state.audience.referral];
     const raw=$('rewardMaxReferrals').value.trim(),max=raw?Number(raw):null;
     if(type==='referral'&&max!==null&&(!Number.isInteger(max)||max<1))return toast('الحد الأقصى للإحالات يجب أن يكون عددًا صحيحًا موجبًا.');
-    const loyaltyAllowed=[...$('loyaltyAllowedUsers').selectedOptions].map(o=>o.value);
+    const loyaltyAllowed=[...state.audience.loyalty];
     const payload={enabled:referrals||loyalty,referrals_enabled:referrals,loyalty_enabled:loyalty,
       audience_mode:$('rewardAudienceMode').value,allowed_referrer_ids:allowed,
       max_referrals_per_user:type==='referral'?max:(raw?Number(raw):null),
@@ -124,8 +144,21 @@
   }
   function bind(){
     document.querySelectorAll('[data-reward-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.rewardView)));
-    $('rewardAudienceMode').addEventListener('change',()=>$('rewardSelectedUsersField').hidden=$('rewardAudienceMode').value!=='selected');
-    $('loyaltyAudienceMode').addEventListener('change',()=>$('loyaltySelectedUsersField').hidden=$('loyaltyAudienceMode').value!=='selected');
+    ['referral','loyalty'].forEach(type=>{
+      const prefix=type==='referral'?'reward':'loyalty';
+      $(prefix+'AudienceMode').addEventListener('change',()=>updateAudienceVisibility(type));
+      $(prefix+'AudienceSearch').addEventListener('input',()=>renderAudiencePicker(type));
+      $(prefix+'AudienceSelectVisible').addEventListener('click',()=>{
+        const query=$(prefix+'AudienceSearch').value.trim().toLocaleLowerCase();
+        state.users.filter(u=>[u.full_name,u.email].filter(Boolean).join(' ').toLocaleLowerCase().includes(query)).slice(0,40).forEach(u=>selectedUsers(type).add(u.id));
+        renderAudiencePicker(type);
+      });
+      $(prefix+'AudienceClear').addEventListener('click',()=>{selectedUsers(type).clear();renderAudiencePicker(type);});
+      $(prefix+'AudienceResults').addEventListener('change',event=>{
+        const input=event.target.closest('[data-audience-user]');
+        if(input&&input.dataset.audienceType===type)toggleAudienceUser(type,input.dataset.audienceUser,input.checked);
+      });
+    });
     $('rewardSettingsForm').addEventListener('submit',e=>saveSettings(e,'referral'));
     $('loyaltySettingsForm').addEventListener('submit',e=>saveSettings(e,'loyalty'));
     $('rewardRuleForm').addEventListener('submit',e=>saveRule(e,'referral'));
