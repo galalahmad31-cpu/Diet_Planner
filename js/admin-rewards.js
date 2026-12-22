@@ -158,6 +158,7 @@
     const root=$('tab-coupons'),couponPanel=root?.querySelector('[data-promotion-panel="coupons"]'),rewardsPanel=$('#promotionRewardsPanel');
     if(!root||!couponPanel||!rewardsPanel||root.dataset.workspaceReady==='true')return;
     root.dataset.workspaceReady='true';
+    root.querySelector('.promotion-subnav')?.remove();
     rewardsPanel.querySelector('.rewards-workspace-nav')?.remove();
     const header=document.createElement('header');header.className='promotion-workspace-header';
     header.innerHTML='<div><h2>العروض والمكافآت</h2><p>إدارة الكوبونات والإحالات والولاء وسجلات الاستخدام من مساحة واحدة.</p></div><label class="promotion-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="promotionAdminSearch" type="search" placeholder="ابحث في القسم الحالي..." autocomplete="off" aria-label="البحث في العروض والمكافآت"></label>';
@@ -262,6 +263,11 @@
     $('rewardRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'referral');});
     $('loyaltyRulesList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-rule]');if(b)editRule(b.dataset.editRule,'loyalty');});
   }
-  document.addEventListener('DOMContentLoaded',()=>{try{initPromotionWorkspace();}catch(error){console.error('Promotions workspace initialization failed:',error);}bind();});
+  function startAdminRewards(){
+    try{initPromotionWorkspace();}
+    catch(error){console.error('Promotions workspace initialization failed:',error);const root=$('tab-coupons');if(root){const notice=document.createElement('p');notice.className='promotion-init-error';notice.setAttribute('role','alert');notice.textContent='تعذر تحميل تنظيم العروض والمكافآت. أعد تحميل الصفحة أو تواصل مع الدعم.';root.prepend(notice);}}
+    bind();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAdminRewards,{once:true});else startAdminRewards();
   window.DPAdminRewards=Object.freeze({load,setView});
 })();
