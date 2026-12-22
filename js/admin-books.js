@@ -225,21 +225,39 @@
   if(audienceMode==="selected"&&!includedIds.length)return toast("حدد مختصًا واحدًا على الأقل.");
   const btn=$("couponAdminSave");state.couponBusy=true;btn.disabled=true;
   try{
-   if(kind==="subscription"){
-    const result=await sb.rpc("admin_save_subscription_coupon",{p_coupon_id:state.editingCouponId,p_coupon:payload});
-    if(result.error)throw result.error;
-   }else if(state.editingCouponId){
-    const result=await sb.rpc("admin_update_book_coupon",{p_coupon_id:state.editingCouponId,p_coupon:{...payload,applies_to_all:allBooks},p_book_ids:selectedBooks});
-    if(result.error)throw result.error;
+   const wasEditing=Boolean(state.editingCouponId);
+   let savedCouponId=state.editingCouponId;
+   const saveAudience=async couponId=>{
+    const audience=await sb.rpc("admin_save_coupon_audience",{p_coupon_kind:kind,p_coupon_id:couponId,p_audience_mode:audienceMode,p_included_user_ids:includedIds,p_excluded_user_ids:excludedIds});
+    if(audience.error)throw audience.error;
+   };
+   const saveCouponRecord=async()=>{
+    if(kind==="subscription"){
+     const result=await sb.rpc("admin_save_subscription_coupon",{p_coupon_id:state.editingCouponId,p_coupon:payload});
+     if(result.error)throw result.error;
+    }else if(state.editingCouponId){
+     const result=await sb.rpc("admin_update_book_coupon",{p_coupon_id:state.editingCouponId,p_coupon:{...payload,applies_to_all:allBooks},p_book_ids:selectedBooks});
+     if(result.error)throw result.error;
+    }else{
+     const result=await sb.rpc("admin_create_book_coupon",{p_coupon:{...payload,applies_to_all:allBooks},p_book_ids:selectedBooks});
+     if(result.error)throw result.error;
+    }
+   };
+   if(wasEditing){
+    // Apply the new audience before the coupon revision trigger dispatches its single notice.
+    await saveAudience(savedCouponId);
+    await saveCouponRecord();
    }else{
-    const result=await sb.rpc("admin_create_book_coupon",{p_coupon:{...payload,applies_to_all:allBooks},p_book_ids:selectedBooks});
-    if(result.error)throw result.error;
+    await saveCouponRecord();
+    const lookup=await sb.from(kind==="subscription"?"subscription_coupons":"book_coupons").select("id").eq("code",code).single();
+    if(lookup.error)throw lookup.error;
+    savedCouponId=lookup.data.id;
+    await saveAudience(savedCouponId);
    }
-   const lookup=await sb.from(kind==="subscription"?"subscription_coupons":"book_coupons").select("id").eq("code",code).single();if(lookup.error)throw lookup.error;
-   const savedCouponId=state.editingCouponId||lookup.data.id;
-   state.editingCouponId=savedCouponId;state.editingCouponKind=kind;
-   const audience=await sb.rpc("admin_save_coupon_audience",{p_coupon_kind:kind,p_coupon_id:savedCouponId,p_audience_mode:audienceMode,p_included_user_ids:includedIds,p_excluded_user_ids:excludedIds});if(audience.error)throw audience.error;
-   const editing=!!state.editingCouponId;resetCouponForm();
+   const editing=wasEditing;resetCouponForm();
+   toast(editing?"تم تحديث الكوبون مع الحفاظ على سجل الاستخدام.":"تم إنشاء الكوبون.");
+   state.loaded=false;await loadAll(true);
+resetCouponForm();
    toast(editing?"تم تحديث الكوبون مع الحفاظ على سجل الاستخدام.":"تم إنشاء الكوبون.");
    state.loaded=false;await loadAll(true);
   }catch(error){console.error(error);toast(error.message||"تعذر حفظ الكوبون.")}
