@@ -58,7 +58,7 @@ test('referral progress is counted independently for the qualifying subscription
   assert.match(rewards, /عندما يشترك/);
   assert.match(rewards, /أشخاص من خلال رابط دعوتك في/);
   assert.match(rewards, /يُستخدم كوبونك على/);
-  assert.match(profile, /css\/member-rewards\.css\?v=20261222-compact-plan-progress-v1/);
+  assert.match(profile, /css\/member-rewards\.css\?v=20261222-referral-benefit-clarity-v1/);
 });
 
 test('referral terms distinguish the inviter reward from the new-member discount', () => {
