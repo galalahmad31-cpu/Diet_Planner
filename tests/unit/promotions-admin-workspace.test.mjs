@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const admin = readFileSync(new URL('../../js/admin-rewards.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../css/promotions-workspace.css', import.meta.url), 'utf8');
+
+test('promotions workspace creates the requested four primary sections and search', () => {
+  for (const label of ['الكوبونات','الإحالات','الولاء','السجلات']) assert.ok(admin.includes(label));
+  assert.match(admin, /promotionAdminSearch/);
+  assert.match(admin, /data-promotion-view="records"/);
+});
+
+test('coupon administration has separate management, coupon list and usage history views', () => {
+  for (const label of ['إدارة الكوبون','سجل استخدام الكوبونات']) assert.ok(admin.includes(label));
+  assert.match(admin, /data-coupon-panel='manage'/);
+  assert.match(admin, /data-coupon-panel='list'/);
+  assert.match(admin, /data-coupon-panel='uses'/);
+});
+
+test('referral and loyalty programs have distinct settings and reward views', () => {
+  for (const label of ['إعداد الإحالات','مكافأة المدعو','مكافأة الداعي','إعدادات الولاء','مكافأة الولاء']) assert.ok(admin.includes(label));
+  assert.match(admin, /data-referral-panel='invitee'/);
+  assert.match(admin, /data-referral-panel='referrer'/);
+  assert.match(admin, /data-loyalty-panel='benefit'/);
+});
+
+test('workspace styling stays compact and responsive', () => {
+  assert.match(css, /font-size:17px/);
+  assert.match(css, /@media\(max-width:700px\)/);
+  assert.match(html, /css\/promotions-workspace\.css/);
+});
