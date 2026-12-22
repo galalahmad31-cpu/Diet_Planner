@@ -149,3 +149,22 @@ $function$;
 
 revoke all on function public.attribute_referral(uuid,text,timestamp with time zone) from public,anon;
 grant execute on function public.attribute_referral(uuid,text,timestamp with time zone) to service_role;
+
+create or replace function public.mark_referral_invitee_benefit_redeemed()
+returns trigger language plpgsql security definer set search_path to ''
+as $function$
+begin
+ if new.status='paid' and new.is_free_trial=false and new.coupon_id is not null
+   and (tg_op='INSERT' or old.status is distinct from 'paid') then
+   update public.referral_invitee_benefits
+   set redeemed_at=coalesce(redeemed_at,now())
+   where coupon_id=new.coupon_id and referred_user_id=new.user_id and redeemed_at is null;
+ end if;
+ return new;
+end;
+$function$;
+
+drop trigger if exists mark_referral_invitee_benefit_redeemed_trigger on public.subscriptions;
+create trigger mark_referral_invitee_benefit_redeemed_trigger
+after insert or update of status on public.subscriptions
+for each row execute function public.mark_referral_invitee_benefit_redeemed();
