@@ -307,6 +307,7 @@
     <h3>قواعد مكافآت الإحالات</h3><p>تُحتسب الإحالة بعد اعتماد أول اشتراك مدفوع للمستخدم المدعو.</p>
     <form id="rewardRuleForm">
      <input id="rewardRuleType" type="hidden" value="referral">
+     <label class="wide" for="rewardQualifyingPlan">الباقة التي تُحتسب منها الإحالات<select id="rewardQualifyingPlan"><option value="">كل الباقات (قاعدة عامة)</option></select><small>يُحسب عدد الاشتراكات المؤهلة لهذه الباقة وحدها، بصورة مستقلة عن باقي الباقات.</small></label>
      <div class="rewards-form-grid">
       <label>عدد الإحالات الناجحة المطلوبة<input id="rewardThreshold" type="number" min="1" step="1" required></label>
       <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label><label>الخصم على<select id="rewardTargetType"><option value="subscription">الاشتراكات</option><option value="book">الكتب</option></select></label><label class="wide">العناصر المستهدفة<select id="rewardTargetIds" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق المكافأة على جميع العناصر المدفوعة من النوع المحدد.</small></label>
