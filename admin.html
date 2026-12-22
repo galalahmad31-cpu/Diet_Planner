@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="css/admin.css?v=20261127-doctors-table-grid-v2">
 <link rel="stylesheet" href="css/admin-jobs.css?v=20261121-jobs-v1">
-<link rel="stylesheet" href="css/admin-books.css?v=20261220-subscription-coupons-v1">
+<link rel="stylesheet" href="css/admin-books.css?v=20261220-subscription-coupons-v1">\n<link rel="stylesheet" href="css/rewards.css?v=20261222-rewards-v1">
 <link rel="stylesheet" href="css/admin-contact.css?v=20261124-contact-v1">
 <link rel="stylesheet" href="css/admin-communication.css?v=20261221-audience-exclusions-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
@@ -26,7 +26,7 @@
  <button id="adminGateRetry" class="btn btn-primary" type="button" hidden>إعادة المحاولة</button>
 </section>
 <main class="container" id="adminContent" style="display:none">
-<nav class="tabs"><button class="tab active" data-tab="requests"><i class="fa-solid fa-inbox"></i> طلبات الاشتراك</button><button class="tab" data-tab="plans"><i class="fa-solid fa-layer-group"></i> إدارة الخطط</button><button class="tab" data-tab="doctors"><i class="fa-solid fa-user-doctor"></i> الأطباء والاشتراكات</button><button class="tab" data-tab="professional-review"><i class="fa-solid fa-clipboard-check"></i> اعتماد الملفات المهنية <b id="professionalReviewPendingCount" class="admin-review-count">0</b></button><button class="tab" data-tab="communication"><i class="fa-solid fa-paper-plane"></i> مركز التواصل</button><button class="tab" data-tab="jobs"><i class="fa-solid fa-briefcase"></i> إدارة الوظائف</button><button class="tab" data-tab="books"><i class="fa-solid fa-book-open"></i> مكتبة الكتب</button><button class="tab" data-tab="coupons"><i class="fa-solid fa-ticket"></i> العروض والكوبونات</button><button class="tab" data-tab="privacy"><i class="fa-solid fa-shield-halved"></i> سياسة الخصوصية</button><button class="tab" data-tab="contact"><i class="fa-solid fa-headset"></i> وسائل التواصل</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="requests"><i class="fa-solid fa-inbox"></i> طلبات الاشتراك</button><button class="tab" data-tab="plans"><i class="fa-solid fa-layer-group"></i> إدارة الخطط</button><button class="tab" data-tab="doctors"><i class="fa-solid fa-user-doctor"></i> الأطباء والاشتراكات</button><button class="tab" data-tab="professional-review"><i class="fa-solid fa-clipboard-check"></i> اعتماد الملفات المهنية <b id="professionalReviewPendingCount" class="admin-review-count">0</b></button><button class="tab" data-tab="communication"><i class="fa-solid fa-paper-plane"></i> مركز التواصل</button><button class="tab" data-tab="jobs"><i class="fa-solid fa-briefcase"></i> إدارة الوظائف</button><button class="tab" data-tab="books"><i class="fa-solid fa-book-open"></i> مكتبة الكتب</button><button class="tab" data-tab="coupons"><i class="fa-solid fa-ticket"></i> العروض والكوبونات</button><button class="tab" data-tab="rewards"><i class="fa-solid fa-gift"></i> الولاء والإحالات</button><button class="tab" data-tab="privacy"><i class="fa-solid fa-shield-halved"></i> سياسة الخصوصية</button><button class="tab" data-tab="contact"><i class="fa-solid fa-headset"></i> وسائل التواصل</button></nav>
 <section id="tab-requests">
 <div class="toolbar requests-toolbar"><div class="stats"><button type="button" class="stat stat-filter selected" data-request-filter="all" aria-pressed="true">كل الطلبات <b id="totalCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="pending" aria-pressed="false">قيد المراجعة <b id="pendingCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="paid" aria-pressed="false">مفعّلة <b id="paidCount">0</b></button><button type="button" class="stat stat-filter" data-request-filter="canceled" aria-pressed="false">ملغاة <b id="canceledCount">0</b></button></div><input id="requestSearch" class="search" type="search" placeholder="ابحث بالاسم أو البريد أو الخطة..." aria-label="البحث في طلبات الاشتراك"><button class="btn btn-outline" id="refreshBtn"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
 <div class="card"><div id="requestState" class="state">جاري التحميل...</div><div class="wrap" id="requestWrap" style="display:none"><table><thead><tr><th>المستخدم</th><th>نوع الحساب</th><th>تأكيد البريد</th><th>آخر دخول</th><th>الخطة</th><th>السعر</th><th>تاريخ الطلب</th><th>البداية / النهاية</th><th>الحالة</th><th>إثبات الدفع</th><th>إجراءات</th></tr></thead><tbody id="requestsBody"></tbody></table></div></div>
@@ -253,6 +253,55 @@
  </div>
  <div class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>سجل استخدام الكوبونات</h2><p>سجل موحد لاستخدامات الكتب والاشتراكات.</p></div></div><div id="couponsAdminUsesState" class="books-admin-state">جاري تحميل سجل الاستخدام...</div><div id="couponsAdminUsesList" class="book-coupon-uses-admin-list" hidden></div></div>
 </section>
+<section id="tab-rewards" style="display:none">
+ <div class="rewards-stats" id="rewardStats"></div>
+ <div class="rewards-admin-grid">
+  <section class="rewards-admin-panel">
+   <h2>إعدادات البرنامج</h2><p>تحكم في تشغيل الإحالات، الجمهور المسموح له بالدعوة، والحدود العامة.</p>
+   <form id="rewardSettingsForm">
+    <div class="rewards-form-grid">
+     <label class="rewards-check wide"><input id="rewardProgramEnabled" type="checkbox"><span>تفعيل برنامج الولاء والإحالات</span></label>
+     <label>الجمهور المسموح له<select id="rewardAudienceMode"><option value="all">كل المستخدمين المؤهلين</option><option value="selected">مستخدمون محددون</option><option value="invited">أكواد حملات بدعوة الإدارة فقط</option></select></label>
+     <label>الحد الأقصى لإحالات كل مستخدم<input id="rewardMaxReferrals" type="number" min="1" step="1" placeholder="بلا حد"></label>
+     <label class="wide" id="rewardSelectedUsersField" hidden>المستخدمون المسموح لهم بالدعوة<select id="rewardAllowedUsers" multiple size="6"></select></label>
+    </div>
+    <div class="rewards-actions"><button class="btn btn-primary" id="rewardSettingsSave" type="submit">حفظ إعدادات البرنامج</button><button class="btn btn-outline" id="rewardsAdminRefresh" type="button">تحديث البيانات</button></div>
+   </form>
+  </section>
+  <section class="rewards-admin-panel">
+   <h2>قاعدة مكافأة جديدة / تعديل</h2><p>الإحالة تُحسب بعد أول اشتراك مدفوع معتمد. الولاء يعتمد على مجموع أيام الاشتراكات المدفوعة، دون التجارب المجانية.</p>
+   <form id="rewardRuleForm">
+    <div class="rewards-form-grid">
+     <label>نوع القاعدة<select id="rewardRuleType"><option value="referral">عدد الإحالات الناجحة</option><option value="loyalty">أيام الاشتراك المدفوعة</option></select></label>
+     <label>الحد المطلوب<input id="rewardThreshold" type="number" min="1" step="1" required></label>
+     <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label>
+     <label>صلاحية الكوبون بالأيام<input id="rewardValidity" type="number" min="1" step="1" value="30" required></label>
+     <label>أقصى عدد مكافآت لكل مستخدم<input id="rewardMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
+     <label class="rewards-check"><input id="rewardRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
+    </div>
+    <div class="rewards-actions"><button class="btn btn-primary" id="rewardRuleSave" type="submit">إضافة القاعدة</button><button class="btn btn-outline" id="rewardRuleCancel" type="button" hidden>إلغاء التعديل</button></div>
+   </form>
+   <div id="rewardRulesList" class="rewards-admin-list"></div>
+  </section>
+ </div>
+ <section class="rewards-admin-panel">
+  <h2>إنشاء كود حملة</h2><p>يمكن ربط الحملة بمستخدم محدد حتى تُنسب الإحالات الناجحة إليه، أو تركها عامة.</p>
+  <form id="campaignForm">
+   <div class="rewards-form-grid">
+    <label>كود الحملة<input id="campaignCode" maxlength="32" minlength="4" required dir="ltr" placeholder="CAMPAIGN26"></label>
+    <label>اسم الحملة<input id="campaignTitle" maxlength="120" placeholder="حملة نهاية العام"></label>
+    <label>صاحب الإحالة (اختياري)<select id="campaignOwner"></select></label>
+    <label>الحد الأقصى للإحالات<input id="campaignLimit" type="number" min="1" step="1" placeholder="بلا حد"></label>
+    <label>تاريخ الانتهاء<input id="campaignExpiry" type="datetime-local"></label>
+   </div>
+   <div class="rewards-actions"><button class="btn btn-primary" id="campaignSave" type="submit">إنشاء كود الحملة</button></div>
+  </form>
+  <div id="referralCampaignList" class="rewards-admin-list"></div>
+ </section>
+ <section class="rewards-admin-panel"><h2>سجل الإحالات</h2><div id="referralAdminRows" class="rewards-admin-list"></div></section>
+ <div id="rewardsAdminState" class="rewards-inline-help" role="status">جاري تحميل البيانات...</div>
+ <div id="rewardsAdminToast" class="books-admin-toast" role="status" aria-live="polite" hidden></div>
+</section>
 <section id="tab-privacy" style="display:none">
  <div class="toolbar">
   <div class="stats"><div class="stat">محتوى سياسة الخصوصية</div></div>
@@ -294,6 +343,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=20261220-professional-directory-review-rpc-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261221-audience-exclusions-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261123-unrestricted-features-v1"></script><script src="js/admin.js?v=20261220-professional-directory-review-rpc-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-rewards-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261221-audience-exclusions-v1"></script>
   
 </body></html>
