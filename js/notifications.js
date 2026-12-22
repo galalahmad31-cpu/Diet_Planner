@@ -99,7 +99,7 @@ function render() {
             <p class="mt-1 text-sm leading-6 notification-copy">${esc(notification.body)}</p>
             <div class="mt-2 text-xs notification-date">${esc(date)}</div>
             <button type="button" class="notification-open-button" data-notification-open="${esc(notification.id)}" data-patient-id="${esc(notification.patient_id)}" data-actor-id="${esc(notification.actor_id)}" data-event-type="${esc(notification.event_type)}">
-              ${currentAccountType === 'professional' ? 'فتح الطلب أو المحادثة' : 'فتح بوابة المريض'}
+              ${['promotion_offer','referral_program_enabled','loyalty_program_enabled'].includes(notification.event_type) ? 'عرض العروض والمكافآت' : currentAccountType === 'professional' ? 'فتح الطلب أو المحادثة' : 'فتح بوابة المريض'}
               <i class="fa-solid fa-arrow-left mr-1"></i>
             </button>
           </div>
@@ -225,7 +225,7 @@ async function loadNotifications() {
     ...calculated,
     messages: (events || []).filter(event => !String(event.event_type).startsWith('calculated_')).map(event => ({
       ...event,
-      icon: event.event_type === 'message_received' ? 'fa-comment-dots' : (event.event_type === 'admin_book_offer' || event.event_type === 'admin_subscription_offer') ? 'fa-tag' : event.event_type === 'admin_message' ? 'fa-bullhorn' : 'fa-bowl-food'
+      icon: ['admin_book_offer','admin_subscription_offer','promotion_offer'].includes(event.event_type) ? 'fa-tag' : ['referral_program_enabled','loyalty_program_enabled'].includes(event.event_type) ? 'fa-gift' : event.event_type === 'message_received' ? 'fa-comment-dots' : event.event_type === 'admin_message' ? 'fa-bullhorn' : 'fa-bowl-food'
     }))
   };
 
@@ -310,7 +310,7 @@ document.addEventListener('click', async (event) => {
     const actorId = openButton.dataset.actorId;
     const eventType = openButton.dataset.eventType;
     if (currentAccountType === "professional") {
-      if (eventType === "admin_subscription_offer") {
+      if (["promotion_offer","referral_program_enabled","loyalty_program_enabled"].includes(eventType)) {\n        location.href = "profile.html#rewards";\n      } else if (eventType === "admin_subscription_offer") {
         location.href = "profile.html#profilePlansTitle";
       } else if (eventType === "admin_book_offer") {
         location.href = "books.html";
