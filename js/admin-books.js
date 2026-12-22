@@ -2,7 +2,7 @@
  "use strict";
  const access=window.DietPlannerAccess,sb=access?.supabaseClient;
  const $=id=>document.getElementById(id);
- const state={books:[],plans:[],links:new Map(),orders:[],coupons:[],couponUses:[],subscriptionCoupons:[],subscriptionCouponUses:[],profiles:new Map(),settings:null,filter:"all",loaded:false,busy:false,couponBusy:false,editingCouponId:null,couponUseCount:0,editingCouponKind:null};
+ const state={books:[],plans:[],links:new Map(),orders:[],coupons:[],couponUses:[],subscriptionCoupons:[],subscriptionCouponUses:[],profiles:new Map(),professionalUsers:[],audienceRules:new Map(),settings:null,filter:"all",loaded:false,busy:false,couponBusy:false,editingCouponId:null,couponUseCount:0,editingCouponKind:null};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
  const date=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
@@ -259,7 +259,9 @@
    read(sb.from("book_coupon_uses").select("*,books!book_coupon_uses_book_id_fkey(title),book_orders!book_coupon_uses_order_id_fkey(status)").order("applied_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الكتب"),
    read(sb.from("subscription_coupons").select("*").order("created_at",{ascending:false}),"كوبونات الاشتراكات"),
    read(sb.from("subscription_coupon_uses").select("*").order("created_at",{ascending:false}).limit(200),"سجل استخدام كوبونات الاشتراكات"),
-   read(sb.from("subscription_plans").select("id,name,price,is_active,is_free_trial").eq("is_active",true).eq("is_free_trial",false).gt("price",0).order("price",{ascending:true}),"باقات الاشتراك")
+   read(sb.from("subscription_plans").select("id,name,price,is_active,is_free_trial").eq("is_active",true).eq("is_free_trial",false).gt("price",0).order("price",{ascending:true}),"باقات الاشتراك"),
+   read(sb.from("profiles").select("id,full_name,email").eq("account_type","professional").order("full_name").limit(2000),"المختصون"),
+   read(sb.from("coupon_audience_rules").select("*"),"استهداف الكوبونات")
   ]);
   const value=(index,fallback=[])=>tasks[index].status==="fulfilled"?tasks[index].value:fallback;
   const failure=index=>tasks[index].status==="rejected"?tasks[index].reason:null;
@@ -281,6 +283,8 @@
    if(!failure(6))state.subscriptionCoupons=value(6);else state.subscriptionCoupons=[];
    if(!failure(7))state.subscriptionCouponUses=value(7);else state.subscriptionCouponUses=[];
    if(!failure(8))state.plans=value(8);else state.plans=[];
+   if(!failure(9))state.professionalUsers=value(9);else state.professionalUsers=[];
+   if(!failure(10))state.audienceRules=new Map(value(10).map(rule=>[rule.coupon_kind+":"+rule.coupon_id,rule]));else state.audienceRules.clear();
    const couponErrors=[4,6].filter(i=>failure(i));
    if(couponErrors.length===2)setState("couponsAdminState","تعذر تحميل الكوبونات: "+couponErrors.map(i=>failure(i).message||"خطأ غير معروف").join(" · "));
    else {
@@ -295,6 +299,8 @@
    }
    $("couponAdminBooks").innerHTML=state.books.filter(book=>!book.is_free).map(book=>'<option value="'+esc(book.id)+'">'+esc(book.title)+'</option>').join("");
    $("couponAdminPlans").innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+" · "+esc(money(plan.price))+'</option>').join("");
+   const professionalOptions=state.professionalUsers.map(user=>'<option value="'+esc(user.id)+'">'+esc(user.full_name||"مختص بدون اسم")+' · '+esc(user.email||"")+'</option>').join("");
+   $("couponIncludedUsers").innerHTML=professionalOptions;$("couponExcludedUsers").innerHTML=professionalOptions;syncCouponAudienceFields();
    syncCouponTargetFields();
    const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id),...state.subscriptionCouponUses.map(use=>use.user_id)])];
    state.profiles.clear();
