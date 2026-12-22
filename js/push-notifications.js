@@ -40,13 +40,11 @@
       throw new Error("Browser returned an incomplete push subscription.");
     }
 
-    const { error } = await client.from("push_subscriptions").upsert({
-      user_id: user.id,
-      endpoint: json.endpoint,
-      p256dh: keys.p256dh,
-      auth: keys.auth,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "endpoint" });
+    const { error } = await client.rpc("save_my_push_subscription", {
+      p_endpoint: json.endpoint,
+      p_p256dh: keys.p256dh,
+      p_auth: keys.auth
+    });
 
     if (error) throw error;
   }
