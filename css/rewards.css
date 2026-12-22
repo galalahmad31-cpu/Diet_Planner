@@ -171,16 +171,12 @@ html[data-theme="dark"] .rewards-plan-field select{
 #tab-coupons{width:100%;min-width:0;max-width:none;box-sizing:border-box}#tab-coupons [data-promotion-panel="rewards"]{display:block;width:100%;min-width:0;max-width:none;box-sizing:border-box}#promotionRewardsPanel{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:clamp(10px,2vw,20px);color:var(--dp-text,#263238)}
 #promotionRewardsPanel .rewards-view-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 #promotionRewardsPanel .rewards-admin-panel,
-#promotionRewardsPanel .promotion-referral-settings,
-#promotionRewardsPanel .promotion-invitee-settings,
 #promotionRewardsPanel .promotion-referrer-settings,
 #promotionRewardsPanel [data-loyalty-panel="settings"],
 #promotionRewardsPanel [data-loyalty-panel="benefit"]{
  min-width:0;margin:0;padding:clamp(14px,2vw,22px);border:1px solid var(--dp-border,#dfe8e6);
  border-radius:15px;background:var(--dp-surface,#fff)
 }
-#promotionRewardsPanel .promotion-referral-settings,
-#promotionRewardsPanel .promotion-invitee-settings,
 #promotionRewardsPanel [data-loyalty-panel="settings"],
 #promotionRewardsPanel [data-loyalty-panel="benefit"]{display:grid;align-content:start;gap:16px}
 #promotionRewardsPanel .rewards-admin-panel>h3{margin:0 0 5px;font-size:16px;font-weight:900;line-height:1.6}
@@ -219,7 +215,7 @@ html[data-theme="dark"] .rewards-plan-field select{
 #promotionRewardsPanel .rewards-workspace-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--dp-border,#dfe8e6)}
 @media(max-width:760px){
  #promotionRewardsPanel{padding:8px}
- #promotionRewardsPanel .rewards-admin-panel,#promotionRewardsPanel .promotion-referral-settings,#promotionRewardsPanel .promotion-invitee-settings,#promotionRewardsPanel [data-loyalty-panel="settings"],#promotionRewardsPanel [data-loyalty-panel="benefit"]{padding:13px}
+ #promotionRewardsPanel .rewards-admin-panel{padding:13px}
  #promotionRewardsPanel .rewards-form-grid{grid-template-columns:minmax(0,1fr);gap:11px}
  #promotionRewardsPanel .rewards-form-grid>.wide,#promotionRewardsPanel .rewards-form-grid>.rewards-check{grid-column:1}
  #promotionRewardsPanel .rewards-invitee-heading{align-items:stretch;flex-direction:column}
