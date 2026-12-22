@@ -95,7 +95,7 @@
   const items=Array.isArray(benefits)?benefits:(benefits?.code?[benefits]:[]);
   const active=items.filter(item=>item?.code);if(!active.length)return '';
   return '<section class="my-rewards-program my-invitee-benefit" aria-labelledby="inviteeBenefitTitle">'+
-   '<div class="my-rewards-card-heading"><div><span class="my-rewards-eyebrow">عرض خاص بحسابك</span><h3 id="inviteeBenefitTitle">خصم الدعوة ومكافآتها</h3></div></div>'+
+   '<div class="my-rewards-card-heading"><div><span class="my-rewards-eyebrow">عرض خاص بحسابك</span><h3 id="inviteeBenefitTitle">خصم الانضمام للمشترك الجديد</h3></div></div>'+
    active.map(benefit=>{
     const expiry=new Date(benefit.expires_at),expired=!Number.isFinite(expiry.getTime())||expiry<=new Date(),code=escapeHTML(benefit.code);
     const plans=Array.isArray(benefit.target_items)?benefit.target_items.map(item=>String(item?.name||'').trim()).filter(Boolean):[];
@@ -123,7 +123,6 @@
    const plan = rule.qualifying_plan_id && rule.qualifying_plan_name
     ? 'باقة ' + escapeHTML(rule.qualifying_plan_name) : 'أي باقة مدفوعة';
    const scope = rewardRuleTargetLabel(rule);
-   const scopeLabel = rule.target_type === 'book' ? 'الكتب' : 'باقات الاشتراك';
    return '<article class="my-rewards-referral-benefit"><h4>مكافأة صاحب الدعوة</h4>' +
     '<p>عندما يشترك ' + threshold + ' أشخاص من خلال رابط دعوتك في ' + plan +
     '، تحصل على خصم <strong>' + Number(rule.discount_percent || 0).toLocaleString('ar-EG') +
