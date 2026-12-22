@@ -2,7 +2,7 @@
   'use strict';
   const access=window.DietPlannerAccess, sb=access?.supabaseClient;
   const $=id=>document.getElementById(id);
-  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],coupons:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
+  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],coupons:[],books:[],plans:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date=v=>v?new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
   function toast(message){const n=$('rewardsAdminToast');if(!n)return;n.textContent=message;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,3200);}
@@ -38,6 +38,13 @@
     if(checked)selected.add(userId);else selected.delete(userId);
     renderAudiencePicker(type);
   }
+  function renderTargetOptions(type){
+    const p=type==='referral'?'reward':'loyalty',kind=$(p+'TargetType').value;
+    const items=kind==='book'?state.books:state.plans,select=$(p+'TargetIds');
+    const selected=new Set([...select.selectedOptions].map(o=>o.value));
+    select.innerHTML=items.map(item=>'<option value=\"'+esc(item.id)+'\">'+esc(kind==='book'?item.title:item.name)+'</option>').join('');
+    [...select.options].forEach(o=>o.selected=selected.has(o.value));select.disabled=!items.length;
+  }
   function renderRules(type){
     const host=$(type==='referral'?'rewardRulesList':'loyaltyRulesList');
     const rows=state.rules.filter(r=>r.rule_type===type);
@@ -60,6 +67,7 @@
     const prefix=type==='referral'?'reward':'loyalty';
     const form=$(type==='referral'?'rewardRuleForm':'loyaltyRuleForm');form.reset();
     $(prefix+'Validity').value=30;
+    $(prefix+'TargetType').value='subscription';renderTargetOptions(type);
     $(prefix+'RuleSave').textContent=type==='referral'?'إضافة قاعدة الإحالات':'إضافة قاعدة الولاء';
     $(prefix+'RuleCancel').hidden=true;
   }
@@ -70,6 +78,8 @@
     $(p+'Threshold').value=r.threshold_value;$(p+'Discount').value=r.discount_percent;
     $(p+'Validity').value=r.validity_days;$(p+'Max').value=r.max_rewards_per_user??'';
     $(p+'RuleActive').checked=!!r.is_active;
+    $(p+'TargetType').value=r.target_type||'subscription';renderTargetOptions(type);
+    [...$(p+'TargetIds').options].forEach(o=>o.selected=(r.target_ids||[]).includes(o.value));
     $(p+'RuleSave').textContent='حفظ تعديل القاعدة';$(p+'RuleCancel').hidden=false;
   }
   async function load(){
@@ -85,6 +95,9 @@
       ]);
       const err=results.find(x=>x.error)?.error;if(err)throw err;
       const [settings,rules,users,referrals,rewards,coupons]=results.map(x=>x.data||[]);
+      const [bookCoupons,books,plans]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price')]);
+      for(const result of [bookCoupons,books,plans])if(result.error)throw result.error;
+      state.books=books.data||[];state.plans=plans.data||[];state.coupons=[...coupons,...(bookCoupons.data||[])];
       state.rules=rules;state.users=users;state.referrals=referrals;state.rewards=rewards;state.coupons=coupons;
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
       $('rewardLoyaltyEnabled').checked=!!settings?.loyalty_enabled;
@@ -123,7 +136,7 @@
     event.preventDefault();const p=type==='referral'?'reward':'loyalty';
     const threshold=Number($(p+'Threshold').value),discount=Number($(p+'Discount').value),validity=Number($(p+'Validity').value),raw=$(p+'Max').value.trim(),max=raw?Number(raw):null;
     if(!Number.isInteger(threshold)||threshold<1||!Number.isFinite(discount)||discount<=0||discount>100||!Number.isInteger(validity)||validity<1||(max!==null&&(!Number.isInteger(max)||max<1)))return toast('راجع قيم القاعدة.');
-    const payload={id:state.editing[type],rule_type:type,threshold_value:threshold,discount_percent:discount,validity_days:validity,max_rewards_per_user:max,is_active:$(p+'RuleActive').checked};
+    const payload={id:state.editing[type],rule_type:type,threshold_value:threshold,discount_percent:discount,validity_days:validity,max_rewards_per_user:max,is_active:$(p+'RuleActive').checked,target_type:$(p+'TargetType').value,target_ids:[...$(p+'TargetIds').selectedOptions].map(o=>o.value)};
     const button=$(p+'RuleSave');button.disabled=true;
     try{const {error}=await sb.rpc('admin_save_reward_rule',{p_rule:payload});if(error)throw error;toast('تم حفظ قاعدة '+(type==='referral'?'الإحالات':'الولاء')+'.');resetRule(type);await load();}
     catch(e){toast(e.message||'تعذر حفظ القاعدة.');}finally{button.disabled=false;}
@@ -133,6 +146,7 @@
     ['referral','loyalty'].forEach(type=>{
       const prefix=type==='referral'?'reward':'loyalty';
       $(prefix+'AudienceMode').addEventListener('change',()=>updateAudienceVisibility(type));
+      $(prefix+'TargetType').addEventListener('change',()=>renderTargetOptions(type));
       $(prefix+'AudienceSearch').addEventListener('input',()=>renderAudiencePicker(type));
       $(prefix+'AudienceSelectVisible').addEventListener('click',()=>{
         const query=$(prefix+'AudienceSearch').value.trim().toLocaleLowerCase();
