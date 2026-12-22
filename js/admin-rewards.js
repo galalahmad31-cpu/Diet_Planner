@@ -200,7 +200,6 @@
     gridChildren.filter(node=>node!==inviteeA&&node!==inviteeB).forEach(node=>referralSettings.append(node));
     invitee.append(inviteeA,inviteeB);referrer.append(referrerCard);refSection.append(referrer);
     const referralActions=referralForm.querySelector('.rewards-actions');if(referralActions){invitee.append(referralActions);const saveButton=referralActions.querySelector('#rewardSettingsSave');if(saveButton)saveButton.textContent='حفظ إعدادات مكافأة المدعو';}
-    const referralSettingsCard=referralForm.closest('.rewards-admin-panel');if(referralSettingsCard)referralSettingsCard.hidden=true;
     rewardsPanel.querySelector('.rewards-workspace-head')?.remove();
     const loyaltyNav=document.createElement('nav');loyaltyNav.className='promotion-section-nav';loyaltyNav.setAttribute('aria-label','أقسام الولاء');
     loyaltyNav.innerHTML='<button type="button" class="is-active" data-loyalty-subview="settings" aria-pressed="true">إعدادات الولاء</button><button type="button" data-loyalty-subview="benefit" aria-pressed="false">مكافأة الولاء</button>';
