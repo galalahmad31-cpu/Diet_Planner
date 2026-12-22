@@ -99,6 +99,7 @@
       for(const result of [bookCoupons,books,plans])if(result.error)throw result.error;
       state.books=books.data||[];state.plans=plans.data||[];state.coupons=[...coupons,...(bookCoupons.data||[])];
       state.rules=rules;state.users=users;state.referrals=referrals;state.rewards=rewards;state.coupons=coupons;
+      renderTargetOptions('referral');renderTargetOptions('loyalty');
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
       $('rewardLoyaltyEnabled').checked=!!settings?.loyalty_enabled;
       $('rewardAudienceMode').value=settings?.audience_mode||'all';
