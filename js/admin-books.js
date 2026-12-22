@@ -336,7 +336,6 @@
    }
    $("couponAdminBooks").innerHTML=state.books.filter(book=>!book.is_free).map(book=>'<option value="'+esc(book.id)+'">'+esc(book.title)+'</option>').join("");
    $("couponAdminPlans").innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+" · "+esc(money(plan.price))+'</option>').join("");
-   const professionalOptions=state.professionalUsers.map(user=>'<option value="'+esc(user.id)+'">'+esc(user.full_name||"مختص بدون اسم")+' · '+esc(user.email||"")+'</option>').join("");
    syncCouponAudienceFields();
    syncCouponTargetFields();
    const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id),...state.subscriptionCouponUses.map(use=>use.user_id)])];
