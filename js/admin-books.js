@@ -131,6 +131,16 @@
  if(!items.length){list.hidden=true;setState("couponsAdminUsesState","لم يُستخدم أي كوبون حتى الآن.");return}setState("couponsAdminUsesState","",true);list.hidden=false;
  list.innerHTML=items.map(u=>{const p=state.profiles.get(u.user_id)||{},status=u.coupon_kind==="book"&&u.state==="submitted"&&u.book_orders?.status==="pending"?"أرسل الإيصال — قيد المراجعة":u.status_label;return '<article class="book-coupon-use-item"><div><strong>'+esc(u.code_snapshot)+' · '+esc(u.entity_label)+' <span class="coupon-kind-tag">'+(u.coupon_kind==="book"?"كتب":"اشتراكات")+'</span></strong><small>'+esc(p.full_name||p.email||u.user_id)+' · '+esc(date(u.used_at))+'</small><small>الأصل: '+esc(money(u.original_amount))+' · الخصم: '+esc(money(u.discount_amount))+' · النهائي: '+esc(money(u.final_amount))+'</small></div><span class="book-coupon-use-state">'+esc(status)+'</span></article>'}).join("");
  }
+ function syncCouponAudienceFields(){
+  const mode=$("couponAudienceMode").value;$("couponIncludedUsersField").hidden=mode!=="selected";
+  $("couponAudienceSummary").textContent=mode==="selected"?"سيظهر للمختصين المحددين فقط، مع استبعاد قائمة الاستثناء.":"سيظهر لكل المختصين ما عدا قائمة الاستثناء.";
+ }
+ function setCouponAudience(kind,id){
+  const rule=state.audienceRules.get(kind+":"+id);$("couponAudienceMode").value=rule?.audience_mode==="selected"?"selected":"all_professionals";
+  const included=new Set(rule?.included_user_ids||[]),excluded=new Set(rule?.excluded_user_ids||[]);
+  [...$("couponIncludedUsers").options].forEach(o=>o.selected=included.has(o.value));
+  [...$("couponExcludedUsers").options].forEach(o=>o.selected=excluded.has(o.value));syncCouponAudienceFields();
+ }
  function syncCouponTargetFields(){
   const book=$("couponAdminKind").value==="book";
   $("couponAdminBooksField").hidden=!book;$("couponAdminAllBooksField").hidden=!book;
@@ -163,7 +173,7 @@
    $("couponAdminCode").value=coupon.code;$("couponAdminTitle").value=coupon.title||"";
    $("couponAdminType").value=coupon.discount_type;$("couponAdminValue").value=coupon.discount_value;
    $("couponAdminStart").value=toDateTimeLocal(coupon.starts_at);$("couponAdminEnd").value=toDateTimeLocal(coupon.expires_at);
-   $("couponAdminLimit").value=coupon.max_uses??"";
+   $("couponAdminLimit").value=coupon.max_uses??"";setCouponAudience(kind,coupon.id);
    $("couponAdminAllBooks").checked=kind==="book"?coupon.applies_to_all:true;
    $("couponAdminAllPlans").checked=kind==="subscription"?coupon.applies_to_all!==false:true;
    [...$("couponAdminBooks").options].forEach(o=>o.selected=selectedBooks.includes(o.value));
@@ -201,6 +211,8 @@
   const payload={code,title,discount_type:type,discount_value:value,applies_to_all:appliesToAll,
    plan_ids:kind==="subscription"&&!allPlans?selectedPlans:[],
    starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max};
+  const audienceMode=$("couponAudienceMode").value,includedIds=[...$("couponIncludedUsers").selectedOptions].map(o=>o.value),excludedIds=[...$("couponExcludedUsers").selectedOptions].map(o=>o.value);
+  if(audienceMode==="selected"&&!includedIds.length)return toast("حدد مختصًا واحدًا على الأقل.");
   const btn=$("couponAdminSave");state.couponBusy=true;btn.disabled=true;
   try{
    if(kind==="subscription"){
@@ -213,6 +225,9 @@
     const result=await sb.rpc("admin_create_book_coupon",{p_coupon:{...payload,applies_to_all:allBooks},p_book_ids:selectedBooks});
     if(result.error)throw result.error;
    }
+   const lookup=await sb.from(kind==="subscription"?"subscription_coupons":"book_coupons").select("id").eq("code",code).single();if(lookup.error)throw lookup.error;
+   const savedCouponId=state.editingCouponId||lookup.data.id;
+   const audience=await sb.rpc("admin_save_coupon_audience",{p_coupon_kind:kind,p_coupon_id:savedCouponId,p_audience_mode:audienceMode,p_included_user_ids:includedIds,p_excluded_user_ids:excludedIds});if(audience.error)throw audience.error;
    const editing=!!state.editingCouponId;resetCouponForm();
    toast(editing?"تم تحديث الكوبون مع الحفاظ على سجل الاستخدام.":"تم إنشاء الكوبون.");
    state.loaded=false;await loadAll(true);
@@ -442,7 +457,7 @@
   $("booksNewBtn").addEventListener("click",()=>openForm());
   $("couponAdminForm").addEventListener("submit",saveCoupon);$("couponAdminCancel").addEventListener("click",resetCouponForm);
   $("couponAdminRefresh").addEventListener("click",()=>{state.loaded=false;void loadAll(true)});
-  $("couponAdminKind").addEventListener("change",syncCouponTargetFields);
+  $("couponAdminKind").addEventListener("change",syncCouponTargetFields);$("couponAudienceMode").addEventListener("change",syncCouponAudienceFields);
   $("couponAdminAllBooks").addEventListener("change",syncCouponTargetFields);
   $("couponAdminAllPlans").addEventListener("change",syncCouponTargetFields);
   $("couponsAdminList").addEventListener("click",e=>{const edit=e.target.closest("[data-coupon-edit]"),toggle=e.target.closest("[data-coupon-toggle]");if(edit){const kind=edit.dataset.couponKind,c=(kind==="book"?state.coupons:state.subscriptionCoupons).find(x=>x.id===edit.dataset.couponEdit);if(c)openCouponForm(c,kind)}else if(toggle)toggleCoupon(toggle.dataset.couponToggle,toggle.dataset.couponKind,toggle.dataset.active==="true")});
