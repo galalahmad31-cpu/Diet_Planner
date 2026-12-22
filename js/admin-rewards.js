@@ -3,7 +3,7 @@
   const access = window.DietPlannerAccess;
   const sb = access?.supabaseClient;
   const $ = (id) => document.getElementById(id);
-  const state = { loaded: false, busy: false, users: [], rules: [], codes: [], referrals: [], rewards: [], rewardCoupons: [], editingRuleId: null };
+  const state = { busy: false, users: [], rules: [], codes: [], referrals: [], rewards: [], rewardCoupons: [], editingRuleId: null };
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date = (v) => v ? new Date(v).toLocaleString('ar-EG', {dateStyle:'medium',timeStyle:'short'}) : '—';
   function toast(message) {
@@ -126,7 +126,6 @@
       $('rewardSelectedUsersField').hidden = $('rewardAudienceMode').value !== 'selected';
       renderRules(); renderCodes(); renderStats(); renderLedger();
       setState('تم تحميل البيانات. المكافآت تصدر تلقائيًا بعد اعتماد أول اشتراك مدفوع للإحالة.');
-      state.loaded = true;
     } catch (error) {
       console.error('Rewards admin load failed:', error);
       setState('تعذر تحميل برنامج المكافآت: ' + (error.message || 'خطأ غير معروف'));
