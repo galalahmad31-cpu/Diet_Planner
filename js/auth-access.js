@@ -321,6 +321,7 @@
       const { error: referralError } = await supabaseClient.rpc("apply_my_referral_code", { p_code: referralCode });
       if (referralError) console.error("Referral attribution could not be applied:", referralError);
     }
+    if (referralCode) { try { sessionStorage.removeItem("dp_referral_code"); } catch (_) {} }
 
     if (accountType === "pending") {
       // The OAuth redirect carries the selected type; no browser storage dependency.
