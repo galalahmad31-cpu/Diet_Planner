@@ -1,0 +1,60 @@
+/* Member rewards workspace: compact, full-width and mobile-first. */
+.my-rewards-wrap{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto;padding:clamp(12px,2.5vw,22px)!important}
+.my-rewards-wrap>h2{margin:0 0 12px;font-size:clamp(16px,1.8vw,19px);line-height:1.5}
+.my-rewards-program{box-sizing:border-box;width:100%;min-width:0;margin:12px 0;padding:clamp(11px,2vw,16px);border-radius:13px}
+.my-rewards-program>h3{margin:0 0 9px;font-size:15px;line-height:1.55}
+.my-rewards-muted{margin:8px 0 0;font-size:11px;line-height:1.75}
+.my-rewards-code{gap:7px;padding:12px;border-radius:12px}
+.my-rewards-code span{font-size:11px}
+.my-rewards-code strong{font-size:18px;letter-spacing:1px}
+.my-rewards-code button{padding:9px 14px;font-size:11px}
+.my-rewards-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.my-rewards-stats>div{min-width:0;padding:11px;border-radius:11px}
+.my-rewards-stats span{font-size:10px;line-height:1.5}
+.my-rewards-stats strong{margin-top:3px;font-size:20px;line-height:1.3}
+.my-rewards-section{margin-top:13px}
+.my-rewards-section h3{margin:0 0 8px;font-size:14px}
+.my-rewards-section h4{margin:0 0 8px;font-size:13px}
+.my-rewards-progress{box-sizing:border-box;margin:0 0 8px;padding:11px;border-radius:11px}
+.my-rewards-progress-head{align-items:center}
+.my-rewards-progress-head strong{font-size:13px}
+.my-rewards-progress-head span{font-size:10px;text-align:left}
+.my-rewards-plan-label{display:inline-flex;max-width:100%;margin-top:7px;padding:4px 8px;border-radius:7px;background:var(--dp-surface-2,#f1f6f3);color:var(--dp-primary,#087f6b);font-size:10px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.my-rewards-progress-meta{margin-top:7px;font-size:10px}
+.my-rewards-progress-meta strong{font-size:11px}
+.my-rewards-progress-track{height:6px;margin-top:8px}
+.my-reward-item{padding:11px;border-radius:11px}
+.my-reward-details{gap:4px}
+.my-reward-item small{font-size:10px;line-height:1.6}
+.my-reward-coupon b{font-size:14px}
+.my-reward-copy{padding:6px 9px;font-size:10px}
+.my-invitee-benefit-item{padding:11px;border:1px solid var(--dp-border,#dfe8e6);border-radius:11px}
+.my-rewards-card-heading{gap:8px;margin-bottom:8px}
+.my-rewards-card-heading h3{font-size:14px}
+.my-rewards-benefit-code{margin-top:8px;padding:10px}
+.my-rewards-benefit-code b{font-size:14px}
+.my-rewards-facts{margin-top:8px}
+.my-rewards-facts>div{grid-template-columns:minmax(100px,.4fr) 1fr;gap:8px;padding:7px 0}
+.my-rewards-facts dt{font-size:10px}
+.my-rewards-facts dd{font-size:11px}
+@media(max-width:600px){
+ .my-rewards-wrap{padding:11px!important}
+ .my-rewards-wrap>h2{font-size:16px}
+ .my-rewards-program{margin:9px 0;padding:11px}
+ .my-rewards-program>h3{font-size:14px}
+ .my-rewards-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .my-rewards-stats>div{padding:10px}
+ .my-rewards-stats strong{font-size:18px}
+ .my-rewards-progress-head,.my-rewards-progress-meta{flex-direction:row;align-items:center;gap:7px}
+ .my-rewards-progress-head span{text-align:left}
+ .my-rewards-progress-meta strong{text-align:left}
+ .my-reward-item{flex-direction:row;align-items:flex-start}
+ .my-reward-status{align-self:flex-start}
+ .my-rewards-benefit-code{flex-direction:row;align-items:center}
+ .my-rewards-facts>div{grid-template-columns:minmax(90px,.4fr) 1fr;gap:8px}
+}
+@media(max-width:360px){
+ .my-rewards-progress-head,.my-rewards-progress-meta{align-items:flex-start;flex-direction:column}
+ .my-rewards-benefit-code{align-items:flex-start;flex-direction:column}
+ .my-reward-item{flex-direction:column}
+}
