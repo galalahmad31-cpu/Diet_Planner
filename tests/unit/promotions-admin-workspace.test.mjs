@@ -14,16 +14,16 @@ test('promotions workspace creates the requested four primary sections and searc
 
 test('coupon administration has separate management, coupon list and usage history views', () => {
   for (const label of ['إدارة الكوبون','سجل استخدام الكوبونات']) assert.ok(admin.includes(label));
-  assert.match(admin, /data-coupon-panel='manage'/);
-  assert.match(admin, /data-coupon-panel='list'/);
-  assert.match(admin, /data-coupon-panel='uses'/);
+  assert.match(admin, /dataset.couponPanel='manage'/);
+  assert.match(admin, /dataset.couponPanel='list'/);
+  assert.match(admin, /dataset.couponPanel='uses'/);
 });
 
 test('referral and loyalty programs have distinct settings and reward views', () => {
   for (const label of ['إعداد الإحالات','مكافأة المدعو','مكافأة الداعي','إعدادات الولاء','مكافأة الولاء']) assert.ok(admin.includes(label));
-  assert.match(admin, /data-referral-panel='invitee'/);
-  assert.match(admin, /data-referral-panel='referrer'/);
-  assert.match(admin, /data-loyalty-panel='benefit'/);
+  assert.match(admin, /dataset.referralPanel='invitee'/);
+  assert.match(admin, /dataset.referralPanel='referrer'/);
+  assert.match(admin, /dataset.loyaltyPanel='benefit'/);
 });
 
 test('workspace styling stays compact and responsive', () => {
