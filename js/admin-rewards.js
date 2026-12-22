@@ -121,8 +121,8 @@
       renderTargetOptions('referral');renderTargetOptions('loyalty');
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
       $('rewardLoyaltyEnabled').checked=!!settings?.loyalty_enabled;
-      $('rewardAudienceMode').value=settings?.audience_mode||'all_users';
-      $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode||'all_users';
+      $('rewardAudienceMode').value=settings?.audience_mode==='all'?'all_users':(settings?.audience_mode||'all_users');
+      $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode==='all'?'all_users':(settings?.loyalty_audience_mode||'all_users');
       $('rewardMaxReferrals').value=settings?.max_referrals_per_user??'';
       $('referralInviteeDiscount').value=settings?.referral_invitee_discount_percent??0;
       const inviteePlans=new Set(settings?.referral_invitee_plan_ids||[]);
