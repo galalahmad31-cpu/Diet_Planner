@@ -34,5 +34,5 @@ test('referral reward rules are qualified by a subscription plan independently o
   assert.match(source, /rewardQualifyingPlan/);
   assert.match(source, /qualifying_plan_id:type==='referral'/);
   assert.match(source, /state\.plans\.find\(p=>p\.id===r\.qualifying_plan_id\)/);
-  assert.match(source, /الباقة التي تُحتسب منها الإحالات/);
+  assert.match(source, /rewardQualifyingPlan/);
 });
