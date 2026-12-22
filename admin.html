@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="css/admin.css?v=20261127-doctors-table-grid-v2">
 <link rel="stylesheet" href="css/admin-jobs.css?v=20261121-jobs-v1">
-<link rel="stylesheet" href="css/admin-books.css?v=20261220-subscription-coupons-v1">
+<link rel="stylesheet" href="css/admin-books.css?v=20261222-coupon-audience-v1">
 <link rel="stylesheet" href="css/rewards.css?v=20261222-audience-hidden-fix-v1">
 <link rel="stylesheet" href="css/admin-contact.css?v=20261124-contact-v1">
 <link rel="stylesheet" href="css/admin-communication.css?v=20261221-audience-exclusions-v1">
@@ -250,6 +250,13 @@
    <label class="book-coupon-admin-books" id="couponAdminBooksField"><span>الكتب المستهدفة</span><select id="couponAdminBooks" multiple size="5" disabled></select></label>
    <label class="book-coupon-admin-all" id="couponAdminAllPlansField" hidden><input id="couponAdminAllPlans" type="checkbox" checked><span>تطبيق على جميع باقات الاشتراك المدفوعة</span></label>
    <label class="book-coupon-admin-books" id="couponAdminPlansField" hidden><span>باقات الاشتراك المستهدفة</span><select id="couponAdminPlans" multiple size="5" disabled></select></label>
+    <fieldset class="coupon-audience-field">
+     <legend>الجمهور المستهدف</legend>
+     <label><span>نطاق الجمهور</span><select id="couponAudienceMode"><option value="all_professionals">كل المختصين</option><option value="selected">مختصون محددون فقط</option></select></label>
+     <label id="couponIncludedUsersField" hidden><span>المختصون المستهدفون</span><select id="couponIncludedUsers" multiple size="5"></select></label>
+     <label><span>المختصون المستثنون (اختياري)</span><select id="couponExcludedUsers" multiple size="5"></select></label>
+     <p id="couponAudienceSummary">الاستثناء له الأولوية دائمًا.</p>
+    </fieldset>
    <div class="book-coupon-admin-actions"><button id="couponAdminSave" class="btn btn-primary" type="submit">إنشاء الكوبون</button><button id="couponAdminCancel" class="btn btn-outline" type="button" hidden>إلغاء التعديل</button></div>
   </form><p id="couponAdminNotice" class="book-coupon-edit-notice" hidden></p>
   <div id="couponsAdminState" class="books-admin-state">جاري تحميل الكوبونات...</div><div id="couponsAdminList" class="book-coupons-admin-list" hidden></div>
@@ -389,6 +396,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-referral-invitee-offer-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261222-coupon-audience-v1"></script><script src="js/admin-rewards.js?v=20261222-referral-invitee-offer-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
   
 </body></html>
