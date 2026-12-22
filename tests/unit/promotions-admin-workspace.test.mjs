@@ -25,7 +25,7 @@ test('coupon administration has separate management, coupon list and usage histo
 });
 
 test('referral reward views omit duplicate referral settings and retain invitee/referrer and loyalty views', () => {
-  for (const label of ['إعدادات الإحالات','مكافأة المدعو','مكافأة الداعي','إعدادات الولاء','مكافأة الولاء']) assert.ok(admin.includes(label));
+  for (const label of ['إعدادات الإحالات','مكافأة المشترك الجديد','مكافأة صاحب الدعوة','إعدادات الولاء','مكافأة الولاء']) assert.ok(admin.includes(label));
   assert.match(admin, /data-referral-subview=\"settings\"/);
   assert.match(admin, /dataset.referralPanel='invitee'/);
   assert.match(admin, /dataset.referralPanel='referrer'/);
