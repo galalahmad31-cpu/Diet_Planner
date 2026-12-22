@@ -58,13 +58,17 @@
      .filter(item => !planId || String(item.plan_id) === String(planId));
     let inviteeLine;
     if (matchingInviteeRewards.length) {
-     const offers = matchingInviteeRewards.map(item =>
-      'خصم ' + Number(item.discount_percent || 0).toLocaleString('ar-EG') +
-      '% على باقة ' + escapeHTML(item.plan_name || '—')
-     ).join('، ');
-     inviteeLine = 'يحصل المشترك الجديد على ' + offers +
-      ' إذا اشترك من خلال رابط دعوتك' +
-      (planId && planName ? ' في باقة ' + escapeHTML(planName) : '') + '.';
+     if (planId && planName) {
+      const inviteeDiscount = Number(matchingInviteeRewards[0].discount_percent || 0).toLocaleString('ar-EG');
+      inviteeLine = 'يحصل المشترك الجديد على خصم ' + inviteeDiscount +
+       '% إذا اشترك من خلال رابط دعوتك في باقة ' + escapeHTML(planName) + '.';
+     } else {
+      const offers = matchingInviteeRewards.map(item =>
+       'خصم ' + Number(item.discount_percent || 0).toLocaleString('ar-EG') +
+       '% على باقة ' + escapeHTML(item.plan_name || '—')
+      ).join('، ');
+      inviteeLine = 'يحصل المشترك الجديد على ' + offers + ' عند الاشتراك من خلال رابط دعوتك.';
+     }
     } else {
      inviteeLine = 'لا يوجد خصم انضمام مفعّل لهذه الباقة حاليًا.';
     }
