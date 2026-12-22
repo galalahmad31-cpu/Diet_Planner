@@ -57,15 +57,8 @@
  .my-rewards-benefit-code{align-items:flex-start;flex-direction:column}
  .my-reward-item{flex-direction:column}
 }
-/* Referral explainer: clearly separates the inviter reward from the new-member offer. */
-.my-rewards-referral-explainer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
-.my-rewards-referral-explainer>h4{grid-column:1/-1;margin:0;font-size:13px}
-.my-rewards-referral-benefit{min-width:0;padding:11px;border:1px solid var(--dp-border,#dfe8e6);border-radius:10px;background:var(--dp-surface,#fff)}
-.my-rewards-referral-benefit h4{margin:0 0 6px;color:var(--dp-primary,#087f6b);font-size:12px}
-.my-rewards-referral-benefit p,.my-rewards-referral-benefit li{margin:0;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
-.my-rewards-referral-benefit small{display:block;margin-top:6px;font-size:10px;line-height:1.7;color:var(--dp-muted,#667)}
-.my-rewards-referral-benefit ul{display:grid;gap:8px;margin:0;padding-inline-start:18px}
-.my-rewards-referral-benefit li{padding:0 0 8px;border-bottom:1px solid var(--dp-border,#dfe8e6)}
-.my-rewards-referral-benefit li:last-child{padding-bottom:0;border-bottom:0}
-.my-rewards-referral-benefit li small{margin-top:3px}
-@media(max-width:600px){.my-rewards-referral-explainer{grid-template-columns:minmax(0,1fr)}.my-rewards-referral-explainer>h4{grid-column:auto}}
+
+/* Referral explanations sit inside each progress item, directly above its counter. */
+.my-rewards-referral-copy{display:grid;gap:6px;margin:0 0 10px}
+.my-rewards-referral-copy p{margin:0;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.my-rewards-referral-copy p+p{padding-top:6px;border-top:1px solid var(--dp-border,#dfe8e6)}
