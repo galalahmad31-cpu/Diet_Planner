@@ -9,6 +9,7 @@ const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'ut
 const rewardsClient = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
 const subscriptionPlans = readFileSync(new URL('../../js/subscription-plans.js', import.meta.url), 'utf8');
 const referralRuleScopeMigration = readFileSync(new URL('../../supabase/migrations/20261222173000_reward_rules_unique_per_qualifying_plan.sql', import.meta.url), 'utf8');
+const rewardAudienceDashboardMigration = readFileSync(new URL('../../supabase/migrations/20261222223000_apply_reward_audience_modes_to_user_dashboards.sql', import.meta.url), 'utf8');
 
 
 test('reward administration uses exact database totals instead of presenting capped rows as totals', () => {
@@ -105,4 +106,11 @@ test('referral milestones are unique within each qualifying plan, not globally',
   assert.match(referralRuleScopeMigration, /drop constraint if exists reward_rules_rule_type_threshold_value_key/i);
   assert.match(referralRuleScopeMigration, /create unique index if not exists reward_rules_scope_threshold_unique_idx/i);
   assert.match(referralRuleScopeMigration, /coalesce\(qualifying_plan_id,\s*'00000000-0000-0000-0000-000000000000'::uuid\)/i);
+});
+
+test('professional reward dashboards use centralized eligibility for every audience mode', () => {
+  assert.match(rewardAudienceDashboardMigration, /get_my_rewards_dashboard/i);
+  assert.match(rewardAudienceDashboardMigration, /get_my_promotions_summary/i);
+  assert.match(rewardAudienceDashboardMigration, /private\.reward_audience_allows\(v_user,v_settings\.audience_mode,v_settings\.allowed_referrer_ids\)/i);
+  assert.match(rewardAudienceDashboardMigration, /private\.reward_audience_allows\(v_user,v_settings\.loyalty_audience_mode,v_settings\.loyalty_allowed_user_ids\)/i);
 });
