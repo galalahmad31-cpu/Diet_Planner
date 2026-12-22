@@ -78,6 +78,26 @@
   }
 
 
+  async function loadProfessionalPromotionsEntry(user) {
+    const section = document.getElementById("dashboardPromotionsSection");
+    if (!section || !user?.id) return;
+    const supabase = window.DietPlannerAccess?.supabaseClient;
+    if (!supabase) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("account_type")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      section.hidden = data?.account_type !== "professional";
+    } catch (error) {
+      section.hidden = true;
+      console.warn("Professional promotions entry could not be verified:", error);
+    }
+  }
+
   // ---------------------------------------------------------
   // Dashboard notifications — persisted notification store is authoritative.
   // ---------------------------------------------------------
@@ -354,6 +374,7 @@
       }
 
       await renderAccountName(status.user, status.isAdmin === true);
+      await loadProfessionalPromotionsEntry(status.user);
       // Load the dashboard notification summary after authentication.
       dashboardUserId = status.user.id;
       await loadDashboardNotifications(status.user);

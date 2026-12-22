@@ -120,7 +120,7 @@
 
   let output = renderInviteeBenefit(inviteeBenefit);
   if (referralsOn) {
-   output += '<section class="my-rewards-program"><h3>برنامج الإحالات</h3>';
+   output += '<section class="my-rewards-program"><h3>دعواتك</h3>';
    if (referralCode) {
     output += '<div class="my-rewards-code"><span>كود الدعوة الشخصي</span>' +
      '<strong dir="ltr">' + escapeHTML(referralCode) + '</strong>' +
@@ -138,7 +138,7 @@
   }
 
   if (loyaltyOn) {
-   output += '<section class="my-rewards-program"><h3>برنامج الولاء</h3>' +
+   output += '<section class="my-rewards-program"><h3>مزايا نشاطك</h3>' +
     '<div class="my-rewards-stats"><div><span>أيام الاشتراك المدفوعة</span><strong>' +
     Number(data?.paid_days || 0).toLocaleString('ar-EG') + '</strong></div></div>';
    if (loyaltyRules.length) {
@@ -156,6 +156,7 @@
   }
 
   host.innerHTML = output;
+  if (location.hash === '#rewards') $('profileTabRewards')?.click();
   host.onclick = async event => {
    const button = event.target.closest('[data-copy-coupon],[data-copy-referral]');
    if (!button || !host.contains(button)) return;
