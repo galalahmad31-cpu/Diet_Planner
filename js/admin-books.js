@@ -478,7 +478,6 @@
   if(!status.authenticated||!status.isAdmin)return;
   $("booksNewBtn").addEventListener("click",()=>openForm());
   $("couponAdminForm").addEventListener("submit",saveCoupon);$("couponAdminCancel").addEventListener("click",resetCouponForm);
-  $("couponAudienceMode").addEventListener("change",syncCouponAudienceFields);
   ["included","excluded"].forEach(type=>{
    const prefix=type==="included"?"couponIncluded":"couponExcluded";
    $(prefix+"Search").addEventListener("input",()=>renderCouponAudiencePicker(type));
