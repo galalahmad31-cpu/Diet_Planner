@@ -210,9 +210,6 @@
     $('rewardRulesList')?.addEventListener('click', e => { const b=e.target.closest('[data-edit-rule]'); if(b) editRule(b.dataset.editRule); });
     $('referralCampaignList')?.addEventListener('click', e => { const b=e.target.closest('[data-toggle-code]'); if(b) toggleCode(b.dataset.toggleCode,b.dataset.active==='true'); });
   }
-  document.addEventListener('DOMContentLoaded', () => {
-    bind();
-    document.querySelector('[data-tab="rewards"]')?.addEventListener('click', () => { if(!state.loaded) void load(); });
-  });
+  document.addEventListener('DOMContentLoaded', bind);
   window.DPAdminRewards = Object.freeze({load});
 })();
