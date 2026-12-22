@@ -257,55 +257,97 @@
  <div class="books-admin-panel"><div class="books-admin-panel-head"><div><h2>سجل استخدام الكوبونات</h2><p>سجل موحد لاستخدامات الكتب والاشتراكات.</p></div></div><div id="couponsAdminUsesState" class="books-admin-state">جاري تحميل سجل الاستخدام...</div><div id="couponsAdminUsesList" class="book-coupon-uses-admin-list" hidden></div></div>
 </div>
  <div id="promotionRewardsPanel" data-promotion-panel="rewards" hidden>
- <div class="rewards-stats" id="rewardStats"></div>
- <div class="rewards-admin-grid">
-  <section class="rewards-admin-panel">
-   <h2>إعدادات البرنامج</h2><p>تحكم في تشغيل الإحالات، الجمهور المسموح له بالدعوة، والحدود العامة.</p>
-   <form id="rewardSettingsForm">
-    <div class="rewards-form-grid">
-     <label class="rewards-check wide"><input id="rewardProgramEnabled" type="checkbox"><span>تفعيل برنامج الولاء والإحالات</span></label>
-     <label>الجمهور المسموح له<select id="rewardAudienceMode"><option value="all">كل المستخدمين المؤهلين</option><option value="selected">مستخدمون محددون</option><option value="invited">أكواد حملات بدعوة الإدارة فقط</option></select></label>
-     <label>الحد الأقصى لإحالات كل مستخدم<input id="rewardMaxReferrals" type="number" min="1" step="1" placeholder="بلا حد"></label>
-     <label class="wide" id="rewardSelectedUsersField" hidden>المستخدمون المسموح لهم بالدعوة<select id="rewardAllowedUsers" multiple size="6"></select></label>
-    </div>
-    <div class="rewards-actions"><button class="btn btn-primary" id="rewardSettingsSave" type="submit">حفظ إعدادات البرنامج</button><button class="btn btn-outline" id="rewardsAdminRefresh" type="button">تحديث البيانات</button></div>
-   </form>
-  </section>
-  <section class="rewards-admin-panel">
-   <h2>قاعدة مكافأة جديدة / تعديل</h2><p>الإحالة تُحسب بعد أول اشتراك مدفوع معتمد. الولاء يعتمد على مجموع أيام الاشتراكات المدفوعة، دون التجارب المجانية.</p>
-   <form id="rewardRuleForm">
-    <div class="rewards-form-grid">
-     <label>نوع القاعدة<select id="rewardRuleType"><option value="referral">عدد الإحالات الناجحة</option><option value="loyalty">أيام الاشتراك المدفوعة</option></select></label>
-     <label>الحد المطلوب<input id="rewardThreshold" type="number" min="1" step="1" required></label>
-     <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label>
-     <label>صلاحية الكوبون بالأيام<input id="rewardValidity" type="number" min="1" step="1" value="30" required></label>
-     <label>أقصى عدد مكافآت لكل مستخدم<input id="rewardMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
-     <label class="rewards-check"><input id="rewardRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
-    </div>
-    <div class="rewards-actions"><button class="btn btn-primary" id="rewardRuleSave" type="submit">إضافة القاعدة</button><button class="btn btn-outline" id="rewardRuleCancel" type="button" hidden>إلغاء التعديل</button></div>
-   </form>
-   <div id="rewardRulesList" class="rewards-admin-list"></div>
-  </section>
- </div>
- <section class="rewards-admin-panel">
-  <h2>إنشاء كود حملة</h2><p>يمكن ربط الحملة بمستخدم محدد حتى تُنسب الإحالات الناجحة إليه، أو تركها عامة.</p>
-  <form id="campaignForm">
-   <div class="rewards-form-grid">
-    <label>كود الحملة<input id="campaignCode" maxlength="32" minlength="4" required dir="ltr" placeholder="CAMPAIGN26"></label>
-    <label>اسم الحملة<input id="campaignTitle" maxlength="120" placeholder="حملة نهاية العام"></label>
-    <label>صاحب الإحالة (اختياري)<select id="campaignOwner"></select></label>
-    <label>الحد الأقصى للإحالات<input id="campaignLimit" type="number" min="1" step="1" placeholder="بلا حد"></label>
-    <label>تاريخ الانتهاء<input id="campaignExpiry" type="datetime-local"></label>
+  <header class="rewards-workspace-head">
+   <div><h2>إدارة الولاء والإحالات</h2><p>كل برنامج مستقل في التشغيل والجمهور والقواعد، مع سجل مكافآت موحد.</p></div>
+  </header>
+  <nav class="rewards-workspace-nav" aria-label="أقسام برامج المكافآت">
+   <button type="button" data-reward-view="referrals" class="is-active" aria-pressed="true">الإحالات</button>
+   <button type="button" data-reward-view="loyalty" aria-pressed="false">الولاء</button>
+   <button type="button" data-reward-view="campaigns" aria-pressed="false">الحملات</button>
+   <button type="button" data-reward-view="history" aria-pressed="false">السجلات والمكافآت</button>
+  </nav>
+  <section class="rewards-view-panel" data-reward-panel="referrals">
+   <div class="rewards-admin-panel">
+    <h3>إعدادات الإحالات</h3><p>تحدد من يستطيع دعوة مستخدمين جدد، والحدود العامة للإحالات.</p>
+    <form id="rewardSettingsForm">
+     <div class="rewards-form-grid">
+      <label class="rewards-check wide"><input id="rewardReferralsEnabled" type="checkbox"><span>تشغيل برنامج الإحالات</span></label>
+      <label>الجمهور المسموح له<select id="rewardAudienceMode"><option value="all">كل المستخدمين المؤهلين</option><option value="selected">مستخدمون محددون</option><option value="invited">أكواد حملات بدعوة الإدارة فقط</option></select></label>
+      <label>الحد الأقصى للإحالات لكل داعٍ<input id="rewardMaxReferrals" type="number" min="1" step="1" placeholder="بلا حد"></label>
+      <label class="wide" id="rewardSelectedUsersField" hidden>المستخدمون المسموح لهم بالدعوة<select id="rewardAllowedUsers" multiple size="5"></select></label>
+     </div>
+     <div class="rewards-actions"><button class="btn btn-primary" id="rewardSettingsSave" type="submit">حفظ إعدادات الإحالات</button></div>
+    </form>
    </div>
-   <div class="rewards-actions"><button class="btn btn-primary" id="campaignSave" type="submit">إنشاء كود الحملة</button></div>
-  </form>
-  <div id="referralCampaignList" class="rewards-admin-list"></div>
- </section>
- <section class="rewards-admin-panel"><h2>سجل الإحالات</h2><div id="referralAdminRows" class="rewards-admin-list"></div></section>
- <section class="rewards-admin-panel"><h2>سجل المكافآت الصادرة</h2><div id="rewardLedgerRows" class="rewards-admin-list"></div></section>
- <div id="rewardsAdminState" class="rewards-inline-help" role="status">جاري تحميل البيانات...</div>
- <div id="rewardsAdminToast" class="books-admin-toast" role="status" aria-live="polite" hidden></div>
-</div>
+   <div class="rewards-admin-panel">
+    <h3>قواعد مكافآت الإحالات</h3><p>تُحتسب الإحالة بعد اعتماد أول اشتراك مدفوع للمستخدم المدعو.</p>
+    <form id="rewardRuleForm">
+     <input id="rewardRuleType" type="hidden" value="referral">
+     <div class="rewards-form-grid">
+      <label>عدد الإحالات الناجحة المطلوبة<input id="rewardThreshold" type="number" min="1" step="1" required></label>
+      <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label>
+      <label>صلاحية الكوبون بالأيام<input id="rewardValidity" type="number" min="1" step="1" value="30" required></label>
+      <label>أقصى عدد مكافآت لكل مستخدم<input id="rewardMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
+      <label class="rewards-check"><input id="rewardRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
+     </div>
+     <div class="rewards-actions"><button class="btn btn-primary" id="rewardRuleSave" type="submit">إضافة قاعدة الإحالات</button><button class="btn btn-outline" id="rewardRuleCancel" type="button" hidden>إلغاء التعديل</button></div>
+    </form>
+    <div id="rewardRulesList" class="rewards-admin-list"></div>
+   </div>
+  </section>
+  <section class="rewards-view-panel" data-reward-panel="loyalty" hidden>
+   <div class="rewards-admin-panel">
+    <h3>إعدادات الولاء</h3><p>مكافأة المستخدم بناءً على أيام الاشتراك المدفوعة، دون التجارب المجانية.</p>
+    <form id="loyaltySettingsForm">
+     <label class="rewards-check"><input id="rewardLoyaltyEnabled" type="checkbox"><span>تشغيل برنامج الولاء</span></label>
+     <div class="rewards-actions"><button class="btn btn-primary" id="loyaltySettingsSave" type="submit">حفظ إعدادات الولاء</button></div>
+    </form>
+   </div>
+   <div class="rewards-admin-panel">
+    <h3>قواعد مكافآت الولاء</h3>
+    <form id="loyaltyRuleForm">
+     <input id="loyaltyRuleType" type="hidden" value="loyalty">
+     <div class="rewards-form-grid">
+      <label>أيام الاشتراك المدفوعة المطلوبة<input id="loyaltyThreshold" type="number" min="1" step="1" required></label>
+      <label>نسبة الخصم %<input id="loyaltyDiscount" type="number" min="0.01" max="100" step="0.01" required></label>
+      <label>صلاحية الكوبون بالأيام<input id="loyaltyValidity" type="number" min="1" step="1" value="30" required></label>
+      <label>أقصى عدد مكافآت لكل مستخدم<input id="loyaltyMax" type="number" min="1" step="1" placeholder="بلا حد"></label>
+      <label class="rewards-check"><input id="loyaltyRuleActive" type="checkbox"><span>تفعيل القاعدة</span></label>
+     </div>
+     <div class="rewards-actions"><button class="btn btn-primary" id="loyaltyRuleSave" type="submit">إضافة قاعدة الولاء</button><button class="btn btn-outline" id="loyaltyRuleCancel" type="button" hidden>إلغاء التعديل</button></div>
+    </form>
+    <div id="loyaltyRulesList" class="rewards-admin-list"></div>
+   </div>
+  </section>
+  <section class="rewards-view-panel" data-reward-panel="campaigns" hidden>
+   <div class="rewards-admin-panel">
+    <h3>أكواد الحملات</h3><p>أنشئ كودًا عامًا لحملة تسويقية أو اربطه بصاحب إحالة محدد.</p>
+    <form id="campaignForm">
+     <div class="rewards-form-grid">
+      <label>كود الحملة<input id="campaignCode" maxlength="32" minlength="4" required dir="ltr" placeholder="CAMPAIGN26"></label>
+      <label>اسم الحملة<input id="campaignTitle" maxlength="120" placeholder="حملة نهاية العام"></label>
+      <label>صاحب الإحالة (اختياري)<select id="campaignOwner"></select></label>
+      <label>الحد الأقصى للإحالات<input id="campaignLimit" type="number" min="1" step="1" placeholder="بلا حد"></label>
+      <label>تاريخ الانتهاء<input id="campaignExpiry" type="datetime-local"></label>
+     </div>
+     <div class="rewards-actions"><button class="btn btn-primary" id="campaignSave" type="submit">إنشاء كود الحملة</button></div>
+    </form>
+    <div id="referralCampaignList" class="rewards-admin-list"></div>
+   </div>
+  </section>
+  <section class="rewards-view-panel" data-reward-panel="history" hidden>
+   <div class="rewards-stats" id="rewardStats"></div>
+   <div class="rewards-admin-grid">
+    <section class="rewards-admin-panel"><h3>سجل الإحالات</h3><div id="referralAdminRows" class="rewards-admin-list"></div></section>
+    <section class="rewards-admin-panel"><h3>سجل المكافآت</h3><div id="rewardLedgerRows" class="rewards-admin-list"></div></section>
+   </div>
+  </section>
+  <div class="rewards-workspace-footer">
+   <button class="btn btn-outline" id="rewardsAdminRefresh" type="button">تحديث البيانات</button>
+   <div id="rewardsAdminState" class="rewards-inline-help" role="status">جاري تحميل البيانات...</div>
+   <div id="rewardsAdminToast" class="books-admin-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+ </div>
 </section>
 <section id="tab-privacy" style="display:none">
  <div class="toolbar">
@@ -348,6 +390,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-rewards-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261221-audience-exclusions-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-independent-programs-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261221-audience-exclusions-v1"></script>
   
 </body></html>
