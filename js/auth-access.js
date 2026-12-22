@@ -931,7 +931,9 @@
       const currentParams = new URLSearchParams(window.location.search);
       const requestedNext = currentParams.get("next");
       const redirectTo = new URL("/login.html", window.location.origin);
-      redirectTo.searchParams.set("oauth_account_type", accountType);\n      const referralCode = signupReferralCode();\n      if (referralCode) redirectTo.searchParams.set("ref", referralCode);
+      redirectTo.searchParams.set("oauth_account_type", accountType);
+      const referralCode = signupReferralCode();
+      if (referralCode) redirectTo.searchParams.set("ref", referralCode);
       if (requestedNext) redirectTo.searchParams.set("next", requestedNext);
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
