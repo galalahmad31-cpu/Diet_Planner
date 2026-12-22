@@ -81,7 +81,7 @@ test('promotion notifications open the existing rewards page and scripts parse',
 
 
 test('coupon edits create a new ordinary offer notification revision only once', () => {
-  const revision = (read('../../supabase/migrations/20261222150000_coupon_revision_notifications.sql') + read('../../supabase/migrations/20261222160000_coupon_audience_delta_notifications.sql') + read('../../supabase/migrations/20261222180000_unify_coupon_activation_notifications.sql')).toLowerCase();
+  const revision = (read('../../supabase/migrations/20261222133525_coupon_revision_notifications.sql') + read('../../supabase/migrations/20261222134739_coupon_audience_delta_notifications.sql') + read('../../supabase/migrations/20261222140149_unify_coupon_activation_notifications.sql')).toLowerCase();
   assert.ok(revision.includes('private.dispatch_coupon_offer'));
   assert.ok(revision.includes("'promotion:coupon:'||p_coupon_kind||':'||p_coupon_id::text||':'||p_revision"));
   assert.ok(revision.includes("'عرض جديد متاح لك'"));
@@ -103,14 +103,14 @@ test('coupon edits notify the current audience first, then only newly added audi
   const couponIndex = adminBooks.indexOf('await saveCouponRecord();');
   const audienceIndex = adminBooks.indexOf('await saveAudience(savedCouponId);', couponIndex);
   assert.ok(couponIndex >= 0 && audienceIndex > couponIndex);
-  const revision = read('../../supabase/migrations/20261222160000_coupon_audience_delta_notifications.sql').toLowerCase();
+  const revision = read('../../supabase/migrations/20261222134739_coupon_audience_delta_notifications.sql').toLowerCase();
   assert.ok(revision.includes('from unnest(v_new_ids) x where not (x=any(v_old_ids))'));
   assert.ok(revision.includes('from unnest(v_old_ids) x where not (x=any(v_new_ids))'));
 });
 
 
 test('administrator copies are included for coupon, referral, and loyalty notifications without changing targeting', () => {
-  const adminMigration = read('../../supabase/migrations/20261222150000_admin_promotion_notifications.sql').toLowerCase();
+  const adminMigration = read('../../supabase/migrations/20261222141841_admin_promotion_notifications.sql').toLowerCase();
   assert.ok(adminMigration.includes("p.account_type='professional' and p.role='admin'"));
   assert.ok(adminMigration.includes("p.account_type='professional'\n on conflict(recipient_id,source_key) do nothing"));
   assert.ok(adminMigration.includes("v_ids:=array(select distinct x from unnest(coalesce(v_ids,'{}'::uuid[])||coalesce(v_admin_ids,'{}'::uuid[])) x)"));
