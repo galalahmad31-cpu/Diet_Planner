@@ -68,3 +68,8 @@ test('invitee coupons are selected by the checkout subscription plan', () => {
   assert.match(subscriptionPlans, /get_my_referral_invitee_coupon/);
   assert.match(rewardsClient, /get_my_referral_invitee_benefits/);
 });
+
+test('hidden invitee reward editor does not block settings-form submission', () => {
+  assert.doesNotMatch(source, /data-invitee-field="(?:plan_id|discount_percent|validity_days)"[^>]*required/);
+  assert.match(source, /validity_days:30/);
+});
