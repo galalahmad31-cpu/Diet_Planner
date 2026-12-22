@@ -101,6 +101,8 @@
       const [bookCoupons,books,plans]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price')]);
       for(const result of [bookCoupons,books,plans])if(result.error)throw result.error;
       state.books=books.data||[];state.plans=plans.data||[];
+      const inviteePlanSelect=$('referralInviteePlans');
+      inviteePlanSelect.innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+'</option>').join('');
       state.rules=rules;state.users=users;state.referrals=referrals;state.rewards=rewards;state.coupons=[...coupons,...(bookCoupons.data||[])];
       renderTargetOptions('referral');renderTargetOptions('loyalty');
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
@@ -108,6 +110,9 @@
       $('rewardAudienceMode').value=settings?.audience_mode||'all';
       $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode||'all';
       $('rewardMaxReferrals').value=settings?.max_referrals_per_user??'';
+      $('referralInviteeDiscount').value=settings?.referral_invitee_discount_percent??0;
+      const inviteePlans=new Set(settings?.referral_invitee_plan_ids||[]);
+      [...$('referralInviteePlans').options].forEach(option=>option.selected=inviteePlans.has(option.value));
       renderUsers();
       state.audience.referral=new Set(settings?.allowed_referrer_ids||[]);
       state.audience.loyalty=new Set(settings?.loyalty_allowed_user_ids||[]);
@@ -128,10 +133,14 @@
     const loyaltyAllowed=[...state.audience.loyalty];
     if($('rewardAudienceMode').value==='selected'&&!allowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للإحالات، أو اختر كل المستخدمين.');
     if($('loyaltyAudienceMode').value==='selected'&&!loyaltyAllowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للولاء، أو اختر كل المستخدمين.');
+    const inviteeDiscount=Number($('referralInviteeDiscount').value||0);
+    const inviteePlans=[...$('referralInviteePlans').selectedOptions].map(option=>option.value);
+    if(!Number.isFinite(inviteeDiscount)||inviteeDiscount<0||inviteeDiscount>100)return toast('خصم المدعو يجب أن يكون من 0 إلى 100%.');
     const payload={enabled:referrals||loyalty,referrals_enabled:referrals,loyalty_enabled:loyalty,
       audience_mode:$('rewardAudienceMode').value,allowed_referrer_ids:allowed,
       max_referrals_per_user:type==='referral'?max:(raw?Number(raw):null),
-      loyalty_audience_mode:$('loyaltyAudienceMode').value,loyalty_allowed_user_ids:loyaltyAllowed};
+      loyalty_audience_mode:$('loyaltyAudienceMode').value,loyalty_allowed_user_ids:loyaltyAllowed,
+      referral_invitee_discount_percent:inviteeDiscount,referral_invitee_plan_ids:inviteePlans};
     const buttons=[$('rewardSettingsSave'),$('loyaltySettingsSave')];state.settingsSaving=true;buttons.forEach(button=>button.disabled=true);
     try{const {error}=await sb.rpc('admin_update_reward_program',{p_settings:payload});if(error)throw error;toast('تم حفظ إعدادات '+(type==='referral'?'الإحالات':'الولاء')+'.');await load();}
     catch(e){toast(e.message||'تعذر حفظ الإعدادات.');}finally{state.settingsSaving=false;buttons.forEach(button=>button.disabled=false);}

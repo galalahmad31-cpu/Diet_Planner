@@ -273,6 +273,8 @@
       <label class="rewards-check wide"><input id="rewardReferralsEnabled" type="checkbox"><span>تشغيل برنامج الإحالات</span></label>
       <label>الجمهور المسموح له<select id="rewardAudienceMode"><option value="all">كل المستخدمين المؤهلين</option><option value="selected">مستخدمون محددون</option></select></label>
       <label>الحد الأقصى للإحالات لكل داعٍ<input id="rewardMaxReferrals" type="number" min="1" step="1" placeholder="بلا حد"></label>
+      <label>خصم المدعو الجديد (%)<input id="referralInviteeDiscount" type="number" min="0" max="100" step="0.01" value="0"><small>0 = غير مفعّل. يسري تلقائيًا لمدة 7 أيام من التسجيل، ويُستخدم مرة واحدة.</small></label>
+      <label class="wide">الباقات التي يشملها خصم المدعو<select id="referralInviteePlans" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق الخصم على كل الباقات المدفوعة.</small></label>
       <div class="wide rewards-audience-picker" id="rewardSelectedUsersField" hidden>
        <label for="rewardAudienceSearch">ابحث عن المستخدمين بالاسم أو البريد الإلكتروني</label>
        <input id="rewardAudienceSearch" type="search" autocomplete="off" placeholder="اكتب الاسم أو البريد الإلكتروني...">
@@ -387,6 +389,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-rewards-admin-data-fix-v3"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261220-subscription-plan-targets-v1"></script><script src="js/admin-rewards.js?v=20261222-referral-invitee-offer-v1"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
   
 </body></html>
