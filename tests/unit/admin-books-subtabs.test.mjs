@@ -42,7 +42,8 @@ test('existing book features remain in one dedicated panel each', () => {
 test('the admin router loads coupons through the existing books coupon controller', () => {
   const adminJs = readFileSync(new URL('../../js/admin.js', import.meta.url), 'utf8');
   assert.match(adminJs, /'books','coupons','privacy'/);
-  const router = adminJs.match(/function switchTab\(tab\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';\n  assert.match(router, /if\(tab==='coupons'\)\s*\{[\s\S]*?window\.DPAdminBooks\?\.load\?\.\(\);[\s\S]*?\}/);
+  const router = adminJs.match(/function switchTab\(tab\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';
+  assert.match(router, /if\(tab==='coupons'\)\s*\{[\s\S]*?window\.DPAdminBooks\?\.load\?\.\(\);[\s\S]*?\}/);
   assert.match(js, /window\.DPAdminBooks=Object\.freeze\(\{load:\(\)=>loadAll\(\)\}\)/);
   assert.match(js, /querySelector\(\x27\[data-tab="coupons"\]\x27\)/);
 });
