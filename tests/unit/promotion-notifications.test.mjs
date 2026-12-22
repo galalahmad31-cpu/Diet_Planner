@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const migration = read('../../supabase/migrations/20261222123913_centralize_promotion_notifications.sql').toLowerCase();
+const eventTypes = read('../../supabase/migrations/20261222124156_extend_notification_event_types_for_promotions.sql').toLowerCase();
 const rewards = read('../../js/rewards.js');
 const notifications = read('../../js/notifications.js');
 const profile = read('../../profile.html');
@@ -14,6 +15,9 @@ test('coupon and reward-program events share one idempotent notification dispatc
   assert.ok(migration.includes('on conflict(recipient_id,source_key) do nothing'));
   assert.ok(migration.includes('notify_coupon_audience_change'));
   assert.ok(migration.includes('notify_enabled_reward_programs'));
+  assert.ok(eventTypes.includes("'promotion_offer'::text"));
+  assert.ok(eventTypes.includes("'referral_program_enabled'::text"));
+  assert.ok(eventTypes.includes("'loyalty_program_enabled'::text"));
 });
 
 test('coupon notifications honor professional targeting and exclusions', () => {
