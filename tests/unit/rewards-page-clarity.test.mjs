@@ -58,7 +58,7 @@ test('referral progress is counted independently for the qualifying subscription
   assert.match(rewards, /عند اشتراك/);
   assert.match(rewards, /أشخاص من خلال رابط دعوتك/);
   assert.match(rewards, /يُستخدم كوبونك على/);
-  assert.match(profile, /css\/member-rewards\.css\?v=20261222-grouped-referral-benefits-v1/);
+  assert.match(profile, /css\/member-rewards\.css\?v=20261222-inline-referral-benefits-v1/);
 });
 
 
