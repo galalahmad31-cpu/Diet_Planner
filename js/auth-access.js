@@ -316,8 +316,11 @@
     }
 
     const referralCode = (new URLSearchParams(window.location.search).get("ref") || "").trim().toUpperCase();
+    const authProvider = session.user.app_metadata?.provider || "";
     const createdAt = Date.parse(session.user.created_at || "");
-    if (referralCode && Number.isFinite(createdAt) && Date.now() - createdAt < 15 * 60 * 1000) {
+    // Email sign-ups are attributed by the auth.users trigger from user metadata.
+    // OAuth redirects carry the referral code in the callback URL, so only that path needs the RPC.
+    if (authProvider === "google" && referralCode && Number.isFinite(createdAt) && Date.now() - createdAt < 15 * 60 * 1000) {
       const { error: referralError } = await supabaseClient.rpc("apply_my_referral_code", { p_code: referralCode });
       if (referralError) console.error("Referral attribution could not be applied:", referralError);
     }
