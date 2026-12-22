@@ -10,6 +10,8 @@ const activation = read('../../supabase/migrations/20261222130000_notify_reward_
 const rewards = read('../../js/rewards.js');
 const notifications = read('../../js/notifications.js');
 const profile = read('../../profile.html');
+const dashboardPage = read('../../app.html');
+const dashboard = read('../../js/app-dashboard.js');
 
 test('coupon and reward-program events share one idempotent notification dispatcher', () => {
   assert.ok(migration.includes('private.dispatch_promotion_notifications'));
@@ -52,6 +54,17 @@ test('specialist workspace has one compact entry point driven by existing reward
   assert.ok(rewards.includes('renderRewardsOverview(data, offers, inviteeBenefit)'));
   assert.ok(rewards.includes('get_my_available_coupons'));
   assert.ok(rewards.includes('get_my_rewards_dashboard'));
+});
+
+test('specialist home shows personalized promotion and reward status without creating a second inbox', () => {
+  assert.ok(dashboardPage.includes('id="dashboardPromotionsStatus"'));
+  assert.ok(dashboard.includes('get_my_available_coupons'));
+  assert.ok(dashboard.includes('get_my_referral_invitee_benefit'));
+  assert.ok(dashboard.includes('get_my_rewards_dashboard'));
+  assert.ok(dashboard.includes('promotion_offer'));
+  assert.ok(dashboard.includes('referral_program_enabled'));
+  assert.ok(dashboard.includes('loyalty_program_enabled'));
+  assert.doesNotThrow(() => new vm.Script(dashboard));
 });
 
 test('promotion notifications open the existing rewards page and scripts parse', () => {
