@@ -68,7 +68,7 @@
     const pending = state.referrals.filter(x => x.status === 'pending').length;
     const issued = state.rewards.filter(x => x.status === 'issued').length;
     $('rewardStats').innerHTML = [
-      ['إحالات ناجحة', qualified], ['قيد الانتظار', pending], ['مكافآت مصروفة/متاحة', issued], ['إجمالي الإحالات', state.referrals.length]
+      ['إحالات ناجحة', qualified], ['قيد الانتظار', pending], ['مكافآت متاحة', issued], ['سجلات محملة', state.referrals.length]
     ].map(([label,value]) => '<div class="rewards-stat"><span>' + label + '</span><strong>' + Number(value).toLocaleString('ar-EG') + '</strong></div>').join('');
     $('referralAdminRows').innerHTML = state.referrals.slice(0,100).map(r => {
       const referrer = state.users.find(u => u.id === r.referrer_user_id);
