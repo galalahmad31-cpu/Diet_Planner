@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const rewards = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../../css/rewards.css', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../../supabase/migrations/20261222120000_expose_invitee_coupon_targets.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261222105226_expose_invitee_coupon_targets.sql', import.meta.url), 'utf8');
 const profile = readFileSync(new URL('../../profile.html', import.meta.url), 'utf8');
 
 test('invitee offer explicitly identifies eligible subscription plans and validity', () => {
