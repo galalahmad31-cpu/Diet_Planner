@@ -21,6 +21,8 @@ test('all four PL/pgSQL function bodies use valid dollar delimiters', () => {
 test('shared pricing validates inputs and retains all supported discount modes', () => {
   assert.ok(lower.includes("p_discount_type not in ('percent','fixed','final_price')"));
   assert.ok(lower.includes("p_discount_type = 'percent' and p_discount_value > 100"));
+  assert.ok(lower.includes("p_discount_value::text in ('nan','infinity','-infinity')"));
+  assert.ok(lower.includes("p_original_amount::text in ('nan','infinity','-infinity')"));
   for (const mode of ['percent', 'fixed', 'final_price']) assert.ok(lower.includes("when '" + mode + "'"));
   assert.ok(lower.includes('greatest(0.01,v_original-v_discount)'));
 });
@@ -38,6 +40,7 @@ test('reward coupon issuance serializes identical source keys and validates repl
   const rewardMigration = readFileSync(new URL('../../supabase/migrations/20261222100000_harden_reward_coupon_idempotency.sql', import.meta.url), 'utf8').toLowerCase();
   assert.ok(rewardMigration.includes('pg_advisory_xact_lock(hashtextextended(p_source_key, 9876))'));
   assert.ok(rewardMigration.includes('where source_key=p_source_key'));
+  assert.ok(rewardMigration.includes('p_source_type is null'));
   assert.ok(rewardMigration.includes('already assigned to a different reward'));
   assert.ok(rewardMigration.includes('invalid subscription target'));
   assert.ok(rewardMigration.includes('invalid book target'));
