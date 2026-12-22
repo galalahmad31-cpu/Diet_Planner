@@ -37,6 +37,10 @@ function notFound(res) {
   return res.status(404).send('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>الوظيفة غير متاحة</title><h1>الوظيفة غير متاحة</h1><p><a href="/jobs.html">العودة إلى الوظائف</a></p></html>');
 }
 module.exports = async function handler(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    return res.status(405).send('Method Not Allowed');
+  }
   const id = String(req.query?.id || '');
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     return notFound(res);
