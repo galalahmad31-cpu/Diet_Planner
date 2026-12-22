@@ -70,3 +70,28 @@
 #tab-coupons .coupon-audience-field p{grid-column:1/-1;margin:0;color:var(--dp-text-2);font-size:10px}
 #tab-coupons .coupon-audience-field [hidden]{display:none!important}
 @media(max-width:600px){#tab-coupons .coupon-audience-field{grid-template-columns:1fr}}
+
+/* Coupon audience pickers: searchable, compact, and consistent on desktop/mobile. */
+#tab-coupons .coupon-audience-field{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;padding:16px}
+#tab-coupons .coupon-audience-picker{display:flex;flex-direction:column;gap:9px;min-width:0;padding:12px;border:1px solid var(--dp-border);border-radius:11px;background:var(--dp-surface-2)}
+#tab-coupons .coupon-audience-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tab-coupons .coupon-audience-picker-head>div{display:grid;gap:2px}
+#tab-coupons .coupon-audience-picker-head strong{color:var(--dp-text);font-size:11px;font-weight:800}
+#tab-coupons .coupon-audience-picker-head small{color:var(--dp-text-2);font-size:9px;font-weight:500;line-height:1.5}
+#tab-coupons .coupon-audience-count{flex:0 0 auto;padding:4px 8px;border-radius:20px;background:color-mix(in srgb,var(--dp-primary) 12%,transparent);color:var(--dp-primary);font-size:9px;font-weight:800}
+#tab-coupons .coupon-audience-search{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--dp-border);border-radius:8px;background:var(--dp-surface);color:var(--dp-text-2)}
+#tab-coupons .coupon-audience-search input{flex:1;min-width:0;min-height:34px;padding:0;border:0!important;outline:0;background:transparent!important;color:var(--dp-text);font:500 10px var(--dp-font,Cairo,sans-serif)}
+#tab-coupons .coupon-audience-search button{border:0;background:transparent;color:var(--dp-text-2);font-size:17px;cursor:pointer}
+#tab-coupons .coupon-audience-results{display:grid;gap:4px;max-height:220px;overflow:auto;padding:3px;overscroll-behavior:contain}
+#tab-coupons .coupon-audience-option{display:flex!important;align-items:center;gap:9px;min-height:42px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:var(--dp-surface);cursor:pointer}
+#tab-coupons .coupon-audience-option:has(input:checked){border-color:color-mix(in srgb,var(--dp-primary) 35%,var(--dp-border));background:color-mix(in srgb,var(--dp-primary) 7%,var(--dp-surface))}
+#tab-coupons .coupon-audience-option input{width:15px;min-width:15px;height:15px;min-height:15px;margin:0;accent-color:var(--dp-primary)}
+#tab-coupons .coupon-audience-person{display:grid;gap:2px;min-width:0}
+#tab-coupons .coupon-audience-person strong{overflow:hidden;color:var(--dp-text);font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+#tab-coupons .coupon-audience-person small{overflow:hidden;color:var(--dp-text-2);font-size:9px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+#tab-coupons .coupon-audience-empty{margin:0;padding:18px 8px;text-align:center;color:var(--dp-text-2);font-size:10px}
+#tab-coupons .coupon-audience-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid var(--dp-border);color:var(--dp-text-2);font-size:9px}
+#tab-coupons .coupon-audience-clear{padding:4px 7px;border:0;border-radius:6px;background:transparent;color:var(--dp-primary);font:700 9px var(--dp-font,Cairo,sans-serif);cursor:pointer}
+#tab-coupons .coupon-audience-clear:disabled{opacity:.4;cursor:not-allowed}
+#tab-coupons .coupon-audience-field>p{padding:4px 2px}
+@media(max-width:700px){#tab-coupons .coupon-audience-field{grid-template-columns:1fr;padding:11px}#tab-coupons .coupon-audience-results{max-height:190px}}

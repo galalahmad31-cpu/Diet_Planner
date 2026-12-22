@@ -2,7 +2,7 @@
  "use strict";
  const access=window.DietPlannerAccess,sb=access?.supabaseClient;
  const $=id=>document.getElementById(id);
- const state={books:[],plans:[],links:new Map(),orders:[],coupons:[],couponUses:[],subscriptionCoupons:[],subscriptionCouponUses:[],profiles:new Map(),professionalUsers:[],audienceRules:new Map(),settings:null,filter:"all",loaded:false,busy:false,couponBusy:false,editingCouponId:null,couponUseCount:0,editingCouponKind:null};
+ const state={books:[],plans:[],links:new Map(),orders:[],coupons:[],couponUses:[],subscriptionCoupons:[],subscriptionCouponUses:[],profiles:new Map(),professionalUsers:[],audienceRules:new Map(),settings:null,filter:"all",loaded:false,busy:false,couponBusy:false,editingCouponId:null,couponUseCount:0,editingCouponKind:null,couponAudience:{included:new Set(),excluded:new Set()}};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=v=>Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
  const date=v=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
@@ -133,13 +133,23 @@
  }
  function syncCouponAudienceFields(){
   const mode=$("couponAudienceMode").value;$("couponIncludedUsersField").hidden=mode!=="selected";
-  $("couponAudienceSummary").textContent=mode==="selected"?"سيظهر للمختصين المحددين فقط، مع استبعاد قائمة الاستثناء.":"سيظهر لكل المختصين ما عدا قائمة الاستثناء.";
+  $("couponAudienceSummary").textContent=mode==="selected"?"سيظهر الكوبون للمختصين المحددين فقط، مع تطبيق قائمة الاستثناء عليهم.":"سيظهر الكوبون لكل المختصين، باستثناء الأسماء التي تحددها أدناه.";
+  renderCouponAudiencePicker("included");renderCouponAudiencePicker("excluded");
+ }
+ function renderCouponAudiencePicker(type){
+  const included=type==="included",key=included?"included":"excluded",prefix=included?"couponIncluded":"couponExcluded";
+  const selected=state.couponAudience[key],query=$(prefix+"Search").value.trim().toLocaleLowerCase();
+  const matches=state.professionalUsers.filter(user=>[user.full_name,user.email].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
+  const visible=matches.slice(0,60),host=$(prefix+"Results");
+  host.innerHTML=visible.map(user=>'<label class="coupon-audience-option"><input type="checkbox" data-coupon-audience-user="'+esc(user.id)+'" data-coupon-audience-type="'+key+'" '+(selected.has(user.id)?"checked":"")+'><span class="coupon-audience-person"><strong>'+esc(user.full_name||"مختص بدون اسم")+'</strong><small dir="ltr">'+esc(user.email||"—")+'</small></span></label>').join("")||'<p class="coupon-audience-empty">'+(query?"لا توجد نتائج مطابقة.":"لا يوجد مختصون متاحون.")+'</p>';
+  $(prefix+"Count").textContent=selected.size+(included?" محدد":" مستثنى");
+  $(prefix+"ResultsInfo").textContent=matches.length>60?"يتم عرض أول 60 نتيجة — استخدم البحث لتحديد المختص بدقة.":"عدد النتائج: "+matches.length;
+  $(prefix+"Clear").disabled=selected.size===0;
  }
  function setCouponAudience(kind,id){
   const rule=state.audienceRules.get(kind+":"+id);$("couponAudienceMode").value=rule?.audience_mode==="selected"?"selected":"all_professionals";
-  const included=new Set(rule?.included_user_ids||[]),excluded=new Set(rule?.excluded_user_ids||[]);
-  [...$("couponIncludedUsers").options].forEach(o=>o.selected=included.has(o.value));
-  [...$("couponExcludedUsers").options].forEach(o=>o.selected=excluded.has(o.value));syncCouponAudienceFields();
+  state.couponAudience.included=new Set(rule?.included_user_ids||[]);state.couponAudience.excluded=new Set(rule?.excluded_user_ids||[]);
+  syncCouponAudienceFields();
  }
  function syncCouponTargetFields(){
   const book=$("couponAdminKind").value==="book";
@@ -152,7 +162,7 @@
   state.editingCouponId=null;state.couponUseCount=0;state.editingCouponKind=null;
   $("couponAdminForm").reset();["Code","Type","Value"].forEach(k=>$("couponAdmin"+k).disabled=false);
   $("couponAdminKind").disabled=false;$("couponAdminAllBooks").disabled=false;$("couponAdminAllPlans").disabled=false;
-  $("couponAudienceMode").value="all_professionals";[...$("couponIncludedUsers").options,...$("couponExcludedUsers").options].forEach(o=>o.selected=false);syncCouponAudienceFields();syncCouponTargetFields();$("couponAdminSave").textContent="إنشاء الكوبون";
+  $("couponAudienceMode").value="all_professionals";state.couponAudience.included.clear();state.couponAudience.excluded.clear();$("couponIncludedSearch").value="";$("couponExcludedSearch").value="";syncCouponAudienceFields();syncCouponTargetFields();$("couponAdminSave").textContent="إنشاء الكوبون";
   $("couponAdminCancel").hidden=true;$("couponAdminNotice").hidden=true;
  }
  async function openCouponForm(coupon,kind){
@@ -211,7 +221,7 @@
   const payload={code,title,discount_type:type,discount_value:value,applies_to_all:appliesToAll,
    plan_ids:kind==="subscription"&&!allPlans?selectedPlans:[],
    starts_at:start?new Date(start).toISOString():null,expires_at:end?new Date(end).toISOString():null,max_uses:max};
-  const audienceMode=$("couponAudienceMode").value,includedIds=[...$("couponIncludedUsers").selectedOptions].map(o=>o.value),excludedIds=[...$("couponExcludedUsers").selectedOptions].map(o=>o.value);
+  const audienceMode=$("couponAudienceMode").value,includedIds=[...state.couponAudience.included],excludedIds=[...state.couponAudience.excluded];
   if(audienceMode==="selected"&&!includedIds.length)return toast("حدد مختصًا واحدًا على الأقل.");
   const btn=$("couponAdminSave");state.couponBusy=true;btn.disabled=true;
   try{
@@ -326,8 +336,7 @@
    }
    $("couponAdminBooks").innerHTML=state.books.filter(book=>!book.is_free).map(book=>'<option value="'+esc(book.id)+'">'+esc(book.title)+'</option>').join("");
    $("couponAdminPlans").innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+" · "+esc(money(plan.price))+'</option>').join("");
-   const professionalOptions=state.professionalUsers.map(user=>'<option value="'+esc(user.id)+'">'+esc(user.full_name||"مختص بدون اسم")+' · '+esc(user.email||"")+'</option>').join("");
-   $("couponIncludedUsers").innerHTML=professionalOptions;$("couponExcludedUsers").innerHTML=professionalOptions;syncCouponAudienceFields();
+   syncCouponAudienceFields();
    syncCouponTargetFields();
    const ids=[...new Set([...state.orders.map(order=>order.user_id),...state.couponUses.map(use=>use.user_id),...state.subscriptionCouponUses.map(use=>use.user_id)])];
    state.profiles.clear();
@@ -468,6 +477,14 @@
   if(!status.authenticated||!status.isAdmin)return;
   $("booksNewBtn").addEventListener("click",()=>openForm());
   $("couponAdminForm").addEventListener("submit",saveCoupon);$("couponAdminCancel").addEventListener("click",resetCouponForm);
+  ["included","excluded"].forEach(type=>{
+   const prefix=type==="included"?"couponIncluded":"couponExcluded";
+   $(prefix+"Search").addEventListener("input",()=>renderCouponAudiencePicker(type));
+   $(prefix+"ClearSearch").addEventListener("click",()=>{$(prefix+"Search").value="";renderCouponAudiencePicker(type);$(prefix+"Search").focus();});
+   $(prefix+"Clear").addEventListener("click",()=>{state.couponAudience[type].clear();renderCouponAudiencePicker(type);});
+  });
+  $("couponIncludedResults").addEventListener("change",event=>{const input=event.target.closest("[data-coupon-audience-user]");if(input){state.couponAudience.included[input.checked?"add":"delete"](input.dataset.couponAudienceUser);renderCouponAudiencePicker("included");}});
+  $("couponExcludedResults").addEventListener("change",event=>{const input=event.target.closest("[data-coupon-audience-user]");if(input){state.couponAudience.excluded[input.checked?"add":"delete"](input.dataset.couponAudienceUser);renderCouponAudiencePicker("excluded");}});
   $("couponAdminRefresh").addEventListener("click",()=>{state.loaded=false;void loadAll(true)});
   $("couponAdminKind").addEventListener("change",syncCouponTargetFields);$("couponAudienceMode").addEventListener("change",syncCouponAudienceFields);
   $("couponAdminAllBooks").addEventListener("change",syncCouponTargetFields);
