@@ -158,6 +158,7 @@
     const root=$('#tab-coupons'),couponPanel=root?.querySelector('[data-promotion-panel="coupons"]'),rewardsPanel=$('#promotionRewardsPanel');
     if(!root||!couponPanel||!rewardsPanel||root.dataset.workspaceReady==='true')return;
     root.dataset.workspaceReady='true';
+    rewardsPanel.querySelector('.rewards-workspace-nav')?.remove();
     const header=document.createElement('header');header.className='promotion-workspace-header';
     header.innerHTML='<div><h2>العروض والمكافآت</h2><p>إدارة الكوبونات والإحالات والولاء وسجلات الاستخدام من مساحة واحدة.</p></div><label class="promotion-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="promotionAdminSearch" type="search" placeholder="ابحث في القسم الحالي..." autocomplete="off" aria-label="البحث في العروض والمكافآت"></label>';
     const mainNav=document.createElement('nav');mainNav.className='promotion-main-nav';mainNav.setAttribute('aria-label','أقسام العروض والمكافآت');
@@ -204,7 +205,7 @@
     historySection.insertBefore(recordsNav,historySection.firstElementChild);rewardsPanel.after(historySection);
     function setPrimary(view){
       root.querySelectorAll('[data-promotion-view]').forEach(button=>{const active=button.dataset.promotionView===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
-      couponPanel.hidden=view!=='coupons';rewardsPanel.hidden=!['referrals','loyalty'].includes(view);historySection.hidden=view!=='records';
+      couponPanel.hidden=view!=='coupons';rewardsPanel.hidden=!['referrals','loyalty'].includes(view);refSection.hidden=view!=='referrals';loyaltySection.hidden=view!=='loyalty';historySection.hidden=view!=='records';
       if(view==='referrals')setReferral('settings');if(view==='loyalty')setLoyalty('settings');filterCurrent();
     }
     function setCoupon(view){
@@ -221,7 +222,7 @@
     }
     function filterCurrent(){
       const query=$('promotionAdminSearch').value.trim().toLocaleLowerCase();
-      const scope=historySection.hidden?(couponPanel.hidden?rewardsPanel:couponPanel):historySection;
+      const scope=historySection.hidden?(couponPanel.hidden?(refSection.hidden?loyaltySection:refSection):couponPanel):historySection;
       scope.querySelectorAll('.book-coupon-admin-item,.book-coupon-use-item,.rewards-admin-item').forEach(item=>item.hidden=!!query&&!item.textContent.toLocaleLowerCase().includes(query));
     }
     root.addEventListener('click',event=>{
