@@ -267,7 +267,7 @@
   // ---------------------------------------------------------
   // Post-authentication account routing
   // ---------------------------------------------------------
-  async function checkUserAccess(session) {
+  async function checkUserAccess(session, { isNewRegistration = false } = {}) {
     if (!session?.user) return false;
 
     const rawNext = new URLSearchParams(window.location.search).get("next") || "";
@@ -373,8 +373,8 @@
       return false;
     }
 
-    window.location.replace("profile.html");
-    return false;
+    window.location.replace(isNewRegistration ? "profile.html#plans" : "profile.html");
+    return true;
   }
 
   async function checkSession() {
@@ -551,7 +551,7 @@
       try { sessionStorage.removeItem("dp_referral_code"); } catch (_) {}
 
       if (data?.session) {
-        await checkUserAccess(data.session);
+        await checkUserAccess(data.session, { isNewRegistration: true });
         return;
       }
 
@@ -613,7 +613,7 @@
       }
 
       showAuthMessage("تم تأكيد بريدك الإلكتروني بنجاح.", "success");
-      await checkUserAccess(data.session);
+      await checkUserAccess(data.session, { isNewRegistration: true });
     } catch (error) {
       console.error("OTP verification failed:", error);
       showAuthMessage("تعذر التحقق من الرمز حاليًا. حاول مرة أخرى.");
@@ -1085,7 +1085,14 @@
         handled = true;
 
         try {
-          await checkUserAccess(session);
+          const callbackAge = Date.now() - Date.parse(session.user.created_at || "");
+          const isNewGoogleProfessional =
+            session.user.app_metadata?.provider === "google" &&
+            new URLSearchParams(window.location.search).get("oauth_account_type") === "professional" &&
+            Number.isFinite(callbackAge) &&
+            callbackAge >= 0 &&
+            callbackAge < 15 * 60 * 1000;
+          await checkUserAccess(session, { isNewRegistration: isNewGoogleProfessional });
         } finally {
           authStateSubscription?.unsubscribe?.();
         }
