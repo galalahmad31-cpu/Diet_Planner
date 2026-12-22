@@ -52,6 +52,8 @@ test('referral progress is counted independently for the qualifying subscription
   assert.match(rewards, /data\?\.referral_counts\?\.\[planId\]/);
   assert.match(rewards, /qualifying_plan_name/);
   assert.match(rewards, /كل الباقات — قاعدة عامة/);
-  assert.match(rewards, /إحالات ناجحة من هذه الباقة/);
+  assert.match(rewards, /عندما يشترك/);
+  assert.match(rewards, /أشخاص من خلال دعوتك في/);
+  assert.match(rewards, /باقة ' \+ escapeHTML\(planName\)/);
   assert.match(profile, /css\/member-rewards\.css\?v=20261222-compact-plan-progress-v1/);
 });
