@@ -2,7 +2,7 @@
   'use strict';
   const access=window.DietPlannerAccess, sb=access?.supabaseClient;
   const $=id=>document.getElementById(id);
-  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],referralTotal:0,rewardTotal:0,coupons:[],books:[],plans:[],audience:{referral:new Set(),loyalty:new Set()},activeUsers:new Set(),editing:{referral:null,loyalty:null},view:'referrals'};
+  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],referralTotal:0,rewardTotal:0,coupons:[],books:[],plans:[],audience:{referral:new Set(),loyalty:new Set()},activeUsers:new Set(),inviteeRewards:[],editing:{referral:null,loyalty:null},view:'referrals'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date=v=>v?new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
   function toast(message){const n=$('rewardsAdminToast');if(!n)return;n.textContent=message;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,3200);}
@@ -43,6 +43,19 @@
     if(checked)selected.add(userId);else selected.delete(userId);
     renderAudiencePicker(type);
   }
+  function renderInviteeRewardRows(){
+    const host=$('inviteeRewardRows');if(!host)return;
+    const used=new Set(state.inviteeRewards.map(row=>row.plan_id));
+    host.innerHTML=state.inviteeRewards.map((row,index)=>{
+      const options=state.plans.map(plan=>'<option value="'+esc(plan.id)+'" '+(row.plan_id===plan.id?'selected':'')+' '+(used.has(plan.id)&&row.plan_id!==plan.id?'disabled':'')+'>'+esc(plan.name)+'</option>').join('');
+      return '<div class="rewards-invitee-row" data-invitee-row="'+index+'">'+
+       '<label>الباقة<select data-invitee-field="plan_id" required><option value="">اختر الباقة</option>'+options+'</select></label>'+
+       '<label>نسبة الخصم (%)<input data-invitee-field="discount_percent" type="number" min="0.01" max="100" step="0.01" value="'+esc(row.discount_percent)+'" required></label>'+
+       '<label>صلاحية الكوبون (بالأيام)<input data-invitee-field="validity_days" type="number" min="1" max="3650" step="1" value="'+esc(row.validity_days)+'" required></label>'+
+       '<button type="button" class="rewards-invitee-remove" data-remove-invitee="'+index+'">حذف</button></div>';
+    }).join('')||'<p class="rewards-empty">لم تُضف مكافآت للمدعوين. أضف باقة لتحديد مكافأتها.</p>';
+    const add=$('addInviteeReward');if(add)add.disabled=state.inviteeRewards.length>=state.plans.length||!state.plans.length;
+  }
   function renderTargetOptions(type){
     const p=type==='referral'?'reward':'loyalty',kind=$(p+'TargetType').value;
     const items=kind==='book'?state.books:state.plans,select=$(p+'TargetIds');
@@ -57,7 +70,7 @@
   }
   async function toggleRule(id,type){
     const rule=state.rules.find(item=>item.id===id&&item.rule_type===type);if(!rule||state.busy)return;
-    const payload={id:rule.id,rule_type:rule.rule_type,threshold_value:rule.threshold_value,discount_percent:rule.discount_percent,validity_days:rule.validity_days,max_rewards_per_user:rule.max_rewards_per_user,is_active:!rule.is_active,target_type:rule.target_type,target_ids:Array.isArray(rule.target_ids)?rule.target_ids:[]};
+    const payload={id:rule.id,rule_type:rule.rule_type,threshold_value:rule.threshold_value,discount_percent:rule.discount_percent,validity_days:rule.validity_days,max_rewards_per_user:rule.max_rewards_per_user,is_active:!rule.is_active,target_type:rule.target_type,target_ids:Array.isArray(rule.target_ids)?rule.target_ids:[],qualifying_plan_id:rule.qualifying_plan_id||null};
     try{const {error}=await sb.rpc('admin_save_reward_rule',{p_rule:payload});if(error)throw error;toast(rule.is_active?'تم إيقاف القاعدة.':'تم تفعيل القاعدة.');await load();}
     catch(error){toast(error.message||'تعذر تغيير حالة القاعدة.');}
   }
@@ -89,7 +102,7 @@
     const p=type==='referral'?'reward':'loyalty';
     $(p+'Threshold').value=r.threshold_value;$(p+'Discount').value=r.discount_percent;
     $(p+'Validity').value=r.validity_days;$(p+'Max').value=r.max_rewards_per_user??'';
-    $(p+'RuleActive').checked=!!r.is_active;
+    
     if(type==='referral')$('rewardQualifyingPlan').value=r.qualifying_plan_id||'';
     $(p+'TargetType').value=r.target_type||'subscription';renderTargetOptions(type);
     [...$(p+'TargetIds').options].forEach(o=>o.selected=(r.target_ids||[]).includes(o.value));
@@ -111,12 +124,11 @@
       const err=results.find(x=>x.error)?.error;if(err)throw err;
       const [settings,rules,users,referrals,rewards,coupons]=results.slice(0,6).map(x=>x.data||[]);
       state.referralTotal=results[6].count||0;state.rewardTotal=results[7].count||0;
-      const [bookCoupons,books,plans,activeSubs]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price'),sb.from('subscriptions').select('user_id').eq('status','paid').lte('start_date',new Date().toISOString().slice(0,10)).gte('expiry_date',new Date().toISOString().slice(0,10)).eq('is_free_trial',false)]);
-      for(const result of [bookCoupons,books,plans,activeSubs])if(result.error)throw result.error;
+      const [bookCoupons,books,plans,activeSubs,inviteeRules]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price'),sb.from('subscriptions').select('user_id').eq('status','paid').lte('start_date',new Date().toISOString().slice(0,10)).gte('expiry_date',new Date().toISOString().slice(0,10)).eq('is_free_trial',false),sb.from('referral_invitee_reward_rules').select('plan_id,discount_percent,validity_days').order('plan_id')]);
+      for(const result of [bookCoupons,books,plans,activeSubs,inviteeRules])if(result.error)throw result.error;
       state.books=books.data||[];state.plans=plans.data||[];state.activeUsers=new Set((activeSubs.data||[]).map(row=>row.user_id));
       const qualifyingPlanSelect=$('rewardQualifyingPlan');if(qualifyingPlanSelect){const current=qualifyingPlanSelect.value;qualifyingPlanSelect.innerHTML='<option value="">كل الباقات (قاعدة عامة)</option>'+state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+'</option>').join('');qualifyingPlanSelect.value=current;}
-      const inviteePlanSelect=$('referralInviteePlans');
-      inviteePlanSelect.innerHTML=state.plans.map(plan=>'<option value="'+esc(plan.id)+'">'+esc(plan.name)+'</option>').join('');
+      state.inviteeRewards=(inviteeRules.data||[]).map(row=>({plan_id:row.plan_id,discount_percent:Number(row.discount_percent),validity_days:Number(row.validity_days)}));renderInviteeRewardRows();
       state.rules=rules;state.users=users;state.referrals=referrals;state.rewards=rewards;state.coupons=[...coupons,...(bookCoupons.data||[])];
       renderTargetOptions('referral');renderTargetOptions('loyalty');
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
@@ -124,9 +136,6 @@
       $('rewardAudienceMode').value=settings?.audience_mode==='all'?'all_users':(settings?.audience_mode||'all_users');
       $('loyaltyAudienceMode').value=settings?.loyalty_audience_mode==='all'?'all_users':(settings?.loyalty_audience_mode||'all_users');
       $('rewardMaxReferrals').value=settings?.max_referrals_per_user??'';
-      $('referralInviteeDiscount').value=settings?.referral_invitee_discount_percent??0;
-      const inviteePlans=new Set(settings?.referral_invitee_plan_ids||[]);
-      [...$('referralInviteePlans').options].forEach(option=>option.selected=inviteePlans.has(option.value));
       renderUsers();
       state.audience.referral=new Set(settings?.allowed_referrer_ids||[]);
       state.audience.loyalty=new Set(settings?.loyalty_allowed_user_ids||[]);
@@ -147,15 +156,15 @@
     const loyaltyAllowed=[...state.audience.loyalty];
     if($('rewardAudienceMode').value==='selected'&&!allowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للإحالات، أو اختر كل المستخدمين.');
     if($('loyaltyAudienceMode').value==='selected'&&!loyaltyAllowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للولاء، أو اختر كل المستخدمين.');
-    const inviteeDiscount=Number($('referralInviteeDiscount').value||0);
-    const inviteePlans=[...$('referralInviteePlans').selectedOptions].map(option=>option.value);
-    if(!Number.isFinite(inviteeDiscount)||inviteeDiscount<0||inviteeDiscount>100)return toast('خصم المدعو يجب أن يكون من 0 إلى 100%.');
+    const inviteeRewards=state.inviteeRewards.map(row=>({plan_id:row.plan_id,discount_percent:Number(row.discount_percent),validity_days:Number(row.validity_days)}));
+    if(inviteeRewards.some(row=>!row.plan_id||!Number.isFinite(row.discount_percent)||row.discount_percent<=0||row.discount_percent>100||!Number.isInteger(row.validity_days)||row.validity_days<1||row.validity_days>3650))return toast('راجع الباقة ونسبة الخصم ومدة صلاحية كل مكافأة.');
+    if(new Set(inviteeRewards.map(row=>row.plan_id)).size!==inviteeRewards.length)return toast('لا يمكن إضافة أكثر من مكافأة واحدة للباقة نفسها.');
     const payload={enabled:referrals||loyalty,referrals_enabled:referrals,loyalty_enabled:loyalty,
       audience_mode:$('rewardAudienceMode').value,allowed_referrer_ids:allowed,
       max_referrals_per_user:type==='referral'?max:(raw?Number(raw):null),
       loyalty_audience_mode:$('loyaltyAudienceMode').value,loyalty_allowed_user_ids:loyaltyAllowed,
-      referral_invitee_discount_percent:inviteeDiscount,referral_invitee_plan_ids:inviteePlans};
-    const buttons=[$('rewardSettingsSave'),$('loyaltySettingsSave')];state.settingsSaving=true;buttons.forEach(button=>button.disabled=true);
+      referral_invitee_rewards:inviteeRewards};
+    const buttons=[$('rewardSettingsSave'),$('rewardInviteeSettingsSave'),$('loyaltySettingsSave')];state.settingsSaving=true;buttons.forEach(button=>button.disabled=true);
     try{const {error}=await sb.rpc('admin_update_reward_program',{p_settings:payload});if(error)throw error;toast('تم حفظ إعدادات '+(type==='referral'?'الإحالات':'الولاء')+'.');await load();}
     catch(e){toast(e.message||'تعذر حفظ الإعدادات.');}finally{state.settingsSaving=false;buttons.forEach(button=>button.disabled=false);}
   }
@@ -163,7 +172,7 @@
     event.preventDefault();const p=type==='referral'?'reward':'loyalty';
     const threshold=Number($(p+'Threshold').value),discount=Number($(p+'Discount').value),validity=Number($(p+'Validity').value),raw=$(p+'Max').value.trim(),max=raw?Number(raw):null;
     if(!Number.isInteger(threshold)||threshold<1||!Number.isFinite(discount)||discount<=0||discount>100||!Number.isInteger(validity)||validity<1||(max!==null&&(!Number.isInteger(max)||max<1)))return toast('راجع قيم القاعدة.');
-    const payload={id:state.editing[type],rule_type:type,threshold_value:threshold,discount_percent:discount,validity_days:validity,max_rewards_per_user:max,is_active:$(p+'RuleActive').checked,target_type:$(p+'TargetType').value,target_ids:[...$(p+'TargetIds').selectedOptions].map(o=>o.value),qualifying_plan_id:type==='referral'?($('rewardQualifyingPlan').value||null):null};
+    const payload={id:state.editing[type],rule_type:type,threshold_value:threshold,discount_percent:discount,validity_days:validity,max_rewards_per_user:max,is_active:(state.rules.find(rule=>rule.id===state.editing[type])?.is_active??true),target_type:$(p+'TargetType').value,target_ids:[...$(p+'TargetIds').selectedOptions].map(o=>o.value),qualifying_plan_id:type==='referral'?($('rewardQualifyingPlan').value||null):null};
     const button=$(p+'RuleSave');button.disabled=true;
     try{const {error}=await sb.rpc('admin_save_reward_rule',{p_rule:payload});if(error)throw error;toast('تم حفظ قاعدة '+(type==='referral'?'الإحالات':'الولاء')+'.');resetRule(type);await load();}
     catch(e){toast(e.message||'تعذر حفظ القاعدة.');}finally{button.disabled=false;}
@@ -198,16 +207,16 @@
     rewardNav.innerHTML='<button type="button" class="is-active" data-referral-subview="settings" aria-pressed="true">إعدادات الإحالات</button><button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المدعو</button><button type="button" data-referral-subview="referrer" aria-pressed="false">مكافأة الداعي</button>';
     refSection.insertBefore(rewardNav,refSection.firstElementChild);
     const referralForm=refSection.querySelector('#rewardSettingsForm'),referrerCard=refSection.querySelector('#rewardRuleForm')?.closest('.rewards-admin-panel');
-    const inviteeA=referralForm?.querySelector('#referralInviteeDiscount')?.closest('label'),inviteeB=referralForm?.querySelector('#referralInviteePlans')?.closest('label');
-    if(!referralForm||!referrerCard||!inviteeA||!inviteeB||!loyaltySection||!historySection)throw new Error('Rewards workspace structure is incomplete');
+    const inviteeConfig=referralForm?.querySelector('#inviteeRewardsTitle')?.closest('.rewards-invitee-config');
+    if(!referralForm||!referrerCard||!inviteeConfig||!loyaltySection||!historySection)throw new Error('Rewards workspace structure is incomplete');
     const grid=referralForm.querySelector('.rewards-form-grid');
     const referralSettings=document.createElement('div');referralSettings.className='promotion-referral-settings';referralSettings.dataset.referralPanel='settings';
     const invitee=document.createElement('div');invitee.className='promotion-invitee-settings';invitee.dataset.referralPanel='invitee';invitee.hidden=true;
     const referrer=document.createElement('div');referrer.className='promotion-referrer-settings';referrer.dataset.referralPanel='referrer';referrer.hidden=true;
     const gridChildren=[...grid.children];grid.append(referralSettings,invitee);
-    gridChildren.filter(node=>node!==inviteeA&&node!==inviteeB).forEach(node=>referralSettings.append(node));
-    invitee.append(inviteeA,inviteeB);referrer.append(referrerCard);refSection.append(referrer);
-    const referralActions=referralForm.querySelector('.rewards-actions');if(referralActions){invitee.append(referralActions);const saveButton=referralActions.querySelector('#rewardSettingsSave');if(saveButton)saveButton.textContent='حفظ إعدادات مكافأة المدعو';}
+    gridChildren.filter(node=>node!==inviteeConfig).forEach(node=>referralSettings.append(node));
+    invitee.append(inviteeConfig);referrer.append(referrerCard);refSection.append(referrer);
+    const referralActions=referralForm.querySelector('#rewardSettingsSave')?.closest('.rewards-actions');if(referralActions)referralSettings.append(referralActions);
     rewardsPanel.querySelector('.rewards-workspace-head')?.remove();
     const loyaltyNav=document.createElement('nav');loyaltyNav.className='promotion-section-nav';loyaltyNav.setAttribute('aria-label','أقسام الولاء');
     loyaltyNav.innerHTML='<button type="button" class="is-active" data-loyalty-subview="settings" aria-pressed="true">إعدادات الولاء</button><button type="button" data-loyalty-subview="benefit" aria-pressed="false">مكافأة الولاء</button>';
@@ -268,6 +277,21 @@
         const input=event.target.closest('[data-audience-user]');
         if(input&&input.dataset.audienceType===type)toggleAudienceUser(type,input.dataset.audienceUser,input.checked);
       });
+    });
+    $('addInviteeReward').addEventListener('click',()=>{
+      const available=state.plans.find(plan=>!state.inviteeRewards.some(row=>row.plan_id===plan.id));
+      if(!available)return toast('تمت إضافة مكافأة لكل الباقات المتاحة.');
+      state.inviteeRewards.push({plan_id:available.id,discount_percent:10,validity_days:7});renderInviteeRewardRows();
+    });
+    $('inviteeRewardRows').addEventListener('change',event=>{
+      const field=event.target.closest('[data-invitee-field]');if(!field)return;
+      const row=state.inviteeRewards[Number(field.closest('[data-invitee-row]').dataset.inviteeRow)];if(!row)return;
+      row[field.dataset.inviteeField]=field.dataset.inviteeField==='plan_id'?field.value:Number(field.value);
+      if(field.dataset.inviteeField==='plan_id')renderInviteeRewardRows();
+    });
+    $('inviteeRewardRows').addEventListener('click',event=>{
+      const button=event.target.closest('[data-remove-invitee]');if(!button)return;
+      state.inviteeRewards.splice(Number(button.dataset.removeInvitee),1);renderInviteeRewardRows();
     });
     $('rewardSettingsForm').addEventListener('submit',e=>saveSettings(e,'referral'));
     $('loyaltySettingsForm').addEventListener('submit',e=>saveSettings(e,'loyalty'));
