@@ -83,39 +83,26 @@
   const value=c.discount_type==='percent'?Number(c.discount_value).toLocaleString('ar-EG')+'%':c.discount_type==='fixed'?Number(c.discount_value).toLocaleString('ar-EG')+' جنيه':'سعر نهائي '+Number(c.discount_value).toLocaleString('ar-EG')+' جنيه';
   return '<article class="my-reward-item"><div class="my-reward-details"><strong>'+escapeHTML(c.title||'عرض خاص')+'</strong><div class="my-reward-coupon"><b dir="ltr">'+escapeHTML(c.code)+'</b><button type="button" class="my-reward-copy" data-copy-coupon="'+escapeHTML(c.code)+'">نسخ الكود</button></div><small>قيمة الخصم: '+value+'</small><small>يسري على: '+scope+'</small><small>ينتهي في: '+formatDate(c.expires_at)+'</small></div><span class="my-reward-status">متاح</span></article>';
  }
- function renderInviteeBenefit(benefit) {
-  if (!benefit?.code) return '';
-  const expiry = new Date(benefit.expires_at);
-  const expired = !Number.isFinite(expiry.getTime()) || expiry <= new Date();
-  const code = escapeHTML(benefit.code);
-  const appliesToAll = benefit.applies_to_all === true;
-  const plans = Array.isArray(benefit.target_items)
-   ? benefit.target_items.map(item => String(item?.name || '').trim()).filter(Boolean)
-   : [];
-  const scope = appliesToAll ? 'جميع باقات الاشتراك المدفوعة'
-   : plans.length ? plans.map(escapeHTML).join('، ')
-   : 'لا توجد باقات مؤهلة حاليًا';
-  const canUse = !expired && (appliesToAll || plans.length > 0);
-  return '<section class="my-rewards-program my-invitee-benefit" aria-labelledby="inviteeBenefitTitle">' +
-   '<div class="my-rewards-card-heading"><div><span class="my-rewards-eyebrow">عرض خاص بحسابك</span><h3 id="inviteeBenefitTitle">خصم الدعوة</h3></div>' +
-   '<span class="my-reward-status ' + (canUse ? 'is-available' : 'is-unavailable') + '">' + (expired ? 'منتهي' : canUse ? 'متاح' : 'غير قابل للاستخدام') + '</span></div>' +
-   '<div class="my-rewards-benefit-value"><strong>' + Number(benefit.discount_percent || 0).toLocaleString('ar-EG') + '%</strong><span>خصم على الاشتراك</span></div>' +
-   '<div class="my-rewards-benefit-code"><div><small>كود الخصم</small><b dir="ltr">' + code + '</b></div>' +
-   (canUse ? '<button type="button" class="my-reward-copy" data-copy-coupon="' + code + '">نسخ الكود</button>' : '') + '</div>' +
-   '<dl class="my-rewards-facts"><div><dt>يسري على</dt><dd>' + scope + '</dd></div>' +
-   '<div><dt>بداية العرض</dt><dd>' + formatDate(benefit.issued_at || benefit.starts_at) + '</dd></div>' +
-   '<div><dt>آخر موعد للاستخدام</dt><dd>' + formatDate(benefit.expires_at) + '</dd></div></dl>' +
-   '<p class="my-rewards-explainer">' + (canUse
-    ? 'اختر إحدى الباقات المؤهلة من خطط الاشتراك. سيُتحقق من الكوبون ويُطبق الخصم تلقائيًا في نموذج الاشتراك.'
-    : expired ? 'انتهت صلاحية هذا العرض، ولم يعد قابلًا للاستخدام.'
-    : 'العرض لا يحتوي حاليًا على باقات اشتراك مؤهلة. يرجى مراجعة الإدارة.') + '</p></section>';
+ function renderInviteeBenefit(benefits) {
+  const items=Array.isArray(benefits)?benefits:(benefits?.code?[benefits]:[]);
+  const active=items.filter(item=>item?.code);if(!active.length)return '';
+  return '<section class="my-rewards-program my-invitee-benefit" aria-labelledby="inviteeBenefitTitle">'+
+   '<div class="my-rewards-card-heading"><div><span class="my-rewards-eyebrow">عرض خاص بحسابك</span><h3 id="inviteeBenefitTitle">مكافآت الدعوة</h3></div></div>'+
+   active.map(benefit=>{
+    const expiry=new Date(benefit.expires_at),expired=!Number.isFinite(expiry.getTime())||expiry<=new Date(),code=escapeHTML(benefit.code);
+    const plans=Array.isArray(benefit.target_items)?benefit.target_items.map(item=>String(item?.name||'').trim()).filter(Boolean):[];
+    const scope=benefit.applies_to_all?'جميع باقات الاشتراك المدفوعة':plans.length?plans.map(escapeHTML).join('، '):'باقة الاشتراك المحددة';
+    const canUse=!expired&&(benefit.applies_to_all||plans.length>0);
+    return '<article class="my-invitee-benefit-item"><div class="my-rewards-card-heading"><strong>خصم '+Number(benefit.discount_percent||0).toLocaleString('ar-EG')+'%</strong><span class="my-reward-status '+(canUse?'is-available':'is-unavailable')+'">'+(expired?'منتهي':canUse?'متاح':'غير قابل للاستخدام')+'</span></div>'+
+     '<div class="my-rewards-benefit-code"><div><small>كود الخصم</small><b dir="ltr">'+code+'</b></div>'+(canUse?'<button type="button" class="my-reward-copy" data-copy-coupon="'+code+'">نسخ الكود</button>':'')+'</div>'+
+     '<dl class="my-rewards-facts"><div><dt>يسري على</dt><dd>'+scope+'</dd></div><div><dt>بداية العرض</dt><dd>'+formatDate(benefit.issued_at||benefit.starts_at)+'</dd></div><div><dt>آخر موعد للاستخدام</dt><dd>'+formatDate(benefit.expires_at)+'</dd></div></dl></article>';
+   }).join('')+'</section>';
  }
-
  function renderRewards(data, inviteeBenefit, offers) {
   const host = $('myRewardsContent');
   const referralsOn = data?.referrals_enabled === true;
   const loyaltyOn = data?.loyalty_enabled === true;
-  const hasInviteeBenefit = Boolean(inviteeBenefit?.code);
+  const hasInviteeBenefit = Array.isArray(inviteeBenefit)?inviteeBenefit.length>0:Boolean(inviteeBenefit?.code);
   const hasTargetedOffers = Array.isArray(offers) && offers.length > 0;
 
   if (!referralsOn && !loyaltyOn && !hasInviteeBenefit && !hasTargetedOffers) {
@@ -225,7 +212,7 @@
   try {
    const [dashboardResult,benefitResult,offersResult] = await Promise.all([
     supabase.rpc('get_my_rewards_dashboard'),
-    supabase.rpc('get_my_referral_invitee_benefit'),
+    supabase.rpc('get_my_referral_invitee_benefits'),
     supabase.rpc('get_my_available_coupons')
    ]);
    if (dashboardResult.error) throw dashboardResult.error;
