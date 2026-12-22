@@ -77,7 +77,7 @@ test('hidden invitee reward editor does not block settings-form submission', () 
 
 test('rewards admin workspace uses one full-width responsive layout layer', () => {
   assert.ok(adminHtml.includes('css/rewards.css?v=20261222-rewards-workspace-v9'));
-  assert.match(styles, /#tab-coupons \{width:100%;min-width:0;max-width:none;box-sizing:border-box\}/);
+  assert.match(styles, /#tab-coupons\{width:100%;min-width:0;max-width:none;box-sizing:border-box\}/);
   assert.match(styles, /#tab-coupons \[data-promotion-panel="rewards"\]\{display:block;width:100%;min-width:0;max-width:none;box-sizing:border-box\}/);
   assert.match(styles, /#promotionRewardsPanel\{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box/);
   assert.match(styles, /#promotionRewardsPanel \.rewards-form-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
