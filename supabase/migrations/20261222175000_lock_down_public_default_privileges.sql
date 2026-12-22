@@ -1,23 +1,17 @@
 begin;
 
 -- Fail closed for future objects created by either role used for project migrations.
--- New public tables must receive explicit grants after their RLS policies are defined.
+-- New public tables created by the migration owner must receive explicit grants after their RLS policies are defined.
 alter default privileges for role postgres in schema public
-  revoke all on tables from anon, authenticated;
-alter default privileges for role supabase_admin in schema public
   revoke all on tables from anon, authenticated;
 
 -- New RPCs must receive explicit EXECUTE grants; do not inherit PostgreSQL's
 -- default PUBLIC execution or Supabase's broad anon/authenticated defaults.
 alter default privileges for role postgres in schema public
   revoke execute on functions from public, anon, authenticated;
-alter default privileges for role supabase_admin in schema public
-  revoke execute on functions from public, anon, authenticated;
 
 -- Sequences are not part of the public client API by default.
 alter default privileges for role postgres in schema public
-  revoke all on sequences from anon, authenticated;
-alter default privileges for role supabase_admin in schema public
   revoke all on sequences from anon, authenticated;
 
 -- These business, coupon, and referral tables are accessed through authenticated
