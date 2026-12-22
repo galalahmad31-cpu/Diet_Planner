@@ -98,4 +98,3 @@ test('obsolete half-width promotion wrappers are not retained in the rewards sty
   assert.doesNotMatch(styles, /\.promotion-referral-settings|\.promotion-invitee-settings/);
   assert.doesNotMatch(styles, /These two workspaces are children of the two-column settings grid/);
 });
-});
