@@ -152,7 +152,7 @@
   state.editingCouponId=null;state.couponUseCount=0;state.editingCouponKind=null;
   $("couponAdminForm").reset();["Code","Type","Value"].forEach(k=>$("couponAdmin"+k).disabled=false);
   $("couponAdminKind").disabled=false;$("couponAdminAllBooks").disabled=false;$("couponAdminAllPlans").disabled=false;
-  syncCouponTargetFields();$("couponAdminSave").textContent="إنشاء الكوبون";
+  $("couponAudienceMode").value="all_professionals";[...$("couponIncludedUsers").options,...$("couponExcludedUsers").options].forEach(o=>o.selected=false);syncCouponAudienceFields();syncCouponTargetFields();$("couponAdminSave").textContent="إنشاء الكوبون";
   $("couponAdminCancel").hidden=true;$("couponAdminNotice").hidden=true;
  }
  async function openCouponForm(coupon,kind){
