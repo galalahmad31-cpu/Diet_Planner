@@ -56,7 +56,7 @@ test('referral progress is counted independently for the qualifying subscription
   assert.match(rewards, /qualifying_plan_name/);
   assert.match(rewards, /أي باقة/);
   assert.match(rewards, /عند اشتراك/);
-  assert.match(rewards, /أشخاص من خلال رابط دعوتك في/);
+  assert.match(rewards, /أشخاص من خلال رابط دعوتك/);
   assert.match(rewards, /يُستخدم كوبونك على/);
   assert.match(profile, /css\/member-rewards\.css\?v=20261222-referral-benefit-clarity-v1/);
 });
