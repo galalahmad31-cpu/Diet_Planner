@@ -48,7 +48,7 @@
    (r.source_type==='referral'&&referralsOn)||(r.source_type==='loyalty'&&loyaltyOn)
   );
   const rewardRows=visibleRewards.map(r=>
-   '<article class="my-reward-item"><div><strong>'+(r.source_type==='referral'?'مكافأة الإحالات':'مكافأة الولاء')+'</strong><small>كوبون '+esc(r.coupon_code||'—')+' · خصم '+Number(r.discount_value||0)+'%</small><small>تنتهي: '+date(r.expires_at)+'</small></div><span>'+(r.status==='issued'?'متاحة':r.status==='redeemed'?'مستخدمة':r.status==='expired'?'منتهية':'ملغاة')+'</span></article>'
+   '<article class="my-reward-item"><div><strong>'+(r.source_type==='referral'?'مكافأة الإحالات':'مكافأة الولاء')+'</strong><small>كوبون '+esc(r.coupon_code||'—')+' · خصم '+Number(r.discount_value||0)+'%</small><small>النطاق: '+(r.target_type==='book'?'الكتب':'الاشتراكات')+' · تنتهي: '+date(r.expires_at)+'</small></div><span>'+(r.status==='issued'?'متاحة':r.status==='redeemed'?'مستخدمة':r.status==='expired'?'منتهية':'ملغاة')+'</span></article>'
   ).join('');
 
   let out='';
