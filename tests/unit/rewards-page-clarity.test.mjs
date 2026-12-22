@@ -47,3 +47,11 @@ test('offers page styling stays within the existing rewards stylesheet', () => {
   assert.match(styles, /@media\(max-width:600px\)/);
   assert.equal((profile.match(/id="myRewardsContent"/g) || []).length, 1);
 });
+
+test('referral progress is counted independently for the qualifying subscription plan', () => {
+  assert.match(rewards, /data\?\.referral_counts\?\.\[planId\]/);
+  assert.match(rewards, /qualifying_plan_name/);
+  assert.match(rewards, /كل الباقات — قاعدة عامة/);
+  assert.match(rewards, /إحالات ناجحة من هذه الباقة/);
+  assert.match(profile, /css\/member-rewards\.css\?v=20261222-compact-plan-progress-v1/);
+});
