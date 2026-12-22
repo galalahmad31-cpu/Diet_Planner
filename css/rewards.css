@@ -78,13 +78,3 @@
 @media(max-width:600px){.my-rewards-program{padding:13px}.my-rewards-wrap>h2{font-size:18px}.my-rewards-benefit-value strong{font-size:28px}.my-rewards-facts>div{grid-template-columns:1fr;gap:3px}.my-rewards-benefit-code{align-items:flex-start;flex-direction:column}.my-rewards-progress-head,.my-rewards-progress-meta{align-items:flex-start;flex-direction:column;gap:4px}}
 
 /* Compact specialist-home entry point; rendered by the existing rewards controller. */
-.profile-rewards-overview-host{margin:12px 0}
-.dp-rewards-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid var(--dp-border);border-radius:14px;background:var(--dp-surface)}
-.dp-rewards-overview-copy{display:grid;gap:5px;min-width:0}
-.dp-rewards-overview-copy>strong{font-size:14px;font-weight:800;color:var(--dp-text)}
-.dp-rewards-overview-copy>span{font-size:11px;color:var(--dp-text-2)}
-.dp-rewards-overview-status{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.dp-rewards-status{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:var(--dp-surface-2);font-size:10px;font-weight:700;color:var(--dp-text-2)}
-.dp-rewards-status-offers{color:var(--dp-primary)}
-.dp-rewards-overview-link{flex:0 0 auto;border:0;background:transparent;color:var(--dp-primary);font-size:11px;font-weight:800;cursor:pointer}
-@media(max-width:560px){.dp-rewards-overview{align-items:flex-start;flex-direction:column}.dp-rewards-overview-link{align-self:flex-start}}
