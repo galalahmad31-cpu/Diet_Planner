@@ -41,7 +41,7 @@ CREATE OR REPLACE FUNCTION public.preview_book_coupon(p_book_id uuid, p_code tex
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
 declare
  v_user uuid:=auth.uid(); v_book record; v_coupon record; v_use record;
  v_original numeric(12,2); v_discount numeric(12,2); v_final numeric(12,2); v_used integer; v_has_use boolean:=false;
@@ -80,7 +80,7 @@ CREATE OR REPLACE FUNCTION public.preview_subscription_coupon(p_plan_id uuid, p_
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
 declare
   v_user uuid:=auth.uid();
   v_plan public.subscription_plans%rowtype;
@@ -118,7 +118,7 @@ CREATE OR REPLACE FUNCTION public.create_subscription(p_plan_id uuid, p_full_nam
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
 declare
   v_user_id uuid := auth.uid();
   v_plan public.subscription_plans%rowtype;
