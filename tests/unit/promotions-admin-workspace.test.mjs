@@ -6,6 +6,11 @@ const admin = readFileSync(new URL('../../js/admin-rewards.js', import.meta.url)
 const html = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../../css/promotions-workspace.css', import.meta.url), 'utf8');
 
+test('workspace initialization resolves the actual tab element by its DOM id', () => {
+  assert.match(admin, /const root=\$\('tab-coupons'\)/);
+  assert.doesNotMatch(admin, /const root=\$\('#tab-coupons'\)/);
+});
+
 test('promotions workspace creates the requested four primary sections and search', () => {
   for (const label of ['الكوبونات','الإحالات','الولاء','السجلات']) assert.ok(admin.includes(label));
   assert.match(admin, /promotionAdminSearch/);
