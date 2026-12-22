@@ -49,9 +49,9 @@
     host.innerHTML=state.inviteeRewards.map((row,index)=>{
       const options=state.plans.map(plan=>'<option value="'+esc(plan.id)+'" '+(row.plan_id===plan.id?'selected':'')+' '+(used.has(plan.id)&&row.plan_id!==plan.id?'disabled':'')+'>'+esc(plan.name)+'</option>').join('');
       return '<div class="rewards-invitee-row" data-invitee-row="'+index+'">'+
-       '<label>الباقة<select data-invitee-field="plan_id" required><option value="">اختر الباقة</option>'+options+'</select></label>'+
-       '<label>نسبة الخصم (%)<input data-invitee-field="discount_percent" type="number" min="0.01" max="100" step="0.01" value="'+esc(row.discount_percent)+'" required></label>'+
-       '<label>صلاحية الكوبون (بالأيام)<input data-invitee-field="validity_days" type="number" min="1" max="3650" step="1" value="'+esc(row.validity_days)+'" required></label>'+
+       '<label>الباقة<select data-invitee-field="plan_id"><option value="">اختر الباقة</option>'+options+'</select></label>'+
+       '<label>نسبة الخصم (%)<input data-invitee-field="discount_percent" type="number" min="0.01" max="100" step="0.01" value="'+esc(row.discount_percent)+'"></label>'+
+       '<label>صلاحية الكوبون (بالأيام)<input data-invitee-field="validity_days" type="number" min="1" max="3650" step="1" value="'+esc(row.validity_days)+'"></label>'+
        '<button type="button" class="rewards-invitee-remove" data-remove-invitee="'+index+'">حذف</button></div>';
     }).join('')||'<p class="rewards-empty">لم تُضف مكافآت للمدعوين. أضف باقة لتحديد مكافأتها.</p>';
     const add=$('addInviteeReward');if(add)add.disabled=state.inviteeRewards.length>=state.plans.length||!state.plans.length;
@@ -281,7 +281,7 @@
     $('addInviteeReward').addEventListener('click',()=>{
       const available=state.plans.find(plan=>!state.inviteeRewards.some(row=>row.plan_id===plan.id));
       if(!available)return toast('تمت إضافة مكافأة لكل الباقات المتاحة.');
-      state.inviteeRewards.push({plan_id:available.id,discount_percent:10,validity_days:7});renderInviteeRewardRows();
+      state.inviteeRewards.push({plan_id:available.id,discount_percent:10,validity_days:30});renderInviteeRewardRows();
     });
     $('inviteeRewardRows').addEventListener('change',event=>{
       const field=event.target.closest('[data-invitee-field]');if(!field)return;
