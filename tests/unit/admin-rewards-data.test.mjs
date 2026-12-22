@@ -25,7 +25,7 @@ test('referral reward rules expose edit and activate/pause actions without dupli
   assert.match(source, /data-edit-rule/);
   assert.match(source, /async function toggleRule/);
   assert.match(source, /data-referral-subview="referrer"/);
-  assert.doesNotMatch(source, /data-referral-subview="settings"/);
+  assert.match(source, /data-referral-subview="settings"/);
   assert.match(source, /إيقاف/);
   assert.match(source, /تفعيل/);
 });
