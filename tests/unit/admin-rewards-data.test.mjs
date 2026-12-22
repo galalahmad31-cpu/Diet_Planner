@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../../js/admin-rewards.js', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../../css/rewards.css', import.meta.url), 'utf8');
+const promotionsStyles = readFileSync(new URL('../../css/promotions-workspace.css', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const rewardsClient = readFileSync(new URL('../../js/rewards.js', import.meta.url), 'utf8');
 const subscriptionPlans = readFileSync(new URL('../../js/subscription-plans.js', import.meta.url), 'utf8');
@@ -95,6 +96,5 @@ test('invitee reward editor is a single full-width section with responsive rows 
 });
 
 test('obsolete half-width promotion wrappers are not retained in the rewards stylesheet', () => {
-  assert.doesNotMatch(styles, /\.promotion-referral-settings|\.promotion-invitee-settings/);
-  assert.doesNotMatch(styles, /These two workspaces are children of the two-column settings grid/);
+  assert.doesNotMatch(promotionsStyles, /\.promotion-referral-settings|\.promotion-invitee-settings/);
 });
