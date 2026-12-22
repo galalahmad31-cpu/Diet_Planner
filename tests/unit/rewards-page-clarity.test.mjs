@@ -73,3 +73,13 @@ test('referral terms distinguish the inviter reward from the new-member discount
   assert.match(memberStyles, /my-rewards-referral-explainer/);
   assert.match(adminRewards, /صاحب الدعوة/);
 });
+
+test('referral benefits are grouped into one owner card and one new-member card', () => {
+  const renderer = rewards.slice(rewards.indexOf('function renderReferralBenefits'), rewards.indexOf('function renderRewards'));
+  assert.equal((renderer.match(/<h4>مكافأة صاحب الدعوة<\/h4>/g) || []).length, 1);
+  assert.equal((renderer.match(/<h4>مكافأة المشترك الجديد<\/h4>/g) || []).length, 1);
+  assert.match(renderer, /ownerBenefits \+ '<\/ul><\/article>'/);
+  assert.match(renderer, /newMember \+ '<\/ul><\/article>/);
+  assert.match(renderer, /<li><strong>' \+ escapeHTML\(plan\)/);
+  assert.match(memberStyles, /my-rewards-referral-benefit li:last-child/);
+});
