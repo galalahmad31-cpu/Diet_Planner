@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const articleHandler = require("../../api/article.js");
 const jobHandler = require("../../api/job.js");
+const sitemapHandler = require("../../api/sitemap.js");
 
 function mockResponse() {
   return {
@@ -36,4 +37,18 @@ test("job endpoint rejects malformed identifiers without a database request", as
   await jobHandler({ method: "GET", query: { id: "not-a-uuid" } }, res);
   assert.equal(res.statusCode, 404);
   assert.equal(res.headers["x-robots-tag"], "noindex, nofollow");
+});
+
+test("job endpoint rejects unsupported methods before database access", async () => {
+  const res = mockResponse();
+  await jobHandler({ method: "POST", query: { id: "not-a-uuid" } }, res);
+  assert.equal(res.statusCode, 405);
+  assert.equal(res.headers.allow, "GET, HEAD");
+});
+
+test("sitemap endpoint rejects unsupported methods before database access", async () => {
+  const res = mockResponse();
+  await sitemapHandler({ method: "POST" }, res);
+  assert.equal(res.statusCode, 405);
+  assert.equal(res.headers.allow, "GET, HEAD");
 });
