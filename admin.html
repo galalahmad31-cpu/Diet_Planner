@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/admin-jobs.css?v=20261121-jobs-v1">
 <link rel="stylesheet" href="css/admin-books.css?v=20261222-coupon-audience-search-v2">
 <link rel="stylesheet" href="css/promotions-workspace.css?v=20261222-v2">
-<link rel="stylesheet" href="css/rewards.css?v=20261222-referrer-rules-workspace-v2">
+<link rel="stylesheet" href="css/rewards.css?v=20261222-referral-plan-select-v1">
 <link rel="stylesheet" href="css/admin-contact.css?v=20261124-contact-v1">
 <link rel="stylesheet" href="css/admin-communication.css?v=20261221-audience-exclusions-v1">
   <link rel="stylesheet" href="css/design-tokens.css?v=20261122-responsive-foundation-v1">
@@ -307,7 +307,7 @@
     <h3>قواعد مكافآت الإحالات</h3><p>تُحتسب الإحالة بعد اعتماد أول اشتراك مدفوع للمستخدم المدعو.</p>
     <form id="rewardRuleForm">
      <input id="rewardRuleType" type="hidden" value="referral">
-     <label class="wide" for="rewardQualifyingPlan">الباقة التي تُحتسب منها الإحالات<select id="rewardQualifyingPlan"><option value="">كل الباقات (قاعدة عامة)</option></select><small>يُحسب عدد الاشتراكات المؤهلة لهذه الباقة وحدها، بصورة مستقلة عن باقي الباقات.</small></label>
+     <label class="rewards-plan-field" for="rewardQualifyingPlan"><span class="rewards-plan-field-title">الباقة التي تُحتسب منها الإحالات</span><select id="rewardQualifyingPlan"><option value="">كل الباقات (قاعدة عامة)</option></select><small>لكل باقة عدّاد مستقل؛ لا تُجمع إحالات الباقات المختلفة في هذه القاعدة.</small></label>
      <div class="rewards-form-grid">
       <label>عدد الإحالات الناجحة المطلوبة<input id="rewardThreshold" type="number" min="1" step="1" required></label>
       <label>نسبة الخصم %<input id="rewardDiscount" type="number" min="0.01" max="100" step="0.01" required></label><label>الخصم على<select id="rewardTargetType"><option value="subscription">الاشتراكات</option><option value="book">الكتب</option></select></label><label class="wide">العناصر المستهدفة<select id="rewardTargetIds" multiple size="4"></select><small>اترك الاختيار فارغًا لتطبيق المكافأة على جميع العناصر المدفوعة من النوع المحدد.</small></label>
@@ -408,6 +408,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="modalClose"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
 <div class="modal-bg" id="proofBg"><div class="modal"><div class="modal-head"><h2>إثبات الدفع</h2><button class="close" id="proofClose"><i class="fa-solid fa-xmark"></i></button></div><div id="proofBody"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-promotions-core-v2"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261222-coupon-audience-delta-v1"></script><script src="js/admin-rewards.js?v=20261222-referral-plan-rules-v5"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="js/dp-confirm.js?v=20261122-central-dialog-input-v2"></script><script src="js/auth-access.js?v=20261222-referral-core-v2"></script><script src="js/admin.js?v=20261222-rewards-refresh-v1"></script><script src="js/admin-jobs.js?v=20261121-job-confirm-v2"></script><script src="js/admin-books.js?v=20261222-coupon-audience-delta-v1"></script><script src="js/admin-rewards.js?v=20261222-referral-plan-rules-v6"></script><script src="js/admin-contact.js?v=20261124-contact-v1"></script><script src="js/admin-communication.js?v=20261222-reward-coupon-isolation-v1"></script>
   
 </body></html>
