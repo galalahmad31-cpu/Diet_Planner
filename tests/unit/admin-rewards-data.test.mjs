@@ -81,3 +81,10 @@ test('invitee reward workspace uses the full content width instead of a half-wid
   assert.match(styles, /grid-template-columns:minmax\(0,1\.25fr\) minmax\(130px,\.8fr\) minmax\(160px,\.9fr\) 76px/);
   assert.match(styles, /\.rewards-invitee-config>\.rewards-save-bar\{display:flex;justify-content:flex-start;position:static/);
 });
+
+test('rewards admin workspace has a unified responsive front-end layout', () => {
+  assert.match(adminHtml, /css\/rewards\.css\?v=20261222-rewards-front-v4/);
+  assert.match(styles, /#promotionRewardsPanel\{[\s\S]*?width:min\(100%,1180px\)/);
+  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(styles, /#promotionRewardsPanel \.rewards-invitee-row/);
+});
