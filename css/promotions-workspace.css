@@ -19,4 +19,4 @@
 #tab-coupons .rewards-admin-item small{font-size:9px}
 #tab-coupons .rewards-stat{padding:10px}
 #tab-coupons .rewards-stat strong{font-size:17px}
-@media(max-width:700px){.promotion-workspace-header{align-items:stretch;flex-direction:column}.promotion-search{width:100%}.promotion-referral-settings{grid-template-columns:1fr}.promotion-main-nav button,.promotion-section-nav button{min-height:35px;padding:7px 11px;font-size:10px}}
+@media(max-width:700px){.promotion-workspace-header{align-items:stretch;flex-direction:column}.promotion-search{width:100%}.promotion-main-nav button,.promotion-section-nav button{min-height:35px;padding:7px 11px;font-size:10px}}
