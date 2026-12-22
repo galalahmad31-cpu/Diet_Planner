@@ -78,7 +78,7 @@
   }
   async function saveSettings(event,type){
     event.preventDefault();
-    const referrals=type==='referral'?$ ('rewardReferralsEnabled').checked:$('rewardReferralsEnabled').checked;
+    const referrals=$('rewardReferralsEnabled').checked;
     const loyalty=$('rewardLoyaltyEnabled').checked;
     const allowed=[...$('rewardAllowedUsers').selectedOptions].map(o=>o.value);
     const raw=$('rewardMaxReferrals').value.trim(),max=raw?Number(raw):null;
