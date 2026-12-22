@@ -65,7 +65,7 @@ begin
    select coalesce(c.updated_at,c.created_at,clock_timestamp())::text into v_revision
    from public.book_coupons c where c.id=new.coupon_id;
   else
-   select coalesce(c.updated_at,c.created_at,clock_timestamp())::text into v_base_key
+   select coalesce(c.updated_at,c.created_at,clock_timestamp())::text into v_revision
    from public.subscription_coupons c where c.id=new.coupon_id;
   end if;
   if v_revision is not null then
