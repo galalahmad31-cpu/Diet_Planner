@@ -187,7 +187,7 @@
     formCard.replaceWith(manage);couponPanel.append(list,uses);
     const refSection=rewardsPanel.querySelector('[data-reward-panel="referrals"]'),loyaltySection=rewardsPanel.querySelector('[data-reward-panel="loyalty"]'),historySection=rewardsPanel.querySelector('[data-reward-panel="history"]');
     const rewardNav=document.createElement('nav');rewardNav.className='promotion-section-nav';rewardNav.setAttribute('aria-label','أقسام الإحالات');
-    rewardNav.innerHTML='<button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المدعو</button><button type="button" class="is-active" data-referral-subview="referrer" aria-pressed="true">مكافأة الداعي</button>';
+    rewardNav.innerHTML='<button type="button" class="is-active" data-referral-subview="settings" aria-pressed="true">إعدادات الإحالات</button><button type="button" data-referral-subview="invitee" aria-pressed="false">مكافأة المدعو</button><button type="button" data-referral-subview="referrer" aria-pressed="false">مكافأة الداعي</button>';
     refSection.insertBefore(rewardNav,refSection.firstElementChild);
     const referralForm=refSection.querySelector('#rewardSettingsForm'),referrerCard=refSection.querySelector('#rewardRuleForm')?.closest('.rewards-admin-panel');
     const inviteeA=referralForm?.querySelector('#referralInviteeDiscount')?.closest('label'),inviteeB=referralForm?.querySelector('#referralInviteePlans')?.closest('label');
@@ -214,7 +214,7 @@
     function setPrimary(view){
       root.querySelectorAll('[data-promotion-view]').forEach(button=>{const active=button.dataset.promotionView===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       couponPanel.hidden=view!=='coupons';rewardsPanel.hidden=!['referrals','loyalty'].includes(view);refSection.hidden=view!=='referrals';loyaltySection.hidden=view!=='loyalty';historySection.hidden=view!=='records';
-      if(view==='referrals')setReferral('referrer');if(view==='loyalty')setLoyalty('settings');filterCurrent();
+      if(view==='referrals')setReferral('settings');if(view==='loyalty')setLoyalty('settings');filterCurrent();
     }
     function setCoupon(view){
       couponPanel.querySelectorAll('[data-coupon-subview]').forEach(button=>{const active=button.dataset.couponSubview===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
