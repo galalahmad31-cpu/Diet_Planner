@@ -277,4 +277,4 @@ html[data-theme="dark"] .rewards-plan-field select{
  min-width:0;
  box-sizing:border-box;
 }
-
+#promotionRewardsPanel{display:block;width:100%;max-width:1180px;margin-inline:auto;box-sizing:border-box}
