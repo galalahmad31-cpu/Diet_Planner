@@ -24,3 +24,21 @@ test('profile panels are exclusive and tab state is managed centrally', () => {
   assert.match(js, /function bindProfileTabs\(/);
   assert.match(js, /ArrowLeft.*ArrowRight.*Home.*End/);
 });
+
+test('profile shell appears after session lookup without waiting for profile, subscription, and plans', () => {
+  assert.match(js, /function hidePageLoader\(\)/);
+  assert.match(js, /function withRequestTimeout\(/);
+  assert.match(js, /controller\.abort\(\)/);
+  assert.match(js, /access\.getCurrentUser\(\)/);
+  assert.match(js, /hidePageLoader\(\);\s*\/\/ Independent requests: a slow section must not block the rest of the page\./);
+  assert.match(js, /Promise\.allSettled\(\[\s*loadProfile\(\),\s*loadSubscription\(\),\s*loadPlans\(\)\s*\]\)/);
+  assert.doesNotMatch(js, /await Promise\.all\(\[loadProfile\(\), loadSubscription\(\), loadPlans\(\)\]\)/);
+});
+
+test('profile data requests have bounded loading time and recover independently', () => {
+  assert.match(js, /'تحميل بيانات الملف الشخصي'/);
+  assert.match(js, /'تحميل حالة الاشتراك'/);
+  assert.match(js, /'تحميل خطط الاشتراك'/);
+  assert.match(js, /state\.subscriptionsLoaded = true;\s*setSubscriptionStatus\(\s*'تعذر التحميل'/);
+  assert.match(js, /تعذر تحميل خطط الاشتراك/);
+});
