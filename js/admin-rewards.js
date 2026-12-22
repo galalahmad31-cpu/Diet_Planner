@@ -2,7 +2,7 @@
   'use strict';
   const access=window.DietPlannerAccess, sb=access?.supabaseClient;
   const $=id=>document.getElementById(id);
-  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],coupons:[],books:[],plans:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
+  const state={busy:false,settingsSaving:false,users:[],rules:[],referrals:[],rewards:[],referralTotal:0,rewardTotal:0,coupons:[],books:[],plans:[],audience:{referral:new Set(),loyalty:new Set()},editing:{referral:null,loyalty:null},view:'referrals'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date=v=>v?new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
   function toast(message){const n=$('rewardsAdminToast');if(!n)return;n.textContent=message;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,3200);}
@@ -52,7 +52,7 @@
   }
   function renderHistory(){
     const qualified=state.referrals.filter(x=>x.status==='qualified').length,pending=state.referrals.filter(x=>x.status==='pending').length,issued=state.rewards.filter(x=>x.status==='issued').length;
-    $('rewardStats').innerHTML=[['إحالات ناجحة',qualified],['قيد الانتظار',pending],['مكافآت متاحة',issued],['إجمالي الإحالات',state.referrals.length]].map(([l,v])=>'<div class="rewards-stat"><span>'+l+'</span><strong>'+Number(v).toLocaleString('ar-EG')+'</strong></div>').join('');
+    $('rewardStats').innerHTML=[['إحالات ناجحة ضمن آخر 500',qualified],['قيد الانتظار ضمن آخر 500',pending],['مكافآت متاحة ضمن آخر 500',issued],['إجمالي الإحالات',state.referralTotal]].map(([l,v])=>'<div class="rewards-stat"><span>'+l+'</span><strong>'+Number(v).toLocaleString('ar-EG')+'</strong></div>').join('');
     $('referralAdminRows').innerHTML=state.referrals.slice(0,100).map(r=>{const a=state.users.find(u=>u.id===r.referrer_user_id),b=state.users.find(u=>u.id===r.referred_user_id);return '<article class="rewards-admin-item"><div><strong>'+esc(b?.full_name||b?.email||r.referred_user_id)+'</strong><small>الداعي: '+esc(a?.full_name||a?.email||(r.referrer_user_id||'حملة عامة'))+' · الكود: '+esc(r.referral_code)+'</small><small>'+(r.status==='qualified'?'اشتراك مدفوع معتمد':r.status==='pending'?'بانتظار أول اشتراك مدفوع':'مرفوض')+' · '+date(r.created_at)+'</small></div></article>';}).join('')||'<p class="rewards-empty">لا توجد إحالات مسجلة.</p>';
     const coupons=new Map(state.coupons.map(c=>[c.id,c]));
     $('rewardLedgerRows').innerHTML=state.rewards.map(r=>{const cp=coupons.get(r.coupon_id)||coupons.get(r.book_coupon_id),u=state.users.find(x=>x.id===r.user_id);return '<article class="rewards-admin-item"><div><strong>'+esc(u?.full_name||u?.email||r.user_id)+'</strong><small>'+(r.source_type==='referral'?'مكافأة إحالات':'مكافأة ولاء')+' · '+(r.book_coupon_id?'كتب':'اشتراكات')+' · '+esc(cp?.code||'—')+' · خصم '+Number(cp?.discount_value||0)+'%</small><small>'+(r.status==='issued'?'متاحة':r.status==='redeemed'?'مستخدمة':r.status==='expired'?'منتهية':'ملغاة')+' · '+date(r.earned_at)+'</small></div></article>';}).join('')||'<p class="rewards-empty">لا توجد مكافآت صادرة.</p>';
@@ -91,13 +91,16 @@
         sb.from('profiles').select('id,full_name,email').order('created_at',{ascending:false}).limit(1000),
         sb.from('referral_attributions').select('*').order('created_at',{ascending:false}).limit(500),
         sb.from('reward_ledger').select('*').order('earned_at',{ascending:false}).limit(500),
+        sb.from('referral_attributions').select('id',{count:'exact',head:true}),
+        sb.from('reward_ledger').select('id',{count:'exact',head:true}),
         sb.from('subscription_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500)
       ]);
       const err=results.find(x=>x.error)?.error;if(err)throw err;
-      const [settings,rules,users,referrals,rewards,coupons]=results.map(x=>x.data||[]);
+      const [settings,rules,users,referrals,rewards,coupons]=results.slice(0,6).map(x=>x.data||[]);
+      state.referralTotal=results[6].count||0;state.rewardTotal=results[7].count||0;
       const [bookCoupons,books,plans]=await Promise.all([sb.from('book_coupons').select('id,code,owner_user_id,reward_ledger_id,discount_value').not('owner_user_id','is',null).limit(500),sb.from('books').select('id,title,is_free,status').eq('is_free',false).eq('status','published').order('title'),sb.from('subscription_plans').select('id,name,price,is_free_trial,is_active').eq('is_active',true).eq('is_free_trial',false).gt('price',0).order('price')]);
       for(const result of [bookCoupons,books,plans])if(result.error)throw result.error;
-      state.books=books.data||[];state.plans=plans.data||[];state.coupons=[...coupons,...(bookCoupons.data||[])];
+      state.books=books.data||[];state.plans=plans.data||[];
       state.rules=rules;state.users=users;state.referrals=referrals;state.rewards=rewards;state.coupons=[...coupons,...(bookCoupons.data||[])];
       renderTargetOptions('referral');renderTargetOptions('loyalty');
       $('rewardReferralsEnabled').checked=!!settings?.referrals_enabled;
@@ -121,7 +124,7 @@
     const loyalty=$('rewardLoyaltyEnabled').checked;
     const allowed=[...state.audience.referral];
     const raw=$('rewardMaxReferrals').value.trim(),max=raw?Number(raw):null;
-    if(type==='referral'&&max!==null&&(!Number.isInteger(max)||max<1))return toast('الحد الأقصى للإحالات يجب أن يكون عددًا صحيحًا موجبًا.');
+    if(max!==null&&(!Number.isInteger(max)||max<1))return toast('الحد الأقصى للإحالات يجب أن يكون عددًا صحيحًا موجبًا.');
     const loyaltyAllowed=[...state.audience.loyalty];
     if($('rewardAudienceMode').value==='selected'&&!allowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للإحالات، أو اختر كل المستخدمين.');
     if($('loyaltyAudienceMode').value==='selected'&&!loyaltyAllowed.length)return toast('حدد مستخدمًا واحدًا على الأقل للولاء، أو اختر كل المستخدمين.');
