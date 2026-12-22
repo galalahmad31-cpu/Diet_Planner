@@ -73,12 +73,30 @@
    '</div><span class="my-reward-status">' + status + '</span></article>';
  }
 
- function renderRewards(data) {
+ function renderInviteeBenefit(benefit) {
+  if (!benefit?.code) return '';
+  const expiry = new Date(benefit.expires_at);
+  const expired = !Number.isFinite(expiry.getTime()) || expiry <= new Date();
+  const code = escapeHTML(benefit.code);
+  return '<section class="my-rewards-program my-invitee-benefit">' +
+   '<h3>خصم الدعوة الممنوح لك</h3>' +
+   '<div class="my-reward-item"><div class="my-reward-details">' +
+   '<strong>خصم المستخدم الجديد</strong>' +
+   '<div class="my-reward-coupon"><b dir="ltr">' + code + '</b>' +
+   (!expired ? '<button type="button" class="my-reward-copy" data-copy-coupon="' + code + '">نسخ الكود</button>' : '') +
+   '</div><small>نسبة الخصم: ' + Number(benefit.discount_percent || 0).toLocaleString('ar-EG') + '%</small>' +
+   '<small>صالح حتى: ' + formatDate(benefit.expires_at) + '</small>' +
+   '<small>يُستخدم عند الاشتراك في باقة مدفوعة، وسيُطبّق تلقائيًا إذا كانت الباقة مؤهلة.</small>' +
+   '</div><span class="my-reward-status">' + (expired ? 'منتهٍ' : 'متاح') + '</span></div></section>';
+ }
+
+ function renderRewards(data, inviteeBenefit) {
   const host = $('myRewardsContent');
   const referralsOn = data?.referrals_enabled === true;
   const loyaltyOn = data?.loyalty_enabled === true;
+  const hasInviteeBenefit = Boolean(inviteeBenefit?.code);
 
-  if (!referralsOn && !loyaltyOn) {
+  if (!referralsOn && !loyaltyOn && !hasInviteeBenefit) {
    setRewardsVisibility(false);
    host?.replaceChildren();
    return;
@@ -100,7 +118,7 @@
    (reward.source_type === 'loyalty' && loyaltyOn)
   );
 
-  let output = '';
+  let output = renderInviteeBenefit(inviteeBenefit);
   if (referralsOn) {
    output += '<section class="my-rewards-program"><h3>برنامج الإحالات</h3>';
    if (referralCode) {
@@ -181,9 +199,13 @@
   const host = $('myRewardsContent');
   if (!host || !supabase) return;
   try {
-   const {data,error} = await supabase.rpc('get_my_rewards_dashboard');
-   if (error) throw error;
-   renderRewards(data);
+   const [dashboardResult,benefitResult] = await Promise.all([
+    supabase.rpc('get_my_rewards_dashboard'),
+    supabase.rpc('get_my_referral_invitee_benefit')
+   ]);
+   if (dashboardResult.error) throw dashboardResult.error;
+   if (benefitResult.error) console.error('Invitee benefit loading failed:',benefitResult.error);
+   renderRewards(dashboardResult.data,benefitResult.data);
   } catch (error) {
    console.error('Rewards dashboard failed:',error);
    setRewardsVisibility(false);
