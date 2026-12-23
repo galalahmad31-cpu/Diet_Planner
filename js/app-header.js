@@ -68,13 +68,6 @@
   let notificationSyncUserId = null;
   let notificationSyncPromise = null;
   let renderRevision = 0;
-  const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
-  function revealActiveNavigation(track) {
-    const active = track?.querySelector(".dp-app-header__link.is-active");
-    if (!active) return;
-    active.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest",inline:"center"});
-  }
-
   if (new URLSearchParams(location.search).get("embed") === "1" ||
       document.documentElement.classList.contains("visit-embedded") ||
       document.documentElement.classList.contains("nsp-embedded")) return;
@@ -155,20 +148,45 @@
           <a class="dp-app-header__account-link dp-app-header__register" href="${base}login.html#register">إنشاء حساب</a>
           <button type="button" class="dp-app-header__account-link dp-app-header__logout" aria-label="تسجيل الخروج" title="تسجيل الخروج" hidden><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button>
           <button type="button" class="dp-app-header__theme" aria-label="تغيير المظهر" title="تغيير المظهر"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+          <button type="button" class="dp-app-header__menu-toggle" aria-label="فتح قائمة التنقل" aria-controls="dp-app-header-nav" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
         </div>
       </div>
+      <div class="dp-app-header__backdrop" data-nav-close aria-hidden="true"></div>
       <nav class="dp-app-header__nav" id="dp-app-header-nav" aria-label="التنقل الرئيسي"><div class="dp-app-header__track" id="dp-app-header-track"></div></nav>
       <div class="dp-app-header__page-title"></div>
       <div class="dp-app-header__context" hidden></div>`;
     const track = header.querySelector(".dp-app-header__track");
     const items = role === "patient" ? patientPages : role === "professional" ? (isAdmin ? [...professionalPages, adminPage] : professionalPages) : publicPages;
     items.forEach(item => track.append(makeLink(item, role)));
-    requestAnimationFrame(() => revealActiveNavigation(track));
-    window.matchMedia?.("(max-width: 767px)")?.addEventListener?.("change", () => revealActiveNavigation(track));
+    const menuToggle = header.querySelector(".dp-app-header__menu-toggle");
+    const backdrop = header.querySelector(".dp-app-header__backdrop");
+    const closeNavigation = ({ restoreFocus = false } = {}) => {
+      document.body.classList.remove("dp-nav-open");
+      menuToggle?.setAttribute("aria-expanded", "false");
+      menuToggle?.setAttribute("aria-label", "فتح قائمة التنقل");
+      if (restoreFocus) menuToggle?.focus();
+    };
+    menuToggle?.addEventListener("click", () => {
+      const open = !document.body.classList.contains("dp-nav-open");
+      document.body.classList.toggle("dp-nav-open", open);
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "إغلاق قائمة التنقل" : "فتح قائمة التنقل");
+      if (open) track.querySelector(".dp-app-header__link")?.focus({ preventScroll: true });
+    });
+    backdrop?.addEventListener("click", () => closeNavigation({ restoreFocus: true }));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.body.classList.contains("dp-nav-open")) {
+        closeNavigation({ restoreFocus: true });
+      }
+    });
+    window.matchMedia?.("(min-width: 1024px)")?.addEventListener?.("change", event => {
+      if (event.matches) closeNavigation();
+    });
     track.addEventListener("click", async event => {
       const link = event.target.closest(".dp-app-header__link");
       if (!link) return;
       const href = link.dataset.headerHref;
+      closeNavigation();
 
       if (href.includes("#") && path === "patient-portal.html") {
         const section = href.split("#")[1];
