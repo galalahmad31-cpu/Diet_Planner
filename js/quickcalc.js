@@ -696,6 +696,8 @@ function calculateQuickCalories() {
   const bmrEl = document.getElementById('qc-energy-bmr');
   const teeEl = document.getElementById('qc-energy-tee');
   if (!error || !bmrEl || !teeEl) return;
+  const heightField = document.querySelector('.qc-energy-height-field');
+  if (heightField) heightField.hidden = equation !== 'mifflin';
   const activity = read('qc-energy-activity');
   const stress = read('qc-energy-stress');
   let message = result?.error || '';
@@ -707,7 +709,6 @@ function calculateQuickCalories() {
   const bmr = Math.round(result.bmr);
   bmrEl.textContent = bmr.toLocaleString('en-US');
   teeEl.textContent = Math.round(bmr * activity * stress).toLocaleString('en-US');
-  document.querySelector('.qc-energy-height-field').hidden = equation !== 'mifflin';
 }
 function selectQuickEnergyEquation(equation) {
   document.querySelectorAll('[data-energy-equation]').forEach(button => {
@@ -790,6 +791,7 @@ window.addEventListener("DOMContentLoaded", () => {
     toggleDexMode();
     calculateFormulaConcentration();
     calculateBreastmilkFortification();
+    calculateQuickCalories();
 });
 
 /* =========================================================
