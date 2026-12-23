@@ -55,7 +55,8 @@ test('admin uses one coupon form, one mixed list and one mixed usage history', (
 test('admin subscription requests display the actual discounted amount and coupon snapshot', () => {
   assert.match(adminMain, /original_amount,discount_amount,final_amount,coupon_id,coupon_code_snapshot/);
   assert.match(adminMain, /s\.final_amount!=null\?money\(s\.final_amount\)/);
-  assert.match(adminMain, /قبل الخصم:/);
+  assert.match(adminMain, /الأصل:/);
+  assert.match(adminMain, /النهائي:/);
 });
 
 test('coupon admin loading settles each query independently and reports failures instead of leaving permanent loaders', () => {
