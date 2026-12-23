@@ -43,7 +43,7 @@ body.dp-has-app-header{width:100%;max-width:100%;margin:0!important;box-sizing:b
  .dp-app-header__brand-copy strong{font-size:15px}
  .dp-app-header__menu-toggle{display:inline-flex}
  .dp-app-header__backdrop{position:fixed;inset:0;z-index:10001;display:block;background:rgba(13,34,30,.42);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
- .dp-app-header__nav{top:0;right:0;bottom:0;z-index:10002;width:min(320px,86vw);padding:18px 13px max(20px,env(safe-area-inset-bottom));border-radius:0 0 0 16px;transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s ease}
+ .dp-app-header__nav{top:var(--dp-header-bar-height,58px);right:0;bottom:0;z-index:10002;width:min(320px,86vw);padding:18px 13px max(20px,env(safe-area-inset-bottom));border-radius:0 0 0 16px;transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s ease}
  .dp-app-header__track{gap:7px;padding-top:4px}
  .dp-app-header__link{min-height:46px;padding:11px 13px;font-size:13px}
  .dp-app-header__page-title,.dp-app-header__context{display:none}
