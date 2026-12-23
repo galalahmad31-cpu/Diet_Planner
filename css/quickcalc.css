@@ -539,90 +539,156 @@
   #sub-content-quick-calc select,.qc-action{transition:none}
 }
 
-/* Calories card: same header rhythm and accent rail as the four existing calculators. */
+/* Calories calculator — compact clinical layout.
+   Header dimensions inherit the shared .qc-tab component; only calculator
+   content/layout rules live here. */
 #sub-content-quick-calc > .qc-calories-card{
   --qc-accent:#20A88A;
   --qc-accent-soft:color-mix(in srgb,var(--qc-accent) 12%,var(--dp-surface));
-}
-#sub-content-quick-calc > .qc-calories-card > .qc-tab{
-  min-height:72px;
-  padding:15px 20px;
-}
-#sub-content-quick-calc > .qc-calories-card > .qc-tab::before{
-  display:block;
-  inset-block:12px;
-  width:4px;
-  background:var(--qc-accent);
-}
-#sub-content-quick-calc > .qc-calories-card > .qc-tab svg{
-  width:22px;
-  height:22px;
-  padding:3px;
+  align-self:center;
+  width:100%;
+  max-width:1040px;
 }
 .qc-calories-card .qc-calories-content{
-  padding:14px;
+  display:grid;
   gap:12px;
+  padding:14px;
 }
 .qc-calories-card .qc-calories-equations{
-  justify-self:end;
+  display:inline-flex;
+  justify-self:start;
+  align-items:center;
   gap:4px;
+  max-width:100%;
   padding:3px;
+  border:1px solid var(--dp-border);
+  border-radius:11px;
+  background:var(--dp-surface);
 }
 .qc-calories-card .qc-calories-equations button{
-  min-height:34px;
-  padding:7px 12px;
+  min-width:0;
+  min-height:36px;
+  padding:7px 13px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--dp-muted);
+  font:inherit;
   font-size:.76rem;
+  font-weight:800;
+  white-space:nowrap;
+}
+.qc-calories-card .qc-calories-equations button.active{
+  background:var(--dp-primary);
+  color:#fff;
 }
 .qc-calories-card .qc-calories-fields{
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:end;
   gap:10px 12px;
 }
+.qc-calories-card .qc-calories-fields>div{min-width:0}
 .qc-calories-card .qc-calories-fields label{
-  margin-bottom:4px;
+  display:block;
+  margin:0 0 4px;
+  color:var(--dp-text-2);
   font-size:.72rem;
+  font-weight:800;
+  line-height:1.4;
 }
 .qc-calories-card .qc-calories-fields input,
 .qc-calories-card .qc-calories-fields select{
-  min-height:39px;
+  width:100%;
+  min-width:0;
+  min-height:40px;
   padding:7px 9px;
+  border:1px solid var(--dp-input-border);
   border-radius:9px;
+  background:var(--dp-input);
+  color:var(--dp-text);
+  text-align:center;
+  font:inherit;
+  font-size:.84rem;
 }
+.qc-calories-card .qc-calories-fields [hidden]{display:none!important}
 .qc-calories-card .qc-calories-formula{
-  font-size:.7rem;
+  margin:0;
   padding:0 2px;
+  color:var(--dp-muted);
+  font-size:.7rem;
+  text-align:center;
 }
 .qc-calories-card .qc-calories-results{
+  display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
 }
 .qc-calories-card .qc-calories-results>div{
-  justify-content:center;
-  gap:4px;
+  display:flex;
+  min-width:0;
   min-height:76px;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
   padding:10px 8px;
+  border:1px solid var(--dp-border);
   border-radius:10px;
+  background:var(--dp-surface);
+  text-align:center;
+}
+.qc-calories-card .qc-calories-results>div.primary{
+  border-color:color-mix(in srgb,var(--qc-accent) 45%,var(--dp-border));
+  background:var(--qc-accent-soft);
 }
 .qc-calories-card .qc-calories-results small{
-  font-size:.66rem;
+  color:var(--dp-muted);
+  font-size:.68rem;
+  font-weight:700;
   line-height:1.35;
 }
 .qc-calories-card .qc-calories-results strong{
+  color:var(--dp-text);
   font-size:1rem;
+  font-weight:900;
   line-height:1.35;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
 }
+.qc-calories-card .qc-calories-results .primary strong{color:var(--dp-primary)}
 .qc-calories-card .qc-calories-results em{
   display:block;
   margin-top:2px;
+  color:var(--dp-muted);
   font-size:.62rem;
+  font-style:normal;
+  font-weight:600;
 }
-.qc-calories-card .qc-calories-error{font-size:.74rem}
+.qc-calories-card .qc-calories-error{
+  margin:0;
+  padding:9px 11px;
+  border:1px solid var(--dp-danger);
+  border-radius:9px;
+  color:var(--dp-danger);
+  font-size:.74rem;
+  font-weight:700;
+}
 .qc-calories-content.hidden{display:none!important}
 .qc-calories-content:not(.hidden){display:grid}
-@media(max-width:420px){
-  .qc-calories-card .qc-calories-content{padding:11px;gap:10px}
-  .qc-calories-card .qc-calories-fields{gap:9px 8px}
-  .qc-calories-card .qc-calories-fields label{font-size:.68rem}
+@media(min-width:761px) and (max-width:900px){
+  .qc-calories-card .qc-calories-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  #sub-content-quick-calc > .qc-calories-card{align-self:stretch;max-width:none}
+  .qc-calories-card .qc-calories-content{padding:12px;gap:10px}
+  .qc-calories-card .qc-calories-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+  .qc-calories-card .qc-calories-fields label{font-size:.69rem}
   .qc-calories-card .qc-calories-fields input,
-  .qc-calories-card .qc-calories-fields select{min-height:37px;font-size:.8rem}
-  .qc-calories-card .qc-calories-results>div{min-height:70px;padding:8px 5px}
+  .qc-calories-card .qc-calories-fields select{min-height:39px;font-size:.82rem}
+  .qc-calories-card .qc-calories-results>div{min-height:72px;padding:9px 6px}
+}
+@media(max-width:360px){
+  .qc-calories-card .qc-calories-equations{width:100%}
+  .qc-calories-card .qc-calories-equations button{flex:1;padding-inline:6px;font-size:.7rem}
+  .qc-calories-card .qc-calories-results small{font-size:.62rem}
 }
