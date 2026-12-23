@@ -538,3 +538,25 @@
   .qc-tab,#sub-content-quick-calc input,
   #sub-content-quick-calc select,.qc-action{transition:none}
 }
+
+/* Calories calculator — shares the clinical energy equations with patient profile. */
+#sub-content-quick-calc > .qc-calories-card{--qc-accent:#087F6B}
+.qc-calories-content{padding:20px;border-top:1px solid var(--dp-border);background:var(--dp-surface-2);display:grid;gap:16px}
+.qc-calories-equations{display:flex;gap:8px;padding:4px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-surface);width:fit-content;max-width:100%}
+.qc-calories-equations button{min-height:38px;padding:8px 16px;border:0;border-radius:9px;background:transparent;color:var(--dp-muted);font:inherit;font-size:.8rem;font-weight:800}
+.qc-calories-equations button.active{background:var(--dp-primary);color:#fff}
+.qc-calories-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qc-calories-fields>div{min-width:0}
+.qc-calories-fields label{display:block;margin-bottom:6px;color:var(--dp-text-2);font-size:.76rem;font-weight:800}
+.qc-calories-fields input,.qc-calories-fields select{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid var(--dp-input-border);border-radius:10px;background:var(--dp-input);color:var(--dp-text);text-align:center;font:inherit;font-size:.86rem}
+.qc-calories-fields [hidden]{display:none!important}
+.qc-calories-formula{margin:0;color:var(--dp-muted);font-size:.76rem;text-align:center}
+.qc-calories-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qc-calories-results>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-surface);text-align:center}
+.qc-calories-results small{color:var(--dp-muted);font-size:.7rem;font-weight:700}
+.qc-calories-results strong{color:var(--dp-text);font-size:1.05rem;font-weight:900;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.qc-calories-results em{font-size:.68rem;font-style:normal;font-weight:600;color:var(--dp-muted)}
+.qc-calories-results .primary{border-color:color-mix(in srgb,var(--dp-primary) 45%,var(--dp-border));background:var(--qc-accent-soft)}
+.qc-calories-results .primary strong{color:var(--dp-primary)}
+.qc-calories-error{margin:0;padding:10px 12px;border:1px solid var(--dp-danger);border-radius:10px;color:var(--dp-danger);font-size:.8rem;font-weight:700}
+@media(max-width:700px){.qc-calories-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.qc-calories-results{grid-template-columns:1fr}.qc-calories-results>div{padding:11px}}

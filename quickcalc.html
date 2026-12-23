@@ -339,6 +339,34 @@
 </div>
 </div>
 </div>
+<!-- Calories Calculator -->
+<div class="qc-calculator-card qc-calories-card border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+<button class="w-full p-4 font-bold flex justify-between items-center text-md transition-colors qc-tab" data-quick-accordion="qc-calories-content" data-quick-arrow="qc-calories-arrow" aria-expanded="false" aria-controls="qc-calories-content">
+<span class="flex flex-col items-start gap-0.5"><span>Calories Calculator</span><small class="font-medium text-xs text-slate-500">Mifflin-St Jeor · Schofield</small></span>
+<svg class="w-5 h-5 transform transition-transform duration-200" fill="none" id="qc-calories-arrow" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<div class="hidden qc-calories-content" id="qc-calories-content">
+  <div class="qc-calories-equations" role="group" aria-label="Energy equation">
+    <button type="button" class="active" data-energy-equation="mifflin" aria-pressed="true">Mifflin-St Jeor</button>
+    <button type="button" data-energy-equation="schofield" aria-pressed="false">Schofield</button>
+  </div>
+  <div class="qc-calories-fields">
+    <div><label for="qc-energy-gender">Sex</label><select id="qc-energy-gender" data-energy-calc><option value="male">Male</option><option value="female">Female</option></select></div>
+    <div><label for="qc-energy-age">Age (years)</label><input id="qc-energy-age" type="number" min="0" max="120" step="1" value="30" data-energy-calc></div>
+    <div><label for="qc-energy-weight">Weight (kg)</label><input id="qc-energy-weight" type="number" min="0.1" max="500" step="0.1" value="70" data-energy-calc></div>
+    <div class="qc-energy-height-field"><label for="qc-energy-height">Height (cm)</label><input id="qc-energy-height" type="number" min="30" max="260" step="0.1" value="170" data-energy-calc></div>
+    <div><label for="qc-energy-activity">Activity Factor</label><input id="qc-energy-activity" type="number" min="0.01" max="3.5" step="0.01" value="1.55" data-energy-calc></div>
+    <div><label for="qc-energy-stress">Stress Factor</label><input id="qc-energy-stress" type="number" min="0.01" max="5" step="0.01" value="1" data-energy-calc></div>
+  </div>
+  <p class="qc-calories-formula" dir="ltr">TEE = BMR × Activity Factor × Stress Factor</p>
+  <div class="qc-calories-results" aria-live="polite">
+    <div><small>Equation</small><strong id="qc-energy-equation-result">Mifflin-St Jeor</strong></div>
+    <div><small>BMR · Basal Metabolic Rate</small><strong><span id="qc-energy-bmr">—</span> <em>kcal/day</em></strong></div>
+    <div class="primary"><small>TEE · Total Energy Expenditure</small><strong><span id="qc-energy-tee">—</span> <em>kcal/day</em></strong></div>
+  </div>
+  <p class="qc-calories-error" id="qc-energy-error" role="alert" hidden></p>
+</div>
+</div>
     </main>
 </div>
 
@@ -350,7 +378,8 @@ window.addEventListener('error', function (event) {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="js/auth-access.js?v=20261121-google-account-type-v1"></script>
-<script src="js/quickcalc.js?v=20261119-public-calculator-v1"></script>
+<script src="js/energy-equations.js?v=20261223-shared-equations-v1"></script>
+<script src="js/quickcalc.js?v=20261223-calories-calculator-v1"></script>
   
 </body>
 </html>

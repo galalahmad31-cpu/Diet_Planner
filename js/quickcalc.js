@@ -682,7 +682,46 @@ function calculateDextrosePrep() {
    Quick Calculator — event wiring + page access
    ========================================================= */
 
+function calculateQuickCalories() {
+  const equation = document.querySelector('[data-energy-equation].active')?.dataset.energyEquation || 'mifflin';
+  const read = id => Number(document.getElementById(id)?.value);
+  const result = window.DPEnergyEquations?.calculateBMR({
+    equation,
+    gender: document.getElementById('qc-energy-gender')?.value,
+    age: read('qc-energy-age'),
+    weight: read('qc-energy-weight'),
+    height: read('qc-energy-height')
+  });
+  const error = document.getElementById('qc-energy-error');
+  const bmrEl = document.getElementById('qc-energy-bmr');
+  const teeEl = document.getElementById('qc-energy-tee');
+  if (!error || !bmrEl || !teeEl) return;
+  const activity = read('qc-energy-activity');
+  const stress = read('qc-energy-stress');
+  let message = result?.error || '';
+  if (!message && (!Number.isFinite(activity) || activity <= 0 || activity > 3.5)) message = 'Activity Factor must be greater than 0 and no more than 3.5.';
+  if (!message && (!Number.isFinite(stress) || stress <= 0 || stress > 5)) message = 'Stress Factor must be greater than 0 and no more than 5.';
+  error.textContent = message;
+  error.hidden = !message;
+  if (message) { bmrEl.textContent = '—'; teeEl.textContent = '—'; return; }
+  const bmr = Math.round(result.bmr);
+  bmrEl.textContent = bmr.toLocaleString('en-US');
+  teeEl.textContent = Math.round(bmr * activity * stress).toLocaleString('en-US');
+  document.getElementById('qc-energy-equation-result').textContent = equation === 'mifflin' ? 'Mifflin-St Jeor' : 'Schofield';
+  document.querySelector('.qc-energy-height-field').hidden = equation !== 'mifflin';
+}
+function selectQuickEnergyEquation(equation) {
+  document.querySelectorAll('[data-energy-equation]').forEach(button => {
+    const active = button.dataset.energyEquation === equation;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  calculateQuickCalories();
+}
+
 document.addEventListener('click', function (event) {
+  const equationButton = event.target.closest('[data-energy-equation]');
+  if (equationButton) { selectQuickEnergyEquation(equationButton.dataset.energyEquation); return; }
   const accordion = event.target.closest('[data-quick-accordion]');
   if (accordion) {
     const contentId = accordion.dataset.quickAccordion;
@@ -710,6 +749,7 @@ document.addEventListener('input', function (event) {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
 
+  if (el.matches('[data-energy-calc]')) { calculateQuickCalories(); return; }
   const calc = el.dataset.calc;
   if (calc === 'gir' && typeof window.calculateQuickGIR === 'function') {
     window.calculateQuickGIR();

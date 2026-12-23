@@ -141,63 +141,9 @@ function canApproveEnergyTargets() {
             updateTargetAndMacros();
         }
 
-        // Schofield 1985 / FAO-WHO-UNU equations, BMR from body weight.
-        // kcal/day; W = body weight in kg.
+        // Shared Schofield implementation; kept as a local adapter for existing patient-page calls.
         function schofieldBMR(gender, age, weight) {
-            let bmr = 0;
-            let group = '';
-
-            if (age < 3) {
-                if (gender === 'male') {
-                    bmr = 59.512 * weight - 30.4;
-                    group = '<3 سنوات — ذكر';
-                } else {
-                    bmr = 58.317 * weight - 31.1;
-                    group = '<3 سنوات — أنثى';
-                }
-            } else if (age < 10) {
-                if (gender === 'male') {
-                    bmr = 22.706 * weight + 504.3;
-                    group = '3–10 سنوات — ذكر';
-                } else {
-                    bmr = 20.315 * weight + 485.9;
-                    group = '3–10 سنوات — أنثى';
-                }
-            } else if (age < 18) {
-                if (gender === 'male') {
-                    bmr = 17.686 * weight + 658.2;
-                    group = '10–18 سنوات — ذكر';
-                } else {
-                    bmr = 13.384 * weight + 692.6;
-                    group = '10–18 سنة — أنثى';
-                }
-            } else if (age < 30) {
-                if (gender === 'male') {
-                    bmr = 15.057 * weight + 692.2;
-                    group = '18–30 سنة — ذكر';
-                } else {
-                    bmr = 14.818 * weight + 486.6;
-                    group = '18–30 سنة — أنثى';
-                }
-            } else if (age < 60) {
-                if (gender === 'male') {
-                    bmr = 11.472 * weight + 873.1;
-                    group = '30–60 سنة — ذكر';
-                } else {
-                    bmr = 8.126 * weight + 845.6;
-                    group = '30–60 سنة — أنثى';
-                }
-            } else {
-                if (gender === 'male') {
-                    bmr = 11.711 * weight + 587.7;
-                    group = '≥60 سنة — ذكر';
-                } else {
-                    bmr = 9.082 * weight + 658.5;
-                    group = '≥60 سنة — أنثى';
-                }
-            }
-
-            return { bmr, group };
+            return window.DPEnergyEquations?.schofieldBMR(gender, age, weight) || null;
         }
 
         function updateTargetAndMacros() {
