@@ -135,6 +135,14 @@ async function loadDoctorsPage(page=0){
   state.doctorActiveTotal=activeResult.count||0;renderDoctors();
  }catch(error){console.error('Admin doctors page load failed:',error);setState('doctor',error.message||'تعذر تحميل المستخدمين.')}
 }
+function couponUsageCell(subscription){
+ if(!subscription?.coupon_code_snapshot)return '<span class="meta">بدون كوبون</span>';
+ const code=esc(subscription.coupon_code_snapshot);
+ const discount=subscription.discount_amount!=null?money(subscription.discount_amount):'—';
+ const original=subscription.original_amount!=null?money(subscription.original_amount):'—';
+ const final=subscription.final_amount!=null?money(subscription.final_amount):'—';
+ return '<span class="coupon-usage-code">'+code+'</span><span class="meta">خصم: '+discount+'</span><span class="meta">الأصل: '+original+' · النهائي: '+final+'</span>';
+}
 function renderRequests(){
  const body=$('requestsBody');
  $('totalCount').textContent=state.requestAllTotal;
@@ -147,7 +155,7 @@ function renderRequests(){
  body.innerHTML=rows.map(s=>{const profile=state.profiles.find(p=>p.id===s.user_id);return `<tr>
  <td><span class="name">${esc(s.full_name||'بدون اسم')}</span><span class="meta">${esc(profile?.email||'')}</span></td>
  <td>${accountTypeBadge(profile?.account_type,profile?.role)}</td><td>${emailConfirmationBadge(profile?.email_confirmed_at)}</td><td>${lastLoginLabel(profile?.last_sign_in_at)}</td>
- <td>${esc(planName(s.plan_id))}</td><td>${s.final_amount!=null?money(s.final_amount):money(state.plans.find(p=>p.id===s.plan_id)?.price)}${s.coupon_code_snapshot?'<span class="meta">قبل الخصم: '+money(s.original_amount)+' · خصم: '+money(s.discount_amount)+' · '+esc(s.coupon_code_snapshot)+'</span>':''}</td><td>${dateTime(s.created_at)}</td>
+ <td>${esc(planName(s.plan_id))}</td><td>${s.final_amount!=null?money(s.final_amount):money(state.plans.find(p=>p.id===s.plan_id)?.price)}</td><td>${couponUsageCell(s)}</td><td>${dateTime(s.created_at)}</td>
  <td>${date(s.start_date)}<br>${date(s.expiry_date)}</td><td>${statusBadge(s.status,s.expiry_date)}</td>
  <td>${s.payment_proof_path?'<button class="icon-btn" title="عرض الإثبات" data-proof="'+esc(s.id)+'"><i class="fa-solid fa-image"></i></button>':'—'}</td>
  <td class="actions-cell"><button class="icon-btn" title="تعديل" data-edit-sub="${esc(s.id)}"><i class="fa-solid fa-pen"></i></button>
@@ -196,7 +204,7 @@ function renderDoctors(){
  return `<tr><td><span class="name">${esc(p.full_name||'بدون اسم')}</span><span class="meta">${esc(p.email||'')}</span></td>
  <td>${accountTypeBadge(p.account_type,p.role)}</td><td>${emailConfirmationBadge(p.email_confirmed_at)}</td><td>${lastLoginLabel(p.last_sign_in_at)}</td>
  <td><span class="badge ${p.role==='admin'?'active':'off'}">${roleLabel(p.role)}</span></td>
- <td>${s?esc(planName(s.plan_id)):'—'}</td><td>${date(s?.start_date)}</td><td>${date(s?.expiry_date)}</td>
+ <td>${s?esc(planName(s.plan_id)):'—'}</td><td>${couponUsageCell(s)}</td><td>${date(s?.start_date)}</td><td>${date(s?.expiry_date)}</td>
  <td>${count}</td><td>${s?statusBadge(s.status,s.expiry_date):'<span class="badge off">بدون اشتراك</span>'}</td>
  <td class="actions-cell">${actions}</td></tr>`}).join('');
  setState('doctor','',true);
