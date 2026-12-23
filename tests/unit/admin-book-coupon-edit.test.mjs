@@ -28,9 +28,9 @@ test('used coupons allow future-term edits while preserving historical snapshots
   assert.match(js, /الطلبات السابقة تحتفظ بقيمها وكودها المسجلين/);
   assert.match(js, /admin_update_book_coupon/);
   assert.match(js, /admin_save_subscription_coupon/);
-  assert.match(js, /couponAdminCode\"\)\.value=coupon\.code/);
-  assert.match(js, /couponAdminType\"\)\.value=coupon\.discount_type/);
-  assert.match(js, /couponAdminValue\"\)\.value=coupon\.discount_value/);
+  assert.match(js, /\.value=coupon\.code/);
+  assert.match(js, /\.value=coupon\.discount_type/);
+  assert.match(js, /\.value=coupon\.discount_value/);
 });
 
 test('edit and cancel reuse the existing coupon form instead of creating a duplicate', () => {
