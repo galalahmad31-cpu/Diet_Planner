@@ -155,8 +155,8 @@
   const book=$("couponAdminKind").value==="book";
   $("couponAdminBooksField").hidden=!book;$("couponAdminAllBooksField").hidden=!book;
   $("couponAdminPlansField").hidden=book;$("couponAdminAllPlansField").hidden=book;
-  $("couponAdminBooks").disabled=!book||$("couponAdminAllBooks").checked||state.couponUseCount>0;
-  $("couponAdminPlans").disabled=book||$("couponAdminAllPlans").checked||state.couponUseCount>0;
+  $("couponAdminBooks").disabled=!book||$("couponAdminAllBooks").checked;
+  $("couponAdminPlans").disabled=book||$("couponAdminAllPlans").checked;
  }
  function resetCouponForm(){
   state.editingCouponId=null;state.couponUseCount=0;state.editingCouponKind=null;
@@ -189,12 +189,11 @@
    [...$("couponAdminBooks").options].forEach(o=>o.selected=selectedBooks.includes(o.value));
    [...$("couponAdminPlans").options].forEach(o=>o.selected=selectedPlans.includes(o.value));
    const used=count>0;
-   $("couponAdminCode").disabled=used;$("couponAdminType").disabled=used;$("couponAdminValue").disabled=used;
-   $("couponAdminAllBooks").disabled=used;$("couponAdminAllPlans").disabled=used;syncCouponTargetFields();
+   syncCouponTargetFields();
    $("couponAdminSave").textContent="حفظ التعديلات";$("couponAdminCancel").hidden=false;
    $("couponAdminNotice").hidden=false;
    $("couponAdminNotice").textContent=used
-    ?"استخدم هذا الكوبون "+count+" مرة. لا يمكن تغيير الكود أو نوع/قيمة الخصم أو نطاق العناصر المستهدفة؛ يمكن تعديل الوصف والصلاحية والحد الأقصى."
+    ?"للكوبون "+count+" استخدام مسجل. يمكنك تعديل الكود ونوع وقيمة الخصم والنطاق؛ الطلبات السابقة تحتفظ بقيمها وكودها المسجلين، والتعديلات تسري على الاستخدامات الجديدة."
     :"لم يُستخدم الكوبون بعد؛ يمكنك تعديل جميع البيانات والعناصر المستهدفة.";
    $("couponAdminForm").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(error){
