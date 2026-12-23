@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const migration = readFileSync(new URL('../../supabase/migrations/20261223064104_coupon_usage_limit_per_user.sql', import.meta.url), 'utf8');
+const availabilityMigration = readFileSync(new URL('../../supabase/migrations/20261223064323_coupon_per_user_availability_and_notifications.sql', import.meta.url), 'utf8');
+const recipientMigration = readFileSync(new URL('../../supabase/migrations/20261223064340_coupon_per_user_notification_recipient_filters.sql', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const adminJs = readFileSync(new URL('../../js/admin-books.js', import.meta.url), 'utf8');
 
@@ -24,4 +26,11 @@ test('coupon management labels the limit per user and avoids aggregate client-si
   assert.match(adminHtml, /بلا حد لكل مستخدم/);
   assert.match(adminJs, /الحد لكل مستخدم:/);
   assert.doesNotMatch(adminJs, /max<state\.couponUseCount/);
+});
+
+test('available coupon discovery and offer notifications respect each recipient limit', () => {
+  assert.match(availabilityMigration, /get_my_available_coupons[\s\S]*?u\.user_id=v_user/);
+  assert.match(availabilityMigration, /dispatch_coupon_offer[\s\S]*?u\.user_id=candidate/);
+  assert.match(recipientMigration, /dispatch_coupon_offer_to_users[\s\S]*?u\.user_id=candidate/);
+  assert.match(recipientMigration, /admin_send_communication_campaign[\s\S]*?u\.user_id=p\.id/);
 });
