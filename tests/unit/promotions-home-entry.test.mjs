@@ -26,3 +26,15 @@ test('profile uses one consistent offers and rewards label', () => {
 test('home entry opens the rewards tab after its visibility is confirmed', () => {
   assert.match(rewards, /location\.hash === '#rewards'\) \$\('profileTabRewards'\)\?\.click\(\)/);
 });
+
+test('professional dashboard lists active subscription plan names as direct plan links', () => {
+  assert.equal((app.match(/id="dashboardSubscriptionPlansSection"/g) || []).length, 1);
+  assert.match(app, /id="dashboardSubscriptionPlansList"/);
+  assert.match(dashboard, /loadProfessionalSubscriptionPlans/);
+  assert.match(dashboard, /from\("subscription_plans"\)/);
+  assert.match(dashboard, /select\("id,name"\)/);
+  assert.match(dashboard, /eq\("is_active", true\)/);
+  assert.match(dashboard, /profile\.html\?plan=/);
+  assert.match(dashboard, /encodeURIComponent\(String\(plan\.id\)\)/);
+  assert.match(homeCss, /\.dp-subscription-plans-entry\[hidden\]/);
+});
