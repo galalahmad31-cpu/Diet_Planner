@@ -32,8 +32,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --include=dev --no-audit --no-fund
 
-      - name: Build production assets
-        run: npm run build
+      - name: Run unit and integration tests
+        run: npm run test:ci
 
       - name: Dependency vulnerability audit
         run: npm audit --audit-level=high
