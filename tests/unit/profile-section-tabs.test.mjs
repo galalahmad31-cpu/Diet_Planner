@@ -59,3 +59,11 @@ test('active professionals and patients retain their existing destinations', () 
   assert.match(auth, /if \(active === true\)[\s\S]*window\.location\.replace\("app\.html"\)/);
   assert.match(auth, /if \(accountType === "patient"\)[\s\S]*window\.location\.replace\("patient-portal\.html"\)/);
 });
+
+test('subscription modal is layered above the shared app header', () => {
+  const modalStart = profileCss.indexOf('.profile-subscribe-overlay{');
+  const modalEnd = profileCss.indexOf('.profile-subscribe-panel{', modalStart);
+  const overlay = profileCss.slice(modalStart, modalEnd);
+  assert.match(overlay, /z-index:\s*11000/);
+  assert.match(appHeaderCss, /z-index:10000/);
+});
