@@ -19,13 +19,12 @@ test('coupon edit loads exact usage count and existing book scope', () => {
   assert.match(js, /state\.couponUseCount=count\|\|0/);
 });
 
-test('used coupons lock terms that would invalidate previous redemptions', () => {
-  assert.match(js, /couponAdminCode"\)\.disabled=used/);
-  assert.match(js, /couponAdminType"\)\.disabled=used/);
-  assert.match(js, /couponAdminValue"\)\.disabled=used/);
-  assert.match(js, /couponAdminAllBooks"\)\.disabled=used/);
+test('used coupons allow future-term edits while preserving historical snapshots', () => {
+  assert.doesNotMatch(js, /couponAdminCode"\)\.disabled=used/);
+  assert.doesNotMatch(js, /couponAdminType"\)\.disabled=used/);
+  assert.doesNotMatch(js, /couponAdminValue"\)\.disabled=used/);
+  assert.match(js, /الطلبات السابقة تحتفظ بقيمها وكودها المسجلين/);
   assert.match(js, /admin_update_book_coupon/);
-  assert.match(js, /الحفاظ على سجل الاستخدام/);
 });
 
 test('edit and cancel reuse the existing coupon form instead of creating a duplicate', () => {
