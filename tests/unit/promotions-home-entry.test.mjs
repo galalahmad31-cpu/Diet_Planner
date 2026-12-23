@@ -38,3 +38,10 @@ test('professional dashboard lists active subscription plan names as direct plan
   assert.match(dashboard, /encodeURIComponent\(String\(plan\.id\)\)/);
   assert.match(homeCss, /\.dp-subscription-plans-entry\[hidden\]/);
 });
+
+test('subscription plans section appears after announcements on the professional dashboard', () => {
+  const announcementsIndex = app.indexOf('id="dashboardAnnouncementsSection"');
+  const plansIndex = app.indexOf('id="dashboardSubscriptionPlansSection"');
+  const footerIndex = app.indexOf('<footer class="py-8 text-center">');
+  assert.ok(announcementsIndex >= 0 && plansIndex > announcementsIndex && footerIndex > plansIndex);
+});
