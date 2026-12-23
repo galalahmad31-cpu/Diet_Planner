@@ -68,6 +68,10 @@
   let notificationSyncUserId = null;
   let notificationSyncPromise = null;
   let renderRevision = 0;
+  const desktopNavigationQuery = window.matchMedia?.("(min-width: 1024px)");
+  desktopNavigationQuery?.addEventListener?.("change", event => {
+    if (event.matches) document.body?.classList.remove("dp-nav-open");
+  });
   if (new URLSearchParams(location.search).get("embed") === "1" ||
       document.documentElement.classList.contains("visit-embedded") ||
       document.documentElement.classList.contains("nsp-embedded")) return;
@@ -174,13 +178,10 @@
       if (open) track.querySelector(".dp-app-header__link")?.focus({ preventScroll: true });
     });
     backdrop?.addEventListener("click", () => closeNavigation({ restoreFocus: true }));
-    document.addEventListener("keydown", event => {
+    header.addEventListener("keydown", event => {
       if (event.key === "Escape" && document.body.classList.contains("dp-nav-open")) {
         closeNavigation({ restoreFocus: true });
       }
-    });
-    window.matchMedia?.("(min-width: 1024px)")?.addEventListener?.("change", event => {
-      if (event.matches) closeNavigation();
     });
     track.addEventListener("click", async event => {
       const link = event.target.closest(".dp-app-header__link");
