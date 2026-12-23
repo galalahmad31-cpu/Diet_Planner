@@ -286,9 +286,9 @@
         supabase.from("notifications")
           .select("id,event_type,title,body,created_at,read_at,patient_id")
           .eq("recipient_id", user.id)
-          .order("read_at", { ascending: true, nullsFirst: true })
+          .is("read_at", null)
           .order("created_at", { ascending: false })
-          .limit(6),
+          .limit(3),
         supabase.from("notifications")
           .select("id", { count: "exact", head: true })
           .eq("recipient_id", user.id)
