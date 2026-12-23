@@ -13,34 +13,38 @@ test('shared header is the single role-aware navigation renderer', () => {
   assert.match(js, /header\.dataset\.accountRole = role/);
 });
 
-test('navigation automatically reveals the active destination', () => {
-  assert.match(js, /function revealActiveNavigation\(track\)/);
-  assert.match(js, /inline:\s*"center"/);
-  assert.match(js, /requestAnimationFrame\(\(\) => revealActiveNavigation\(track\)\)/);
+test('active destinations are marked semantically by the shared link renderer', () => {
+  assert.match(js, /function activeFor\(href, role\)/);
+  assert.match(js, /if \(activeFor\(href, role\)\)/);
+  assert.match(js, /link\.classList\.add\("is-active"\)/);
+  assert.match(js, /link\.setAttribute\("aria-current", "page"\)/);
 });
 
-test('mobile keeps the shared horizontal navigation at the top below the brand row', () => {
-  assert.match(css, /@media\(max-width:767px\)/);
-  assert.match(css, /\.dp-app-header__nav\{position:relative;inset:auto/);
-  assert.match(css, /\.dp-app-header__track\{gap:6px;width:100%/);
-  assert.doesNotMatch(css, /position:fixed;inset-inline:0;inset-block-end:0/);
-  assert.doesNotMatch(css, /dp-nav-mobile-space|safe-area-inset-bottom/);
-});
-test('tablet and desktop use a top horizontal scrollable navigation track', () => {
-  assert.match(css, /\.dp-app-header\{--dp-nav-green:#087F6B/);
-  assert.match(css, /\.dp-app-header__track\{[\s\S]*?overflow-x:auto;overflow-y:hidden/);
-  assert.match(css, /@media\(min-width:768px\)/);
-  assert.match(css, /scroll-snap-type:x proximity/);
+test('phones and tablets use the accessible top-bar drawer navigation', () => {
+  assert.match(js, /\.dp-app-header__menu-toggle/);
+  assert.match(js, /document\.body\.classList\.toggle\("dp-nav-open", open\)/);
+  assert.match(js, /menuToggle\.setAttribute\("aria-expanded", String\(open\)\)/);
+  assert.match(js, /event\.key === "Escape"/);
+  assert.match(css, /@media\(max-width:1023px\)/);
+  assert.match(css, /\.dp-app-header__nav\{top:var\(--dp-header-bar-height,58px\)/);
+  assert.match(css, /body\.dp-nav-open \.dp-app-header__nav/);
 });
 
-test('legacy drawer and collapsible sidebar implementation is removed', () => {
-  for (const legacy of ['setCollapsed', 'isMobileHeader', 'is-drawer-open', 'dp-header-drawer-open', 'dp-header-sidebar-collapsed', 'dp-app-header__drawer-close', 'dp-app-header__backdrop', 'dp-app-header__collapse-toggle']) {
+test('desktop uses the fixed navigation rail and reserves page space', () => {
+  assert.match(css, /@media\(min-width:1024px\)/);
+  assert.match(css, /body\.dp-has-app-header\{padding-right:248px!important\}/);
+  assert.match(css, /\.dp-app-header__nav\{top:62px;width:248px\}/);
+});
+
+test('obsolete navigation implementations are absent while the current backdrop remains', () => {
+  for (const legacy of ['setCollapsed', 'isMobileHeader', 'is-drawer-open', 'dp-header-drawer-open', 'dp-header-sidebar-collapsed', 'dp-app-header__drawer-close', 'dp-app-header__collapse-toggle']) {
     assert.equal(js.includes(legacy) || css.includes(legacy), false, legacy + ' should not remain');
   }
+  assert.match(js, /\.dp-app-header__backdrop/);
+  assert.match(css, /\.dp-app-header__backdrop/);
 });
 
 test('navigation preserves reduced-motion accessibility and notification badge support', () => {
-  assert.match(js, /prefers-reduced-motion/);
   assert.match(js, /dpNotificationBadge/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
 });
