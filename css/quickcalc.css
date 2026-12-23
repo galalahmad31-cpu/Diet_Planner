@@ -560,3 +560,79 @@
 .qc-calories-results .primary strong{color:var(--dp-primary)}
 .qc-calories-error{margin:0;padding:10px 12px;border:1px solid var(--dp-danger);border-radius:10px;color:var(--dp-danger);font-size:.8rem;font-weight:700}
 @media(max-width:700px){.qc-calories-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.qc-calories-results{grid-template-columns:1fr}.qc-calories-results>div{padding:11px}}
+
+
+/* Calories calculator — compact clinical layout */
+#sub-content-quick-calc > .qc-calories-card{
+  box-shadow:0 2px 8px var(--dp-shadow);
+}
+.qc-calories-card > .qc-tab{
+  min-height:58px;
+  padding:11px 15px;
+}
+.qc-calories-card > .qc-tab::before{inset-block:10px;width:3px}
+.qc-calories-card .qc-calories-content{
+  padding:14px;
+  gap:12px;
+}
+.qc-calories-card .qc-calories-equations{
+  justify-self:end;
+  gap:4px;
+  padding:3px;
+}
+.qc-calories-card .qc-calories-equations button{
+  min-height:34px;
+  padding:7px 12px;
+  font-size:.76rem;
+}
+.qc-calories-card .qc-calories-fields{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 12px;
+}
+.qc-calories-card .qc-calories-fields label{
+  margin-bottom:4px;
+  font-size:.72rem;
+}
+.qc-calories-card .qc-calories-fields input,
+.qc-calories-card .qc-calories-fields select{
+  min-height:39px;
+  padding:7px 9px;
+  border-radius:9px;
+}
+.qc-calories-card .qc-calories-formula{
+  font-size:.7rem;
+  padding:0 2px;
+}
+.qc-calories-card .qc-calories-results{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.qc-calories-card .qc-calories-results>div{
+  justify-content:center;
+  gap:4px;
+  min-height:76px;
+  padding:10px 8px;
+  border-radius:10px;
+}
+.qc-calories-card .qc-calories-results small{
+  font-size:.66rem;
+  line-height:1.35;
+}
+.qc-calories-card .qc-calories-results strong{
+  font-size:1rem;
+  line-height:1.35;
+}
+.qc-calories-card .qc-calories-results em{
+  display:block;
+  margin-top:2px;
+  font-size:.62rem;
+}
+.qc-calories-card .qc-calories-error{font-size:.74rem}
+@media(max-width:420px){
+  .qc-calories-card .qc-calories-content{padding:11px;gap:10px}
+  .qc-calories-card .qc-calories-fields{gap:9px 8px}
+  .qc-calories-card .qc-calories-fields label{font-size:.68rem}
+  .qc-calories-card .qc-calories-fields input,
+  .qc-calories-card .qc-calories-fields select{min-height:37px;font-size:.8rem}
+  .qc-calories-card .qc-calories-results>div{min-height:70px;padding:8px 5px}
+}

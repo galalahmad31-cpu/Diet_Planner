@@ -707,7 +707,6 @@ function calculateQuickCalories() {
   const bmr = Math.round(result.bmr);
   bmrEl.textContent = bmr.toLocaleString('en-US');
   teeEl.textContent = Math.round(bmr * activity * stress).toLocaleString('en-US');
-  document.getElementById('qc-energy-equation-result').textContent = equation === 'mifflin' ? 'Mifflin-St Jeor' : 'Schofield';
   document.querySelector('.qc-energy-height-field').hidden = equation !== 'mifflin';
 }
 function selectQuickEnergyEquation(equation) {
