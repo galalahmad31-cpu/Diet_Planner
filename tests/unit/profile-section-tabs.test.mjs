@@ -6,6 +6,8 @@ const html = readFileSync(new URL('../../profile.html', import.meta.url), 'utf8'
 const css = readFileSync(new URL('../../css/profile.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../../js/profile.js', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('../../js/auth-access.js', import.meta.url), 'utf8');
+const profileCss = css;
+const appHeaderCss = readFileSync(new URL('../../css/app-header.css', import.meta.url), 'utf8');
 
 test('profile page has exactly three accessible section tabs and matching panels', () => {
   const tabs = [...html.matchAll(/data-profile-tab="(doctor|subscription|plans)"/g)].map((match) => match[1]);
