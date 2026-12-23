@@ -78,6 +78,41 @@
   }
 
 
+  async function loadProfessionalSubscriptionPlans(supabase) {
+    const section = document.getElementById("dashboardSubscriptionPlansSection");
+    const list = document.getElementById("dashboardSubscriptionPlansList");
+    if (!section || !list) return;
+
+    try {
+      const { data: plans, error } = await supabase
+        .from("subscription_plans")
+        .select("id,name")
+        .eq("is_active", true)
+        .order("price", { ascending: true });
+      if (error) throw error;
+
+      const availablePlans = (Array.isArray(plans) ? plans : [])
+        .filter(plan => plan?.id && typeof plan.name === "string" && plan.name.trim());
+      list.replaceChildren();
+      availablePlans.forEach(plan => {
+        const link = document.createElement("a");
+        link.className = "dp-subscription-plan-link";
+        link.href = "profile.html?plan=" + encodeURIComponent(String(plan.id)) + "#plans";
+        link.textContent = plan.name.trim();
+        link.setAttribute("aria-label", "استكشاف خطة " + plan.name.trim());
+        const arrow = document.createElement("i");
+        arrow.className = "fa-solid fa-arrow-left";
+        arrow.setAttribute("aria-hidden", "true");
+        link.appendChild(arrow);
+        list.appendChild(link);
+      });
+      section.hidden = availablePlans.length === 0;
+    } catch (error) {
+      section.hidden = true;
+      console.warn("Professional subscription plans could not be loaded:", error);
+    }
+  }
+
   async function loadProfessionalPromotionsEntry(user) {
     const section = document.getElementById("dashboardPromotionsSection");
     const summaryHost = document.getElementById("dashboardPromotionsStatus");
@@ -95,7 +130,9 @@
 
       const isProfessional = profile?.account_type === "professional";
       section.hidden = !isProfessional;
-      if (!isProfessional || !summaryHost) return;
+      if (!isProfessional) return;
+      await loadProfessionalSubscriptionPlans(supabase);
+      if (!summaryHost) return;
 
       const { data, error } = await supabase.rpc("get_my_promotions_summary");
       if (error) throw error;
