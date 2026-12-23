@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const migration = readFileSync(new URL('../../supabase/migrations/20261223064104_coupon_usage_limit_per_user.sql', import.meta.url), 'utf8');
 const availabilityMigration = readFileSync(new URL('../../supabase/migrations/20261223064323_coupon_per_user_availability_and_notifications.sql', import.meta.url), 'utf8');
 const recipientMigration = readFileSync(new URL('../../supabase/migrations/20261223064340_coupon_per_user_notification_recipient_filters.sql', import.meta.url), 'utf8');
+const cleanupMigration = readFileSync(new URL('../../supabase/migrations/20261223064434_remove_unused_coupon_global_usage_counters.sql', import.meta.url), 'utf8');
 const adminHtml = readFileSync(new URL('../../admin.html', import.meta.url), 'utf8');
 const adminJs = readFileSync(new URL('../../js/admin-books.js', import.meta.url), 'utf8');
 
@@ -33,4 +34,9 @@ test('available coupon discovery and offer notifications respect each recipient 
   assert.match(availabilityMigration, /dispatch_coupon_offer[\s\S]*?u\.user_id=candidate/);
   assert.match(recipientMigration, /dispatch_coupon_offer_to_users[\s\S]*?u\.user_id=candidate/);
   assert.match(recipientMigration, /admin_send_communication_campaign[\s\S]*?u\.user_id=p\.id/);
+});
+
+test('obsolete aggregate counters are removed from offer dispatch and communication paths', () => {
+  assert.match(cleanupMigration, /dispatch_coupon_offer[\s\S]*?v_used integer:=0[\s\S]*?dispatch_coupon_offer_to_users[\s\S]*?v_used integer:=0/);
+  assert.match(cleanupMigration, /admin_send_communication_campaign[\s\S]*?v_used integer := 0/);
 });
