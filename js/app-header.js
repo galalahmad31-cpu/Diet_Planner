@@ -172,6 +172,13 @@
     };
     menuToggle?.addEventListener("click", () => {
       const open = !document.body.classList.contains("dp-nav-open");
+      if (open) {
+        const brandRow = header.querySelector(".dp-app-header__brand-row");
+        if (brandRow) {
+          const headerHeight = Math.ceil(brandRow.getBoundingClientRect().height);
+          header.style.setProperty("--dp-header-bar-height", headerHeight + "px");
+        }
+      }
       document.body.classList.toggle("dp-nav-open", open);
       menuToggle.setAttribute("aria-expanded", String(open));
       menuToggle.setAttribute("aria-label", open ? "إغلاق قائمة التنقل" : "فتح قائمة التنقل");
