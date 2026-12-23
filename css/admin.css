@@ -77,13 +77,14 @@ body{padding-top:0}
 /* Doctors table: one explicit width map for the 11-column header/body grid.
    The wrapper is the only horizontal scroll container on narrow screens. */
 #doctorWrap{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;direction:rtl}
-.doctors-table{direction:rtl;table-layout:fixed;width:1170px;min-width:1170px;max-width:none;border-collapse:collapse}
+.doctors-table{direction:rtl;table-layout:fixed;width:1295px;min-width:1295px;max-width:none;border-collapse:collapse}
 .doctors-table .doctor-col-user{width:190px}
 .doctors-table .doctor-col-account{width:90px}
 .doctors-table .doctor-col-auth{width:100px}
 .doctors-table .doctor-col-login{width:140px}
 .doctors-table .doctor-col-role{width:70px}
 .doctors-table .doctor-col-plan{width:125px}
+.doctors-table .doctor-col-coupon{width:125px}
 .doctors-table .doctor-col-start,.doctors-table .doctor-col-end{width:100px}
 .doctors-table .doctor-col-patients{width:65px}
 .doctors-table .doctor-col-status{width:100px}
@@ -162,3 +163,6 @@ body{padding-top:0}
 .plan-payment-add:disabled{opacity:.5;cursor:not-allowed}
 .plan-payment-hint{color:#81918c;font-size:10px}
 @media(max-width:560px){.plan-payment-method-grid{grid-template-columns:1fr}.plan-payment-method-grid .full{grid-column:auto}}
+
+/* Coupon usage is shown in its own subscription and doctor table column. */
+.coupon-usage-code{display:inline-flex;align-items:center;padding:3px 8px;border-radius:7px;background:#e8f5f0;color:#087f6b;font-weight:800;direction:ltr;max-width:100%;overflow-wrap:anywhere}.coupon-usage-code+.meta{display:block;margin-top:4px}
