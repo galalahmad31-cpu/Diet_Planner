@@ -562,15 +562,26 @@
 @media(max-width:700px){.qc-calories-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.qc-calories-results{grid-template-columns:1fr}.qc-calories-results>div{padding:11px}}
 
 
-/* Calories calculator — compact clinical layout */
+/* Calories card: same header rhythm and accent rail as the four existing calculators. */
 #sub-content-quick-calc > .qc-calories-card{
-  box-shadow:0 2px 8px var(--dp-shadow);
+  --qc-accent:#20A88A;
+  --qc-accent-soft:color-mix(in srgb,var(--qc-accent) 12%,var(--dp-surface));
 }
-.qc-calories-card > .qc-tab{
-  min-height:58px;
-  padding:11px 15px;
+#sub-content-quick-calc > .qc-calories-card > .qc-tab{
+  min-height:72px;
+  padding:15px 20px;
 }
-.qc-calories-card > .qc-tab::before{inset-block:10px;width:3px}
+#sub-content-quick-calc > .qc-calories-card > .qc-tab::before{
+  display:block;
+  inset-block:12px;
+  width:4px;
+  background:var(--qc-accent);
+}
+#sub-content-quick-calc > .qc-calories-card > .qc-tab svg{
+  width:22px;
+  height:22px;
+  padding:3px;
+}
 .qc-calories-card .qc-calories-content{
   padding:14px;
   gap:12px;
@@ -628,6 +639,8 @@
   font-size:.62rem;
 }
 .qc-calories-card .qc-calories-error{font-size:.74rem}
+.qc-calories-content.hidden{display:none!important}
+.qc-calories-content:not(.hidden){display:grid}
 @media(max-width:420px){
   .qc-calories-card .qc-calories-content{padding:11px;gap:10px}
   .qc-calories-card .qc-calories-fields{gap:9px 8px}
@@ -636,7 +649,3 @@
   .qc-calories-card .qc-calories-fields select{min-height:37px;font-size:.8rem}
   .qc-calories-card .qc-calories-results>div{min-height:70px;padding:8px 5px}
 }
-
-/* Keep the calories accordion genuinely collapsed until opened. */
-.qc-calories-content.hidden{display:none!important}
-.qc-calories-content:not(.hidden){display:grid}
