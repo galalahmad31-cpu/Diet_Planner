@@ -636,3 +636,7 @@
   .qc-calories-card .qc-calories-fields select{min-height:37px;font-size:.8rem}
   .qc-calories-card .qc-calories-results>div{min-height:70px;padding:8px 5px}
 }
+
+/* Keep the calories accordion genuinely collapsed until opened. */
+.qc-calories-content.hidden{display:none!important}
+.qc-calories-content:not(.hidden){display:grid}
