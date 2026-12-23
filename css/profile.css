@@ -39,7 +39,7 @@ input:focus,textarea:focus{outline:none;border-color:#178f84;box-shadow:0 0 0 3p
 .profile-plans-loading,.profile-plans-empty{grid-column:1/-1;padding:18px;text-align:center;color:var(--dp-text-2,#84938f);font-size:12px}
 .profile-subscribe-overlay[hidden]{display:none!important}
 .profile-subscribe-overlay{
-  position:fixed;inset:0;z-index:1500;display:grid;place-items:center;
+  position:fixed;inset:0;z-index:11000;display:grid;place-items:center;
   padding:clamp(12px,3vh,28px) 14px;
   background:rgba(12,30,28,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   overflow-y:auto;overscroll-behavior:contain;
