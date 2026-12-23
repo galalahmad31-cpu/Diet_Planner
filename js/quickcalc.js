@@ -766,6 +766,7 @@ document.addEventListener('change', function (event) {
   const el = event.target;
   if (!(el instanceof HTMLSelectElement || el instanceof HTMLInputElement)) return;
 
+  if (el.matches('[data-energy-calc]')) { calculateQuickCalories(); return; }
   const calc = el.dataset.calc;
   if (el.dataset.dexToggle === 'true' && typeof window.toggleDexMode === 'function') {
     window.toggleDexMode();
