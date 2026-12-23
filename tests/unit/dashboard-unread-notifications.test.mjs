@@ -8,13 +8,14 @@ const page = readFileSync(new URL("../../app.html", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../../css/app.css", import.meta.url), "utf8");
 const darkStyles = readFileSync(new URL("../../css/dark-theme.css", import.meta.url), "utf8");
 
-test("dashboard reads persisted notifications and counts unread rows for the signed-in recipient", () => {
+test("dashboard syncs the shared notification store and queries unread rows for the signed-in recipient", () => {
   assert.match(dashboard, /DPNotificationStore\?\.sync\?\.\(user\)/);
   assert.match(dashboard, /from\("notifications"\)/);
   assert.match(dashboard, /\.eq\("recipient_id", user\.id\)/);
   assert.match(dashboard, /\.is\("read_at", null\)/);
+  assert.match(dashboard, /\.order\("created_at", \{ ascending: false \}\)/);
+  assert.match(dashboard, /\.limit\(3\)/);
   assert.match(dashboard, /count: "exact", head: true/);
-  assert.match(dashboard, /\.order\("read_at", \{ ascending: true, nullsFirst: true \}\)/);
 });
 
 test("unread dashboard notifications receive a semantic new state and label", () => {
@@ -37,11 +38,11 @@ test("header shares notification synchronization and broadcasts count refreshes"
   assert.match(header, /dp:notifications-updated/);
 });
 
-test("dashboard exposes one unread counter and refreshes its notification assets", () => {
+test("dashboard exposes one unread counter and references the current notification assets", () => {
   assert.match(page, /id="dashboardUnreadCount"/);
-  assert.match(page, /app-dashboard\.js\?v=20261222-promotions-summary-v3/);
+  assert.match(page, /app-dashboard\.js\?v=20261223-subscription-plans-entry-v1/);
   assert.match(page, /app\.css\?v=20261221-unread-notification-summary-v1/);
-  assert.match(page, /app-header\.js\?v=20261221-brand-v3/);
+  assert.match(page, /app-header\.js\?v=20261223-responsive-v5/);
   assert.match(page, /dark-theme\.css\?v=20261221-unread-notification-summary-v1/);
 });
 
