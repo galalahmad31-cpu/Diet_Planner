@@ -88,7 +88,6 @@ function calc(){
  const meat=vals(G.find(group=>group.k==='meat'));
  const remainingProtein=S.t.pro-(base.proMin+base.proMax)/2-starchProteinMid;
  S.r.meat.count=meat.proMid>0?Math.max(0,rnd(remainingProtein/meat.proMid,2)):0;
- const meat=vals(G.find(group=>group.k==='meat'));
  const fats=vals(G.find(group=>group.k==='fat'));
  const remainingFat=S.t.fat-base.fat-S.r.meat.count*meat.fat;
  S.r.fat.count=fats.fat>0?Math.max(0,rnd(remainingFat/fats.fat,2)):0;
