@@ -383,12 +383,13 @@ function setupExchangePlanEvents(){
 async function init(requestedPlanId=null){
  S.ready=false;
  S.plan=null;S.saved=false;S.editing=false;S.notes='';S.t={cal:0,pro:0,carb:0,fat:0};
- G.forEach(g=>S.r[g.k]={count:0,sub:g.k==='milk'?'خالى الدسم':g.k==='meat'?'خالية الدهون':''});
+ resetExchangeRows();
  setupExchangePlanEvents();
  try{
   if(!dbx)throw new Error('تعذر الاتصال بقاعدة البيانات.');
   const c=ctx();
   if(!c.patient_id)throw new Error('لم يتم تحديد المريض.');
+  await loadExchangeCatalog();
   const plans=await findPlans();
   const selectedPlan=requestedPlanId ? plans.find(p=>String(p.id)===String(requestedPlanId))
    : plans.find(p=>String(p.plan_name||'').includes('البدائل'));
