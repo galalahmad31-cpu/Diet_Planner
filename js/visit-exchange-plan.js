@@ -103,6 +103,13 @@ function total(){
   return sum;
  },{kcal:0,carb:0,proMin:0,proMax:0,fat:0});
 }
+function setLtrText(element,value){
+ if(!element)return;
+ element.dir='ltr';
+ element.style.direction='ltr';
+ element.style.unicodeBidi='isolate';
+ element.textContent=String(value);
+}
 function updateRingSummary(t){
  const proteinTarget=S.t.pro;
  const proteinPercent=proteinTarget>0
@@ -118,9 +125,9 @@ function updateRingSummary(t){
   if(ring)ring.style.setProperty('--ring-progress',String(metric.percent===null?0:Math.min(100,Math.max(0,metric.percent))));
   const suffix=metric.key[0].toUpperCase()+metric.key.slice(1);
   const percentEl=document.getElementById('exchangePercent'+suffix);
-  if(percentEl)percentEl.textContent=metric.percent===null?'لا يوجد هدف':(metric.percentLabel||rnd(metric.percent,0)+'%');
+  if(percentEl){const value=metric.percent===null?'لا يوجد هدف':(metric.percentLabel||rnd(metric.percent,0)+'%');if(metric.percentLabel)setLtrText(percentEl,value);else percentEl.textContent=value;}
   const totalEl=document.getElementById('exchangeTotal'+suffix);
-  if(totalEl)totalEl.textContent=metric.value;
+  if(totalEl){if(metric.key==='pro')setLtrText(totalEl,metric.value);else totalEl.textContent=metric.value;}
  });
 }
 function setButtons(){const has=!!S.plan;const save=document.getElementById('exchangeSaveBtn'),edit=document.getElementById('exchangeEditBtn'),del=document.getElementById('exchangeDeleteBtn'),note=document.getElementById('exchangePlanNotes');if(save)save.disabled=!S.editing;if(edit)edit.disabled=!has||S.editing;if(del)del.disabled=!has||S.editing;if(note){note.disabled=!S.editing;if(document.activeElement!==note)note.value=normalizePlanNotes(S.notes)}}
@@ -131,9 +138,15 @@ function updateDisplay(){
   const row=document.querySelector('[data-ex-row="'+g.k+'"]');
   if(!row)return;
   const r=S.r[g.k],v=vals(g),c=n(r.count),els=row.querySelectorAll('[data-val]');
-  [c*v.kcal,c*v.carb,formatProteinRange(c*v.proMin,c*v.proMax,1),c*v.fat].forEach((value,i)=>{if(els[i])els[i].textContent=typeof value==='string'?value:rnd(value,1)});
+  [c*v.kcal,c*v.carb,formatProteinRange(c*v.proMin,c*v.proMax,1),c*v.fat].forEach((value,i)=>{
+   if(!els[i])return;
+   if(i===2)setLtrText(els[i],value);
+   else els[i].textContent=rnd(value,1);
+  });
   const inp=row.querySelector('[data-count]');
   if(inp&&document.activeElement!==inp)inp.value=r.count;
+  const countDisplay=row.querySelector('[data-count-display]');
+  if(countDisplay)countDisplay.textContent=rnd(r.count,2);
  });
 }
 function render(){
@@ -158,8 +171,8 @@ function render(){
    :esc(value.subgroup);
   const countControl=group.editable
    ?'<input data-count="'+group.k+'" '+(S.editing?'':'disabled')+' type="number" min="0" step="0.5" inputmode="decimal" value="'+row.count+'" class="exchange-value-emphasis w-20 mx-auto block text-center bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-extrabold">'
-   :'<span class="exchange-value-emphasis font-black">'+rnd(row.count,2)+'</span>';
-  return '<tr data-ex-row="'+group.k+'" class="border-b border-slate-100 last:border-0"><td class="py-2.5 px-3 font-black">'+esc(group.n)+'</td><td class="py-2.5 px-3">'+subgroup+'</td><td class="py-2.5 px-3 text-center">'+countControl+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.kcal,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.carb,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+formatProteinRange(count*value.proMin,count*value.proMax,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.fat,1)+'</td></tr>';
+   :'<span data-count-display class="exchange-value-emphasis font-black">'+rnd(row.count,2)+'</span>';
+  return '<tr data-ex-row="'+group.k+'" class="border-b border-slate-100 last:border-0"><td class="py-2.5 px-3 font-black">'+esc(group.n)+'</td><td class="py-2.5 px-3">'+subgroup+'</td><td class="py-2.5 px-3 text-center">'+countControl+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.kcal,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.carb,1)+'</td><td data-val dir="ltr" style="direction:ltr;unicode-bidi:isolate" class="py-2.5 px-3 text-center font-bold">'+formatProteinRange(count*value.proMin,count*value.proMax,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.fat,1)+'</td></tr>';
  }).join('');
  updateDisplay();
  setButtons();
