@@ -5,14 +5,59 @@
  * ========================================================= */
 
 (function(){
-const G=[{k:'fruit',n:'الفاكهة',m:1,kcal:60,carb:15,pro:0,fat:0},{k:'veg',n:'الخضروات غير النشوية',m:1,kcal:25,carb:5,pro:2,fat:0},{k:'milk',n:'اللبن والزبادي',m:1,subs:['خالى الدسم','متوسط الدسم','غني الدسم'],v:{'خالى الدسم':[100,12,8,2],'متوسط الدسم':[120,12,8,5],'غني الدسم':[160,12,8,8]}},{k:'legumes',n:'البقوليات',m:1,kcal:115,carb:15,pro:7,fat:0},{k:'starch',n:'النشويات',m:0,kcal:80,carb:15,pro:2,fat:0},{k:'meat',n:'اللحوم',m:0,subs:['خالية الدهون','متوسطة الدهون','غنية الدهون'],v:{'خالية الدهون':[45,0,7,3],'متوسطة الدهون':[75,0,7,5],'غنية الدهون':[100,0,7,8]}},{k:'fat',n:'الدهون',m:0,kcal:45,carb:0,pro:0,fat:5}];
-const S={ready:false,plan:null,saved:false,editing:false,notes:'',t:{cal:0,pro:0,carb:0,fat:0},r:{},confirm:null};
-G.forEach(g=>S.r[g.k]={count:0,sub:g.k==='milk'?'خالى الدسم':g.k==='meat'?'خالية الدهون':''});
+const G=[
+ {k:'fruit',n:'الفاكهة',editable:true,defaultSub:'فاكهة كاملة'},
+ {k:'veg',n:'الخضروات غير النشوية',editable:true,defaultSub:'الخضروات غير النشوية'},
+ {k:'milk',n:'اللبن والزبادي',editable:true,defaultSub:'خالي الدسم'},
+ {k:'legumes',n:'البقوليات',editable:true,defaultSub:'البقوليات'},
+ {k:'starch',n:'النشويات',editable:false,defaultSub:'الخبز'},
+ {k:'meat',n:'اللحوم',editable:false,defaultSub:'خالية الدهون'},
+ {k:'fat',n:'الدهون',editable:false,defaultSub:'عديدة عدم التشبع'}
+];
+const S={ready:false,plan:null,saved:false,editing:false,notes:'',t:{cal:0,pro:0,carb:0,fat:0},r:{},catalog:new Map(),confirm:null};
+function resetExchangeRows(){
+ G.forEach(g=>S.r[g.k]={count:0,sub:g.defaultSub});
+}
+resetExchangeRows();
 const dbx=window.DietPlannerAccess?.supabaseClient;
   if (!dbx) console.error("Diet Planner access layer is unavailable to the exchange-plan module.");
 function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));}
 function normalizePlanNotes(value){return String(value??'').replace(/\r\n?/g,'\n').replace(/(?:\\\\n|\\n|\/n)/gi,'\n');}
 const n=v=>Number.isFinite(Number(v))?Number(v):0,rnd=(v,d=2)=>Number(n(v).toFixed(d)),esc=escapeHtml;
+const normalizeLabel=value=>String(value??'').trim().replace(/ى/g,'ي');
+function parseProteinRange(value){
+ const raw=String(value??'').trim().replace(/[–—]/g,'-');
+ const match=raw.match(/^(-?\d+(?:\.\d+)?)\s*(?:-\s*(-?\d+(?:\.\d+)?))?$/);
+ if(!match)throw new Error('قيمة البروتين المرجعية غير صالحة: '+raw);
+ const first=Number(match[1]),second=match[2]===undefined?first:Number(match[2]);
+ if(!Number.isFinite(first)||!Number.isFinite(second)||first<0||second<first)throw new Error('نطاق البروتين المرجعي غير صالح: '+raw);
+ return {min:first,max:second,mid:(first+second)/2};
+}
+function numericReference(value,label){
+ const result=Number(value);
+ if(!Number.isFinite(result)||result<0)throw new Error('قيمة '+label+' المرجعية غير صالحة.');
+ return result;
+}
+function selectedExchange(group){
+ const options=S.catalog.get(group.n)||[];
+ if(!options.length)throw new Error('لا توجد قيم مرجعية مسجلة لمجموعة '+group.n+'.');
+ const selected=normalizeLabel(S.r[group.k]?.sub);
+ return options.find(item=>normalizeLabel(item.subgroup_name)===selected)||options[0];
+}
+function vals(group){
+ const item=selectedExchange(group);
+ const protein=parseProteinRange(item.protein);
+ return {
+  kcal:numericReference(item.kcal,'السعرات'),
+  carb:numericReference(item.carb,'الكربوهيدرات'),
+  proMin:protein.min,proMax:protein.max,proMid:protein.mid,
+  fat:numericReference(item.fat,'الدهون'),
+  subgroup:item.subgroup_name
+ };
+}
+function formatProteinRange(min,max,digits=1){
+ return Math.abs(max-min)<0.000001?String(rnd(min,digits)):String(rnd(min,digits))+'–'+String(rnd(max,digits));
+}
 const isUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v??''));
 async function currentExchangeUser(){return await window.DietPlannerAccess?.getCurrentUser?.()||null;}
 async function canWriteExchangePlan(){
@@ -23,26 +68,59 @@ async function canWriteExchangePlan(){
 
 function ctx(){return {patient_id:window.currentPatientId||new URLSearchParams(location.search).get('patient_id')||new URLSearchParams(location.search).get('id')}}
 function status(s,e=false){const x=document.getElementById('exchangePlanStatus');if(x){x.textContent=s;x.className='text-[10px] font-bold '+(e?'text-rose-600':'text-emerald-600')}}
-function vals(g){const a=S.r[g.k];if(g.v){const x=g.v[a.sub]||Object.values(g.v)[0];return{kcal:x[0],carb:x[1],pro:x[2],fat:x[3]}}return{kcal:g.kcal,carb:g.carb,pro:g.pro,fat:g.fat}}
-function manual(){return ['fruit','veg','milk','legumes'].reduce((a,k)=>{const g=G.find(x=>x.k===k),r=S.r[k],v=vals(g),c=n(r.count);a.carb+=c*v.carb;a.pro+=c*v.pro;a.fat+=c*v.fat;a.kcal+=c*v.kcal;return a},{kcal:0,carb:0,pro:0,fat:0})}
-function calc(){const m=manual();S.r.starch.count=Math.max(0,rnd((S.t.carb-m.carb)/15,2));const mp=m.pro+S.r.starch.count*2;const mv=vals(G.find(g=>g.k==='meat'));S.r.meat.count=Math.max(0,rnd((S.t.pro-mp)/7,2));S.r.fat.count=Math.max(0,rnd((S.t.fat-m.fat-S.r.meat.count*mv.fat)/5,2))}
-function total(){return G.reduce((a,g)=>{const r=S.r[g.k],v=vals(g),c=n(r.count);a.kcal+=c*v.kcal;a.carb+=c*v.carb;a.pro+=c*v.pro;a.fat+=c*v.fat;return a},{kcal:0,carb:0,pro:0,fat:0})}
+function manual(){
+ return G.filter(g=>g.editable).reduce((total,group)=>{
+  const value=vals(group),count=n(S.r[group.k].count);
+  total.kcal+=count*value.kcal;
+  total.carb+=count*value.carb;
+  total.proMin+=count*value.proMin;
+  total.proMax+=count*value.proMax;
+  total.fat+=count*value.fat;
+  return total;
+ },{kcal:0,carb:0,proMin:0,proMax:0,fat:0});
+}
+function calc(){
+ const base=manual();
+ const starch=vals(G.find(group=>group.k==='starch'));
+ const remainingCarb=S.t.carb-base.carb;
+ S.r.starch.count=starch.carb>0?Math.max(0,rnd(remainingCarb/starch.carb,2)):0;
+ const starchProteinMid=S.r.starch.count*starch.proMid;
+ const meat=vals(G.find(group=>group.k==='meat'));
+ const remainingProtein=S.t.pro-(base.proMin+base.proMax)/2-starchProteinMid;
+ S.r.meat.count=meat.proMid>0?Math.max(0,rnd(remainingProtein/meat.proMid,2)):0;
+ const fats=vals(G.find(group=>group.k==='fat'));
+ const remainingFat=S.t.fat-base.fat-S.r.meat.count*meat.fat;
+ S.r.fat.count=fats.fat>0?Math.max(0,rnd(remainingFat/fats.fat,2)):0;
+}
+function total(){
+ return G.reduce((sum,group)=>{
+  const value=vals(group),count=n(S.r[group.k].count);
+  sum.kcal+=count*value.kcal;
+  sum.carb+=count*value.carb;
+  sum.proMin+=count*value.proMin;
+  sum.proMax+=count*value.proMax;
+  sum.fat+=count*value.fat;
+  return sum;
+ },{kcal:0,carb:0,proMin:0,proMax:0,fat:0});
+}
 function updateRingSummary(t){
+ const proteinTarget=S.t.pro;
+ const proteinPercent=proteinTarget>0
+  ?{min:t.proMin/proteinTarget*100,max:t.proMax/proteinTarget*100}:null;
  const metrics=[
-  {key:'cal',value:t.kcal,target:S.t.cal,digits:0},
-  {key:'carb',value:t.carb,target:S.t.carb,digits:1},
-  {key:'pro',value:t.pro,target:S.t.pro,digits:1},
-  {key:'fat',value:t.fat,target:S.t.fat,digits:1}
+  {key:'cal',value:String(rnd(t.kcal,0)),target:S.t.cal,percent:S.t.cal>0?t.kcal/S.t.cal*100:null},
+  {key:'carb',value:String(rnd(t.carb,1)),target:S.t.carb,percent:S.t.carb>0?t.carb/S.t.carb*100:null},
+  {key:'pro',value:formatProteinRange(t.proMin,t.proMax,1),target:proteinTarget,percent:proteinPercent?((proteinPercent.min+proteinPercent.max)/2):null,percentLabel:proteinPercent?formatProteinRange(proteinPercent.min,proteinPercent.max,0)+'%':null},
+  {key:'fat',value:String(rnd(t.fat,1)),target:S.t.fat,percent:S.t.fat>0?t.fat/S.t.fat*100:null}
  ];
  metrics.forEach(metric=>{
   const ring=document.querySelector('.exchange-ring[data-ring="'+metric.key+'"]');
-  const percent=metric.target>0?(metric.value/metric.target)*100:null;
-  if(ring)ring.style.setProperty('--ring-progress',String(percent===null?0:Math.min(100,Math.max(0,percent))));
+  if(ring)ring.style.setProperty('--ring-progress',String(metric.percent===null?0:Math.min(100,Math.max(0,metric.percent))));
   const suffix=metric.key[0].toUpperCase()+metric.key.slice(1);
   const percentEl=document.getElementById('exchangePercent'+suffix);
-  if(percentEl)percentEl.textContent=percent===null?'لا يوجد هدف':rnd(percent,0)+'%';
+  if(percentEl)percentEl.textContent=metric.percent===null?'لا يوجد هدف':(metric.percentLabel||rnd(metric.percent,0)+'%');
   const totalEl=document.getElementById('exchangeTotal'+suffix);
-  if(totalEl)totalEl.textContent=rnd(metric.value,metric.digits);
+  if(totalEl)totalEl.textContent=metric.value;
  });
 }
 function setButtons(){const has=!!S.plan;const save=document.getElementById('exchangeSaveBtn'),edit=document.getElementById('exchangeEditBtn'),del=document.getElementById('exchangeDeleteBtn'),note=document.getElementById('exchangePlanNotes');if(save)save.disabled=!S.editing;if(edit)edit.disabled=!has||S.editing;if(del)del.disabled=!has||S.editing;if(note){note.disabled=!S.editing;if(document.activeElement!==note)note.value=normalizePlanNotes(S.notes)}}
@@ -53,7 +131,7 @@ function updateDisplay(){
   const row=document.querySelector('[data-ex-row="'+g.k+'"]');
   if(!row)return;
   const r=S.r[g.k],v=vals(g),c=n(r.count),els=row.querySelectorAll('[data-val]');
-  [c*v.kcal,c*v.carb,c*v.pro,c*v.fat].forEach((value,i)=>{if(els[i])els[i].textContent=rnd(value,1)});
+  [c*v.kcal,c*v.carb,formatProteinRange(c*v.proMin,c*v.proMax,1),c*v.fat].forEach((value,i)=>{if(els[i])els[i].textContent=typeof value==='string'?value:rnd(value,1)});
   const inp=row.querySelector('[data-count]');
   if(inp&&document.activeElement!==inp)inp.value=r.count;
  });
@@ -71,12 +149,17 @@ function render(){
   body=table.tBodies[0]||table.createTBody();
   body.id='exchangeValuesBody';
  }
- body.innerHTML=G.map(g=>{
-  const r=S.r[g.k],v=vals(g),c=n(r.count);
-  let sub='—';
-  if(g.subs)sub='<select data-sub="'+g.k+'" '+(S.editing?'':'disabled')+' class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-bold">'+g.subs.map(s=>'<option value="'+esc(s)+'" '+(r.sub===s?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>';
-  const cnt=g.m?'<input data-count="'+g.k+'" '+(S.editing?'':'disabled')+' type="number" min="0" step="0.5" inputmode="decimal" value="'+r.count+'" class="exchange-value-emphasis w-20 mx-auto block text-center bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-extrabold">':'<span class="exchange-value-emphasis font-black">'+rnd(r.count,2)+'</span>';
-  return '<tr data-ex-row="'+g.k+'" class="border-b border-slate-100 last:border-0"><td class="py-2.5 px-3 font-black">'+esc(g.n)+'</td><td class="py-2.5 px-3">'+sub+'</td><td class="py-2.5 px-3 text-center">'+cnt+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(c*v.kcal,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(c*v.carb,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(c*v.pro,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(c*v.fat,1)+'</td></tr>';
+ body.innerHTML=G.map(group=>{
+  const value=vals(group),row=S.r[group.k],count=n(row.count);
+  const options=S.catalog.get(group.n)||[];
+  const selected=normalizeLabel(value.subgroup);
+  const subgroup=options.length>1
+   ?'<select data-sub="'+group.k+'" '+(S.editing?'':'disabled')+' class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-bold">'+options.map(item=>'<option value="'+esc(item.subgroup_name)+'" '+(normalizeLabel(item.subgroup_name)===selected?'selected':'')+'>'+esc(item.subgroup_name)+'</option>').join('')+'</select>'
+   :esc(value.subgroup);
+  const countControl=group.editable
+   ?'<input data-count="'+group.k+'" '+(S.editing?'':'disabled')+' type="number" min="0" step="0.5" inputmode="decimal" value="'+row.count+'" class="exchange-value-emphasis w-20 mx-auto block text-center bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-extrabold">'
+   :'<span class="exchange-value-emphasis font-black">'+rnd(row.count,2)+'</span>';
+  return '<tr data-ex-row="'+group.k+'" class="border-b border-slate-100 last:border-0"><td class="py-2.5 px-3 font-black">'+esc(group.n)+'</td><td class="py-2.5 px-3">'+subgroup+'</td><td class="py-2.5 px-3 text-center">'+countControl+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.kcal,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.carb,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+formatProteinRange(count*value.proMin,count*value.proMax,1)+'</td><td data-val class="py-2.5 px-3 text-center font-bold">'+rnd(count*value.fat,1)+'</td></tr>';
  }).join('');
  updateDisplay();
  setButtons();
@@ -93,12 +176,60 @@ async function findPlans(){
  if(error)throw error;
  return data||[];
 }
+async function loadExchangeCatalog(){
+ const {data,error}=await dbx.from('food_exchanges')
+  .select('id,sort_order,group_name,subgroup_name,kcal,carb,protein,fat')
+  .order('sort_order',{ascending:true,nullsFirst:false})
+  .order('id',{ascending:true});
+ if(error)throw error;
+ const catalog=new Map();
+ (data||[]).forEach(item=>{
+  const groupName=String(item.group_name??'').trim();
+  if(!groupName)return;
+  const list=catalog.get(groupName)||[];
+  list.push({
+   id:String(item.id),
+   sort_order:n(item.sort_order),
+   group_name:groupName,
+   subgroup_name:String(item.subgroup_name??'').trim(),
+   kcal:item.kcal,carb:item.carb,protein:item.protein,fat:item.fat
+  });
+  catalog.set(groupName,list);
+ });
+ const missing=G.filter(group=>!(catalog.get(group.n)||[]).length).map(group=>group.n);
+ if(missing.length)throw new Error('مرجع البدائل لا يحتوي على المجموعات التالية: '+missing.join('، '));
+ S.catalog=catalog;
+ G.forEach(group=>{
+  const options=S.catalog.get(group.n)||[];
+  const requested=normalizeLabel(S.r[group.k]?.sub||group.defaultSub);
+  const selected=options.find(item=>normalizeLabel(item.subgroup_name)===requested)||options[0];
+  S.r[group.k].sub=selected.subgroup_name;
+  options.forEach(item=>{valsForValidation(item);});
+ });
+}
+function valsForValidation(item){
+ numericReference(item.kcal,'السعرات');
+ numericReference(item.carb,'الكربوهيدرات');
+ parseProteinRange(item.protein);
+ numericReference(item.fat,'الدهون');
+}
 async function loadExchangeValues(){
  if(!S.plan)return;
- const r=await dbx.from('exchange_values').select('group_name,subgroup_name,exchange_count').eq('plan_id',S.plan);
- if(r.error)throw r.error;
- (r.data||[]).forEach(x=>{const g=G.find(y=>y.n===x.group_name);if(g){S.r[g.k].count=n(x.exchange_count);if(x.subgroup_name)S.r[g.k].sub=x.subgroup_name}});
- S.saved=(r.data||[]).length>0;
+ const result=await dbx.from('exchange_values')
+  .select('group_name,subgroup_name,exchange_count')
+  .eq('plan_id',S.plan);
+ if(result.error)throw result.error;
+ (result.data||[]).forEach(saved=>{
+  const group=G.find(item=>item.n===saved.group_name);
+  if(!group)return;
+  S.r[group.k].count=n(saved.exchange_count);
+  if(saved.subgroup_name){
+   const options=S.catalog.get(group.n)||[];
+   const match=options.find(item=>normalizeLabel(item.subgroup_name)===normalizeLabel(saved.subgroup_name));
+   if(match)S.r[group.k].sub=match.subgroup_name;
+  }
+ });
+ S.saved=(result.data||[]).length>0;
 }
 async function ensureExchangePlan(skipAuth=false){
   if(!skipAuth && !(await canWriteExchangePlan())){status('إنشاء خطة البدائل متاح أثناء الاشتراك المدفوع فقط',true);return null;}
@@ -111,7 +242,7 @@ async function ensureExchangePlan(skipAuth=false){
   return null;
  }
 
- const {data:createdPlanId,error:createError}=await dbx.rpc('create_nutrition_plan',{p_patient_id:c.patient_id});
+ const {data:createdPlanId,error:createError}=await dbx.rpc('create_exchange_nutrition_plan',{p_patient_id:c.patient_id});
  if(createError||!createdPlanId){status('تعذر إنشاء خطة البدائل: '+(createError?.message||'لم يتم استلام معرّف الخطة'),true);return null;}
  S.plan=createdPlanId;
  return S.plan;
@@ -163,7 +294,7 @@ async function save(options={}){
  render();
  const rows=G.map(g=>{
   const r=S.r[g.k],v=vals(g),c=n(r.count);
-  return {group_name:g.n,subgroup_name:g.subs?(r.sub||null):null,exchange_count:c,kcal:rnd(c*v.kcal),carb:rnd(c*v.carb),protein:rnd(c*v.pro),fat:rnd(c*v.fat)};
+  return {group_name:g.n,subgroup_name:v.subgroup,exchange_count:c,kcal:rnd(c*v.kcal),carb:rnd(c*v.carb),protein:rnd(c*v.proMid),fat:rnd(c*v.fat)};
  });
  const note=document.getElementById('exchangePlanNotes');
  const normalizedNotes=normalizePlanNotes(note?.value??S.notes).trim();
@@ -214,8 +345,8 @@ async function deletePlan(){
     .maybeSingle();
    if(error)throw error;
    if(!data?.id)throw new Error('لم يتم حذف الخطة أو لا تملك الصلاحية');
-   S.plan=null;S.saved=false;S.editing=true;S.r={};
-   G.forEach(g=>S.r[g.k]={count:0,sub:g.k==='milk'?'خالى الدسم':g.k==='meat'?'خالية الدهون':''});
+   S.plan=null;S.saved=false;S.editing=true;
+   resetExchangeRows();
    render();setButtons();status('تم حذف خطة البدائل بنجاح');
    window.dispatchEvent(new CustomEvent('dp-exchange-plan-deleted',{detail:{planId:deletedPlanId}}));
   }catch(error){
@@ -252,12 +383,13 @@ function setupExchangePlanEvents(){
 async function init(requestedPlanId=null){
  S.ready=false;
  S.plan=null;S.saved=false;S.editing=false;S.notes='';S.t={cal:0,pro:0,carb:0,fat:0};
- G.forEach(g=>S.r[g.k]={count:0,sub:g.k==='milk'?'خالى الدسم':g.k==='meat'?'خالية الدهون':''});
+ resetExchangeRows();
  setupExchangePlanEvents();
  try{
   if(!dbx)throw new Error('تعذر الاتصال بقاعدة البيانات.');
   const c=ctx();
   if(!c.patient_id)throw new Error('لم يتم تحديد المريض.');
+  await loadExchangeCatalog();
   const plans=await findPlans();
   const selectedPlan=requestedPlanId ? plans.find(p=>String(p.id)===String(requestedPlanId))
    : plans.find(p=>String(p.plan_name||'').includes('البدائل'));
