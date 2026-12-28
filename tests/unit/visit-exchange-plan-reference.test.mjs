@@ -37,6 +37,9 @@ test('protein reference ranges remain explicit in row totals and summary', () =>
   assert.match(script, /formatProteinRange\(count\*value\.proMin,count\*value\.proMax,1\)/);
   assert.match(script, /formatProteinRange\(c\*v\.proMin,c\*v\.proMax,1\)/);
   assert.match(script, /value:formatProteinRange\(t\.proMin,t\.proMax,1\)/);
+  assert.match(script, /function setLtrText\(element,value\)/);
+  assert.match(script, /setLtrText\(totalEl,metric\.value\)/);
+  assert.match(script, /data-val dir="ltr"/);
 });
 
 test('exchange plans use one catalog-based selection and a dedicated plan creator', () => {
@@ -44,9 +47,11 @@ test('exchange plans use one catalog-based selection and a dedicated plan creato
   assert.match(script, /create_exchange_nutrition_plan/);
   assert.doesNotMatch(script, /create_nutrition_plan/);
   assert.match(script, /function resetExchangeRows\(\)/);
+  assert.match(script, /data-count-display/);
+  assert.match(script, /if\(countDisplay\)countDisplay\.textContent=rnd\(r\.count,2\)/);
   assert.match(script, /resetExchangeRows\(\);/);
 });
 
 test('patient profile requests a fresh exchange module asset version', () => {
-  assert.match(patientProfile, /js\/visit-exchange-plan\.js\?v=20261228-exchange-reference-v1/);
+  assert.match(patientProfile, /js\/visit-exchange-plan\.js\?v=20261228-live-count-ltr-v1/);
 });
