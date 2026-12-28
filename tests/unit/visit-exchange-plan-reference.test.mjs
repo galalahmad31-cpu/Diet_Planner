@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const [script, patientProfile] = await Promise.all([\n  readFile(new URL('../../js/visit-exchange-plan.js', import.meta.url), 'utf8'),\n  readFile(new URL('../../js/patient-profile.js', import.meta.url), 'utf8')\n]);
+const [script, patientProfile] = await Promise.all([
+  readFile(new URL('../../js/visit-exchange-plan.js', import.meta.url), 'utf8'),
+  readFile(new URL('../../js/patient-profile.js', import.meta.url), 'utf8')
+]);
 
 test('exchange plan uses the database exchange catalog as its nutrition source', () => {
   assert.match(script, /from\('food_exchanges'\)/);
@@ -14,12 +17,12 @@ test('exchange plan uses the database exchange catalog as its nutrition source',
 
 test('exchange module parses cleanly and protein ranges preserve their endpoints', () => {
   assert.doesNotThrow(() => new vm.Script(script, { filename: 'visit-exchange-plan.js' }));
-  const parseSource = script.match(/function parseProteinRange\\(value\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
-  const formatSource = script.match(/function formatProteinRange\\(min,max,digits=1\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+  const parseSource = script.match(/function parseProteinRange\(value\)\{[\s\S]*?\n\}/)?.[0];
+  const formatSource = script.match(/function formatProteinRange\(min,max,digits=1\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(parseSource);
   assert.ok(formatSource);
   const helpers = vm.runInNewContext(
-    parseSource + '\\n' + formatSource + '\\n({parseProteinRange,formatProteinRange})',
+    parseSource + '\n' + formatSource + '\n({parseProteinRange,formatProteinRange})',
     { rnd: (value, digits = 2) => Number(Number(value).toFixed(digits)) }
   );
   assert.deepEqual({ ...helpers.parseProteinRange('0-3') }, { min: 0, max: 3, mid: 1.5 });
@@ -32,6 +35,7 @@ test('protein reference ranges remain explicit in row totals and summary', () =>
   assert.match(script, /function parseProteinRange\(value\)/);
   assert.match(script, /proMin:protein\.min,proMax:protein\.max,proMid:protein\.mid/);
   assert.match(script, /formatProteinRange\(count\*value\.proMin,count\*value\.proMax,1\)/);
+  assert.match(script, /formatProteinRange\(c\*v\.proMin,c\*v\.proMax,1\)/);
   assert.match(script, /value:formatProteinRange\(t\.proMin,t\.proMax,1\)/);
 });
 
