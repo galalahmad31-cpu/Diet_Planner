@@ -27,7 +27,7 @@ const n=v=>Number.isFinite(Number(v))?Number(v):0,rnd=(v,d=2)=>Number(n(v).toFix
 const normalizeLabel=value=>String(value??'').trim().replace(/ى/g,'ي');
 function parseProteinRange(value){
  const raw=String(value??'').trim().replace(/[–—]/g,'-');
- const match=raw.match(/^(-?\\d+(?:\\.\\d+)?)\\s*(?:-\\s*(-?\\d+(?:\\.\\d+)?))?$/);
+ const match=raw.match(/^(-?\d+(?:\.\d+)?)\s*(?:-\s*(-?\d+(?:\.\d+)?))?$/);
  if(!match)throw new Error('قيمة البروتين المرجعية غير صالحة: '+raw);
  const first=Number(match[1]),second=match[2]===undefined?first:Number(match[2]);
  if(!Number.isFinite(first)||!Number.isFinite(second)||first<0||second<first)throw new Error('نطاق البروتين المرجعي غير صالح: '+raw);
@@ -131,7 +131,7 @@ function updateDisplay(){
   const row=document.querySelector('[data-ex-row="'+g.k+'"]');
   if(!row)return;
   const r=S.r[g.k],v=vals(g),c=n(r.count),els=row.querySelectorAll('[data-val]');
-  [c*v.kcal,c*v.carb,c*v.pro,c*v.fat].forEach((value,i)=>{if(els[i])els[i].textContent=rnd(value,1)});
+  [c*v.kcal,c*v.carb,formatProteinRange(c*v.proMin,c*v.proMax,1),c*v.fat].forEach((value,i)=>{if(els[i])els[i].textContent=typeof value==='string'?value:rnd(value,1)});
   const inp=row.querySelector('[data-count]');
   if(inp&&document.activeElement!==inp)inp.value=r.count;
  });
@@ -345,8 +345,8 @@ async function deletePlan(){
     .maybeSingle();
    if(error)throw error;
    if(!data?.id)throw new Error('لم يتم حذف الخطة أو لا تملك الصلاحية');
-   S.plan=null;S.saved=false;S.editing=true;S.r={};
-   G.forEach(g=>S.r[g.k]={count:0,sub:g.k==='milk'?'خالى الدسم':g.k==='meat'?'خالية الدهون':''});
+   S.plan=null;S.saved=false;S.editing=true;
+   resetExchangeRows();
    render();setButtons();status('تم حذف خطة البدائل بنجاح');
    window.dispatchEvent(new CustomEvent('dp-exchange-plan-deleted',{detail:{planId:deletedPlanId}}));
   }catch(error){
