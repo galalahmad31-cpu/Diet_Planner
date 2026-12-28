@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const script = await readFile(new URL('../../js/visit-exchange-plan.js', import.meta.url), 'utf8');
+const [script, patientProfile] = await Promise.all([\n  readFile(new URL('../../js/visit-exchange-plan.js', import.meta.url), 'utf8'),\n  readFile(new URL('../../js/patient-profile.js', import.meta.url), 'utf8')\n]);
 
 test('exchange plan uses the database exchange catalog as its nutrition source', () => {
   assert.match(script, /from\('food_exchanges'\)/);
@@ -41,4 +41,8 @@ test('exchange plans use one catalog-based selection and a dedicated plan creato
   assert.doesNotMatch(script, /create_nutrition_plan/);
   assert.match(script, /function resetExchangeRows\(\)/);
   assert.match(script, /resetExchangeRows\(\);/);
+});
+
+test('patient profile requests a fresh exchange module asset version', () => {
+  assert.match(patientProfile, /js\/visit-exchange-plan\.js\?v=20261228-exchange-reference-v1/);
 });
